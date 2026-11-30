@@ -280,7 +280,7 @@ export default function Page() {
 
           {/* Table */}
           <div className="overflow-x-auto border border-slate-200">
-            <table className="w-full min-w-[750px] border-collapse text-left text-sm">
+            <table className="w-full min-w-187.5 border-collapse text-left text-sm">
               <thead>
                 <tr className="bg-slate-100 text-[#163A5F]">
                   <th className="px-5 py-3 font-bold">No</th>
