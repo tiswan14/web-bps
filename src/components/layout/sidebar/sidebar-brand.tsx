@@ -32,7 +32,7 @@ export function SidebarBrand() {
                 SIMARLIN
               </span>
 
-              <span className='mt-0.5 block text-[10px] leading-tight text-muted-foreground'>
+              <span className='block text-[10px] leading-tight text-muted-foreground'>
                 Sistem Informasi Manajemen
                 Administrasi dan Layanan Informasi
               </span>

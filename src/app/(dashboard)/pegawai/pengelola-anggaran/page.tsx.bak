@@ -1,0 +1,117 @@
+
+'use client'
+
+import { useMemo, useState } from 'react'
+import { Plus, Search, Wallet } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import { PageContainer } from '@/components/shared/page-container'
+import { PageHeader } from '@/components/shared/page-header'
+import { PageToolbar } from '@/components/shared/page-toolbar'
+
+import { PenugasanAnggaranTable } from '@/modules/penugasan-anggaran/components/penugasan-anggaran-table'
+import { usePengelolaAnggaran } from '@/modules/pengelola-anggaran/hooks/use-pengelola-anggaran'
+
+export default function Page() {
+  const [search, setSearch] = useState('')
+
+  const {
+    pengelolaAnggaran,
+    loading,
+    error,
+  } = usePengelolaAnggaran()
+
+  const filteredPengelolaAnggaran = useMemo(() => {
+    const keyword = search.toLowerCase().trim()
+
+    if (!keyword) return pengelolaAnggaran
+
+    return pengelolaAnggaran.filter((item) =>
+      [
+        item.nama,
+        item.kode,
+        ...item.pegawai.flatMap((pegawai) => [
+          pegawai.nama,
+          pegawai.nipBaru,
+          pegawai.jabatan,
+        ]),
+      ].some((value) => value.toLowerCase().includes(keyword)),
+    )
+  }, [pengelolaAnggaran, search])
+
+  const totalPegawai = filteredPengelolaAnggaran.reduce(
+    (total, item) => total + item.pegawai.length,
+    0,
+  )
+
+  return (
+    <PageContainer>
+      <PageHeader
+        title='Pengelola Anggaran'
+        description='Kelola penugasan pejabat pengelola anggaran'
+      />
+
+      <PageToolbar
+        search={
+          <div className='relative w-full sm:max-w-sm'>
+            <Search className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+
+            <Input
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              placeholder='Cari nama, NIP, atau jabatan...'
+              className='pl-9'
+            />
+          </div>
+        }
+        actions={
+          <Button className='cursor-pointer'>
+            <Plus className='size-4' />
+            Tambah Penugasan
+          </Button>
+        }
+      />
+
+      {loading ? (
+        <p className='text-sm text-muted-foreground'>
+          Memuat data...
+        </p>
+      ) : error ? (
+        <p className='text-sm text-destructive'>{error}</p>
+      ) : (
+        <>
+          <div className='flex items-center gap-2 text-sm text-muted-foreground'>
+            <Wallet className='size-4' />
+            Menampilkan {filteredPengelolaAnggaran.length} jenis pengelola
+            dengan {totalPegawai} pegawai ditugaskan
+          </div>
+
+          <div className='space-y-6'>
+            {filteredPengelolaAnggaran.map((item) => (
+              <section key={item.id} className='space-y-3'>
+                <div>
+                  <h2 className='font-semibold'>{item.nama}</h2>
+                  <p className='text-sm text-muted-foreground'>
+                    {item.kode} · {item.pegawai.length} pegawai ditugaskan
+                  </p>
+                </div>
+
+                <PenugasanAnggaranTable
+                  data={item.pegawai.map((pegawai) => ({
+                    id: pegawai.id,
+                    pegawai: {
+                      nama: pegawai.nama,
+                      nip: pegawai.nipBaru,
+                    },
+                    jenis: item.kode,
+                  }))}
+                />
+              </section>
+            ))}
+          </div>
+        </>
+      )}
+    </PageContainer>
+  )
+}

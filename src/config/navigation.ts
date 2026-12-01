@@ -1,23 +1,22 @@
 
 import type { LucideIcon } from 'lucide-react'
 import {
-  BriefcaseBusiness,
-  ClipboardList,
+  Archive,
+  ContactRound,
+  FileCheck,
   FileText,
   Handshake,
   LayoutDashboard,
+  Receipt,
   UserRound,
-  Users,
+  Wallet,
 } from 'lucide-react'
-
-import type { Permission } from '@/lib/auth/permissions'
 
 export type NavigationItem = {
   title: string
   href: string
   icon?: LucideIcon
   disabled?: boolean
-  permission?: Permission
 }
 
 export type NavigationGroup = {
@@ -31,48 +30,54 @@ export const mainNavigation: NavigationItem[] = [
     title: 'Dashboard',
     href: '/dashboard',
     icon: LayoutDashboard,
-    disabled: false,
-    permission: 'dashboard.view',
   },
 ]
 
 export const navigationGroups: NavigationGroup[] = [
   {
-    title: 'Data Pegawai',
-    icon: Users,
+    title: 'Data SDM',
+    icon: ContactRound,
     children: [
       {
         title: 'Organik',
         href: '/pegawai/organik',
         icon: UserRound,
-        permission: 'pegawai.manage',
       },
       {
         title: 'Pengelola Anggaran',
         href: '/pegawai/pengelola-anggaran',
-        icon: BriefcaseBusiness,
-        permission: 'pegawai.manage',
+        icon: Wallet,
       },
       {
-        title: 'Mitra Kepka',
-        href: '/kepegawaian/padamel',
+        title: 'Mitra',
+        href: '/pegawai/mitra',
         icon: Handshake,
       },
     ],
   },
   {
     title: 'Administrasi',
-    icon: BriefcaseBusiness,
+    icon: FileText,
     children: [
       {
-        title: 'Entri Kegiatan',
-        href: '/administrasi/entri-kegiatan',
-        icon: ClipboardList,
+        title: 'Surat Tugas',
+        href: '/administrasi/surat-tugas',
+        icon: FileText,
       },
       {
-        title: 'Generate Surat',
-        href: '/administrasi/generate-surat',
-        icon: FileText,
+        title: 'Surat Pernyataan',
+        href: '/administrasi/surat-pernyataan',
+        icon: FileCheck,
+      },
+      {
+        title: 'Pengeluaran Riil',
+        href: '/administrasi/pengeluaran-riil',
+        icon: Receipt,
+      },
+      {
+        title: 'Arsip Dokumen',
+        href: '/administrasi/arsip-dokumen',
+        icon: Archive,
       },
     ],
   },

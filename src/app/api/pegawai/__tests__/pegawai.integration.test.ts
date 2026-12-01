@@ -1,13 +1,28 @@
-
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import bcrypt from 'bcryptjs'
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 
 const BASE_URL = process.env.TEST_BASE_URL ?? 'http://localhost:3001'
-const TEST_PASSWORD = 'TestPassword123!'
+const TEST_PASSWORD = 'Test-Password-123'
 
 const suffix = randomUUID()
+
+function createIdentity() {
+  const id = randomUUID().replaceAll('-', '')
+
+  return {
+    nipLama: `TSTL${id.slice(0, 10)}`,
+    nipBaru: `TSTB${id.slice(0, 16)}`,
+    nik: `TSTN${id.slice(0, 12)}`,
+  }
+}
+
+const baseData = {
+  jabatan: 'Staf Test',
+  golongan: 'III/a',
+  pangkat: 'Penata Muda',
+}
 
 const testUser = {
   username: `test_pegawai_${suffix.slice(0, 8)}`,
@@ -16,12 +31,14 @@ const testUser = {
 
 const testPegawai = {
   nama: 'Pegawai Integration Test',
-  nip: `TEST${suffix.replaceAll('-', '').slice(0, 14)}`,
+  ...createIdentity(),
+  ...baseData,
 }
 
 let sessionCookie = ''
 let pegawaiId = ''
 const createdPegawaiIds: string[] = []
+const createdUsernames: string[] = []
 
 async function apiRequest(
   path: string,
@@ -96,18 +113,16 @@ describe('Pegawai Integration Test', () => {
   })
 
   afterAll(async () => {
+    // Pegawai harus dihapus lebih dulu karena FK userId bersifat Restrict.
     await prisma.pegawai.deleteMany({
       where: {
-        OR: [
-          { id: pegawaiId },
-          { id: { in: createdPegawaiIds } },
-        ],
+        id: { in: [pegawaiId, ...createdPegawaiIds].filter(Boolean) },
       },
     })
 
     await prisma.user.deleteMany({
       where: {
-        username: testUser.username,
+        username: { in: [testUser.username, ...createdUsernames] },
       },
     })
   })
@@ -123,7 +138,9 @@ describe('Pegawai Integration Test', () => {
   })
 
   it('should get pegawai list', async () => {
-    const response = await apiRequest('/api/pegawai')
+    const response = await apiRequest(
+      `/api/pegawai?search=${encodeURIComponent(testPegawai.nipLama)}`,
+    )
     const body = await response.json()
 
     expect(response.status).toBe(200)
@@ -144,11 +161,21 @@ describe('Pegawai Integration Test', () => {
     expect(body.data.nama).toBe(testPegawai.nama)
   })
 
-  it('should create pegawai', async () => {
+  it('should create pegawai with account', async () => {
+    const account = {
+      username: `test_new_${randomUUID().slice(0, 8)}`,
+      emailAkun: `test_new_${randomUUID()}@test.local`,
+      password: TEST_PASSWORD,
+    }
+
     const payload = {
       nama: 'Pegawai Baru Integration Test',
-      nip: `NEW${randomUUID().replaceAll('-', '').slice(0, 15)}`,
+      ...createIdentity(),
+      ...baseData,
+      ...account,
     }
+
+    createdUsernames.push(account.username)
 
     const response = await apiRequest('/api/pegawai', {
       method: 'POST',
@@ -162,10 +189,11 @@ describe('Pegawai Integration Test', () => {
 
     expect(response.status).toBe(201)
     expect(body.success).toBe(true)
-    expect(body.data.nama).toBe(payload.nama)
-    expect(body.data.nip).toBe(payload.nip)
+    expect(body.data.pegawai.nama).toBe(payload.nama)
+    expect(body.data.pegawai.nipLama).toBe(payload.nipLama)
+    expect(body.data.user.username).toBe(account.username)
 
-    createdPegawaiIds.push(body.data.id)
+    createdPegawaiIds.push(body.data.pegawai.id)
   })
 
   it('should reject invalid pegawai data', async () => {
@@ -176,7 +204,7 @@ describe('Pegawai Integration Test', () => {
       },
       body: JSON.stringify({
         nama: '',
-        nip: '',
+        nipLama: '',
       }),
     })
 

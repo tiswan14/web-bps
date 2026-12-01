@@ -1,5 +1,7 @@
-
 import type { Pegawai } from '../types/pegawai.type'
+import type { PegawaiDetail } from '../types/pegawai-detail.type'
+
+export type { PegawaiDetail }
 
 export type PegawaiAccountPayload = {
   username: string
@@ -13,25 +15,6 @@ export type PegawaiPayload = Omit<
 >
 
 export type CreatePegawaiPayload = PegawaiPayload & PegawaiAccountPayload
-
-export type PegawaiDetail = Pegawai & {
-  pendidikan: string | null
-  email: string | null
-  noHp: string | null
-  npwp: string | null
-  rekening: string | null
-  bank: string | null
-  linkSkJabatan: string | null
-  linkSkPangkat: string | null
-  foto: string | null
-  user: {
-    id: string
-    username: string
-    email: string
-    role: 'ADMIN' | 'OPERATOR' | 'PEGAWAI' | 'BENDAHARA' | 'PPK'
-    isActive: boolean
-  } | null
-}
 
 export type UpdatePegawaiPayload = PegawaiPayload & {
   pendidikan: string | null

@@ -1,42 +1,81 @@
-
-import {
-  afterAll,
-  beforeAll,
-  describe,
-  expect,
-  it,
-} from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import bcrypt from 'bcryptjs'
 import { randomUUID } from 'node:crypto'
 import { prisma } from '@/lib/prisma'
 
 const BASE_URL = process.env.TEST_BASE_URL ?? 'http://localhost:3001'
-const PASSWORD = 'TestPassword123!'
+const PASSWORD = 'Test-Password-123'
+
 const suffix = randomUUID()
+const shortId = suffix.slice(0, 8)
+const NAMA_PREFIX = 'Validation Test'
 
 const testUser = {
-  username: `validation_${suffix.slice(0, 8)}`,
+  username: `validation_${shortId}`,
   email: `validation_${suffix}@test.local`,
 }
 
+function createIdentity() {
+  const id = randomUUID().replaceAll('-', '')
+
+  return {
+    nipLama: `VALL${id.slice(0, 10)}`,
+    nipBaru: `VALB${id.slice(0, 16)}`,
+    nik: `VALN${id.slice(0, 12)}`,
+  }
+}
+
 const existingPegawai = {
-  nama: 'Pegawai Validation Test',
-  nip: `VAL${suffix.replaceAll('-', '').slice(0, 15)}`,
+  nama: `${NAMA_PREFIX} Existing`,
+  ...createIdentity(),
+  jabatan: 'Staf Test',
+  golongan: 'III/a',
+  pangkat: 'Penata Muda',
 }
 
 let sessionCookie = ''
 let pegawaiId = ''
 
+function buildPayload(overrides: Record<string, unknown> = {}) {
+  return {
+    nama: `${NAMA_PREFIX} Baru`,
+    ...createIdentity(),
+    jabatan: 'Staf Test',
+    golongan: 'III/a',
+    pangkat: 'Penata Muda',
+    username: `validation_${shortId}_${randomUUID().slice(0, 6)}`,
+    emailAkun: `validation_${randomUUID()}@test.local`,
+    password: PASSWORD,
+    ...overrides,
+  }
+}
+
 async function apiRequest(
   path: string,
   options: RequestInit = {},
 ) {
+  const headers = new Headers(options.headers)
+
+  headers.set('Cookie', sessionCookie)
+  headers.set('Content-Type', 'application/json')
+
   return fetch(`${BASE_URL}${path}`, {
     ...options,
-    headers: {
-      ...options.headers,
-      Cookie: sessionCookie,
-    },
+    headers,
+  })
+}
+
+function postPegawai(overrides: Record<string, unknown> = {}) {
+  return apiRequest('/api/pegawai', {
+    method: 'POST',
+    body: JSON.stringify(buildPayload(overrides)),
+  })
+}
+
+function patchPegawai(payload: Record<string, unknown>) {
+  return apiRequest(`/api/pegawai/${pegawaiId}`, {
+    method: 'PATCH',
+    body: JSON.stringify(payload),
   })
 }
 
@@ -66,10 +105,6 @@ async function createSession() {
   return cookie
 }
 
-async function expectValidationError(response: Response) {
-  expect([400, 404, 409, 422]).toContain(response.status)
-}
-
 describe('Pegawai Validation Integration Test', () => {
   beforeAll(async () => {
     const passwordHash = await bcrypt.hash(PASSWORD, 4)
@@ -91,102 +126,65 @@ describe('Pegawai Validation Integration Test', () => {
   })
 
   afterAll(async () => {
+    // Pegawai dihapus lebih dulu karena FK userId bersifat Restrict.
     await prisma.pegawai.deleteMany({
-      where: { id: pegawaiId },
+      where: { nama: { startsWith: NAMA_PREFIX } },
     })
 
     await prisma.user.deleteMany({
-      where: { username: testUser.username },
+      where: { username: { startsWith: `validation_${shortId}` } },
     })
   })
 
   it('should reject empty nama', async () => {
-    const response = await apiRequest('/api/pegawai', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        nama: '',
-        nip: `EMPTY${suffix.slice(0, 8)}`,
-      }),
-    })
+    const response = await postPegawai({ nama: '' })
 
-    await expectValidationError(response)
+    expect(response.status).toBe(400)
   })
 
-  it('should reject empty NIP', async () => {
-    const response = await apiRequest('/api/pegawai', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        nama: 'Pegawai Tanpa NIP',
-        nip: '',
-      }),
-    })
+  it('should reject empty NIP lama', async () => {
+    const response = await postPegawai({ nipLama: '' })
 
-    await expectValidationError(response)
+    expect(response.status).toBe(400)
   })
 
   it('should reject invalid field types', async () => {
-    const response = await apiRequest('/api/pegawai', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        nama: 12345,
-        nip: true,
-      }),
-    })
+    const response = await postPegawai({ nama: 12345, nik: true })
 
-    await expectValidationError(response)
+    expect(response.status).toBe(400)
   })
 
-  it('should reject duplicate NIP', async () => {
-    const response = await apiRequest('/api/pegawai', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        nama: 'Pegawai Duplikat',
-        nip: existingPegawai.nip,
-      }),
-    })
+  it('should reject password shorter than 8 characters', async () => {
+    const response = await postPegawai({ password: 'short' })
 
-    await expectValidationError(response)
+    expect(response.status).toBe(400)
   })
 
-  it('should reject unknown fungsiId', async () => {
-    const response = await apiRequest('/api/pegawai', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        nama: 'Pegawai Fungsi Tidak Valid',
-        nip: `FUNC${suffix.replaceAll('-', '').slice(0, 12)}`,
-        fungsiId: `fungsi-${randomUUID()}`,
-      }),
+  it('should reject duplicate NIP lama', async () => {
+    const response = await postPegawai({
+      nipLama: existingPegawai.nipLama,
     })
 
-    await expectValidationError(response)
+    expect(response.status).toBe(409)
+  })
+
+  it('should reject duplicate NIK', async () => {
+    const response = await postPegawai({ nik: existingPegawai.nik })
+
+    expect(response.status).toBe(409)
   })
 
   it('should reject invalid nama type during update', async () => {
-    const response = await apiRequest(`/api/pegawai/${pegawaiId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        nama: 12345,
-      }),
+    const response = await patchPegawai({ nama: 12345 })
+
+    expect(response.status).toBe(400)
+  })
+
+  it('should reject unknown field during update', async () => {
+    const response = await patchPegawai({
+      fungsiId: `fungsi-${randomUUID()}`,
     })
 
-    await expectValidationError(response)
+    expect(response.status).toBe(400)
   })
 })

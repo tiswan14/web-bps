@@ -27,9 +27,9 @@ async function registerFailedAttempt(userId: string, currentCount: number) {
     where: { id: userId },
     data: shouldLock
       ? {
-          failedLoginCount: 0,
-          lockedUntil: new Date(Date.now() + LOCK_DURATION_MINUTES * 60 * 1000),
-        }
+        failedLoginCount: 0,
+        lockedUntil: new Date(Date.now() + LOCK_DURATION_MINUTES * 60 * 1000),
+      }
       : { failedLoginCount: nextCount },
   })
 }
@@ -45,28 +45,34 @@ export async function loginAction(
     return { error: LOGIN_ERROR_MESSAGE }
   }
 
-  const user = await prisma.user.findUnique({
-    where: identifier.includes('@') ? { email: identifier } : { username: identifier },
-  })
+  try {
+    const user = await prisma.user.findUnique({
+      where: identifier.includes('@') ? { email: identifier } : { username: identifier },
+    })
 
-  const isLocked = !!user?.lockedUntil && user.lockedUntil > new Date()
-  const passwordMatches = await bcrypt.compare(
-    password,
-    user?.passwordHash ?? (await dummyHash),
-  )
+    const isLocked = !!user?.lockedUntil && user.lockedUntil > new Date()
+    const passwordMatches = await bcrypt.compare(
+      password,
+      user?.passwordHash ?? (await dummyHash),
+    )
 
-  if (!user || isLocked || !user.isActive || !passwordMatches) {
-    if (user && !isLocked) {
-      await registerFailedAttempt(user.id, user.failedLoginCount)
+    if (!user || isLocked || !user.isActive || !passwordMatches) {
+      if (user && !isLocked) {
+        await registerFailedAttempt(user.id, user.failedLoginCount)
+      }
+      return { error: LOGIN_ERROR_MESSAGE }
     }
-    return { error: LOGIN_ERROR_MESSAGE }
+
+    await prisma.user.update({
+      where: { id: user.id },
+      data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
+    })
+    await createSession(user.id)
+  } catch (e) {
+    console.error('loginAction error:', e)
+    return { error: 'Terjadi gangguan pada server. Coba lagi nanti.' }
   }
 
-  await prisma.user.update({
-    where: { id: user.id },
-    data: { failedLoginCount: 0, lockedUntil: null, lastLoginAt: new Date() },
-  })
-  await createSession(user.id)
   redirect('/dashboard?auth=login-success')
 }
 

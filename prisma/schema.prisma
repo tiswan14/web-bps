@@ -19,7 +19,6 @@ enum Role {
   PPK
 }
 
-// Akun autentikasi aplikasi
 model User {
   id           String @id @default(cuid())
   username     String @unique
@@ -33,10 +32,9 @@ model User {
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
 
-  // Relasi master pegawai
   pegawai Pegawai?
 
-  // Relasi operasional
+  arsipDokumenDibuat ArsipDokumen[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -49,43 +47,250 @@ model User {
 model Pegawai {
   id String @id @default(cuid())
 
-  // Identitas pegawai
   nipLama String @unique
   nipBaru String @unique
   nik     String @unique
   nama    String
 
-  // Informasi kepegawaian
   jabatan    String
   golongan   String
   pangkat    String
   pendidikan String?
 
-  // Informasi kontak
   email String?
   noHp  String?
 
-  // Informasi perpajakan dan rekening
   npwp     String?
   rekening String?
   bank     String?
 
-  // Dokumen pegawai
   linkSkJabatan String?
   linkSkPangkat String?
   foto          String?
 
-  // Status keaktifan
   aktif Boolean @default(true)
 
-  // Akun login bersifat opsional
   userId String? @unique
   user   User?   @relation(fields: [userId], references: [id], onDelete: Restrict)
 
-  // Relasi operasional
+  pengelolaAnggaranId String?
+  pengelolaAnggaran   PengelolaAnggaran? @relation(fields: [pengelolaAnggaranId], references: [id])
+
+  suratTugasPeserta SuratTugasPeserta[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([nama])
+}
+
+// ==========================================
+// MASTER PENGELOLA ANGGARAN
+// ==========================================
+
+model PengelolaAnggaran {
+  id        String  @id @default(cuid())
+  kode      String  @unique
+  nama      String
+  deskripsi String?
+
+  pegawai Pegawai[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nama])
+}
+
+// ==========================================
+// MASTER MITRA
+// ==========================================
+
+model Mitra {
+  id        String  @id @default(cuid())
+  nik       String  @unique @db.VarChar(16)
+  nama      String  @db.VarChar(200)
+  pekerjaan String? @db.VarChar(100)
+  alamat    String? @db.Text
+  bank      String? @db.VarChar(50)
+  rekening  String? @db.VarChar(30)
+  kecamatan String  @db.VarChar(100)
+  noHp      String? @db.VarChar(20)
+
+  suratTugasPeserta SuratTugasPeserta[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kecamatan])
+}
+
+// ==========================================
+// SURAT TUGAS
+// ==========================================
+
+enum StatusSuratTugas {
+  DRAFT
+  DIARSIPKAN
+}
+
+enum JenisPesertaSuratTugas {
+  PEGAWAI
+  MITRA
+}
+
+model SuratTugas {
+  id String @id @default(cuid())
+
+  nomorSurat   String   @unique @db.VarChar(100)
+  tanggalSurat DateTime @db.Date
+
+  menimbang String[] @default([])
+  mengingat String[] @default([])
+
+  tujuan             String   @db.Text
+  tanggalPelaksanaan DateTime @db.Date
+  lokasiPelaksanaan  String   @db.Text
+
+  namaPenandatangan    String @db.VarChar(200)
+  jabatanPenandatangan String @db.VarChar(200)
+
+  status StatusSuratTugas @default(DRAFT)
+
+  googleDocId        String?   @unique
+  googleDocUpdatedAt DateTime?
+
+  peserta SuratTugasPeserta[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tanggalSurat])
+  @@index([tanggalPelaksanaan])
+  @@index([status])
+}
+
+// ==========================================
+// PESERTA SURAT TUGAS
+// ==========================================
+
+model SuratTugasPeserta {
+  id String @id @default(cuid())
+
+  suratTugasId String
+  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
+
+  jenisPeserta JenisPesertaSuratTugas
+
+  pegawaiId String?
+  pegawai   Pegawai? @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
+
+  mitraId String?
+  mitra   Mitra?  @relation(fields: [mitraId], references: [id], onDelete: Restrict)
+
+  nama          String  @db.VarChar(200)
+  asalKecamatan String? @db.VarChar(100)
+  jabatan       String  @db.VarChar(200)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([suratTugasId])
+  @@index([pegawaiId])
+  @@index([mitraId])
+}
+
+// ==========================================
+// GOOGLE DRIVE INTEGRATION
+// ==========================================
+
+model GoogleDriveConfig {
+  id String @id @default(cuid())
+
+  email        String? @unique
+  refreshToken String? @db.Text
+  rootFolderId String?
+
+  isConnected Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum SumberArsip {
+  MODUL_SIMARLIN
+  UNGGAH_MANUAL
+}
+
+enum MetodeTandaTangan {
+  MANUAL
+  ELEKTRONIK
+  TIDAK_DICANTUMKAN
+}
+
+// ==========================================
+// MASTER JENIS DOKUMEN
+// ==========================================
+
+model JenisDokumen {
+  id        String  @id @default(cuid())
+  kode      String  @unique @db.VarChar(50)
+  nama      String  @unique @db.VarChar(150)
+  deskripsi String? @db.Text
+  aktif     Boolean @default(true)
+
+  arsipDokumen ArsipDokumen[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nama])
+  @@index([aktif])
+}
+
+// ==========================================
+// ARSIP DOKUMEN
+// ==========================================
+
+model ArsipDokumen {
+  id String @id @default(cuid())
+
+  nomorDokumen   String?  @db.VarChar(150)
+  judul          String   @db.VarChar(255)
+  tanggalDokumen DateTime @db.Date
+  tanggalArsip   DateTime @default(now())
+
+  keterangan String? @db.Text
+
+  sumber SumberArsip
+
+  metodeTandaTangan MetodeTandaTangan @default(TIDAK_DICANTUMKAN)
+
+  jenisDokumenId String
+  jenisDokumen   JenisDokumen @relation(fields: [jenisDokumenId], references: [id], onDelete: Restrict)
+
+  // Referensi dokumen sumber
+  sumberModul         String? @db.VarChar(100)
+  sumberDokumenId     String?
+  // Identitas file Google Drive
+  googleDriveFileId   String  @unique
+  googleDriveFileName String  @db.VarChar(255)
+  googleDriveMimeType String  @db.VarChar(100)
+  googleDriveFileSize BigInt
+  googleDriveFolderId String?
+
+  // Pengguna yang melakukan pengarsipan
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nomorDokumen])
+  @@index([judul])
+  @@index([tanggalDokumen])
+  @@index([tanggalArsip])
+  @@index([jenisDokumenId])
+  @@index([createdById])
+  @@index([sumber])
 }

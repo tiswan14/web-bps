@@ -3,6 +3,7 @@
 
 import { useState } from 'react'
 import { usePathname } from 'next/navigation'
+
 import {
   Sidebar,
   SidebarContent,
@@ -12,15 +13,11 @@ import { SidebarBrand } from './sidebar/sidebar-brand'
 import { SidebarFooter } from './sidebar/sidebar-footer'
 import { SidebarMainMenu } from './sidebar/sidebar-main-menu'
 import { SidebarNavigationGroup } from './sidebar/sidebar-navigation-group'
-import type { Permission } from '@/lib/auth/permissions'
 
-type AppSidebarProps = {
-  permissions: readonly Permission[]
-}
-
-export function AppSidebar({ permissions }: AppSidebarProps) {
+export function AppSidebar() {
   const pathname = usePathname()
   const [openGroups, setOpenGroups] = useState<string[]>([])
+
   function toggleGroup(title: string) {
     setOpenGroups((current) =>
       current.includes(title)
@@ -28,19 +25,6 @@ export function AppSidebar({ permissions }: AppSidebarProps) {
         : [...current, title],
     )
   }
-
-  const filteredGroups = navigationGroups
-    .map((group) => ({
-      ...group,
-      children: group.children.filter((item) => {
-        if (!item.permission) return true
-
-        return permissions.includes(item.permission)
-      }),
-    }))
-    .filter((group) => group.children.length > 0)
-
-
 
   return (
     <Sidebar
@@ -53,7 +37,7 @@ export function AppSidebar({ permissions }: AppSidebarProps) {
       <SidebarContent className='min-h-0 flex-1 overflow-y-auto'>
         <SidebarMainMenu />
 
-        {filteredGroups.map((group) => (
+        {navigationGroups.map((group) => (
           <SidebarNavigationGroup
             key={group.title}
             group={group}

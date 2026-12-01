@@ -10,44 +10,101 @@ import { PageHeader } from '@/components/shared/page-header'
 import { PageToolbar } from '@/components/shared/page-toolbar'
 
 import { PenugasanAnggaranTable } from '@/modules/penugasan-anggaran/components/penugasan-anggaran-table'
-import { usePenugasanAnggaran } from '@/modules/penugasan-anggaran/hooks/use-penugasan-anggaran'
-import type { PenugasanAnggaran } from '@/modules/penugasan-anggaran/services/penugasan-anggaran.service'
+import { PengelolaAnggaranCrudDialog } from '@/modules/penugasan-anggaran/components/pengelola-anggaran-crud-dialog'
+import { PengelolaAnggaranAssignDialog } from '@/modules/pengelola-anggaran/components/pengelola-anggaran-assign-dialog'
 
-const jenisPenugasanLabel: Record<PenugasanAnggaran['jenis'], string> = {
-  KUASA_PENGGUNA_ANGGARAN: 'Kuasa Pengguna Anggaran',
-  PEJABAT_PENANDATANGAN_SURAT_PERINTAH_MEMBAYAR: 'Pejabat Penandatangan SPM',
-  PEJABAT_PEMBUAT_KOMITMEN: 'Pejabat Pembuat Komitmen',
-  PEJABAT_PENGADAAN_BARANG_DAN_JASA: 'Pejabat Pengadaan Barang dan Jasa',
-  BENDAHARA_PENGELUARAN: 'Bendahara Pengeluaran',
-}
+import { usePengelolaAnggaran } from '@/modules/pengelola-anggaran/hooks/use-pengelola-anggaran'
+
+import type { PengelolaAnggaran } from '@/modules/pengelola-anggaran/types/pengelola-anggaran.type'
 
 export default function Page() {
   const [search, setSearch] = useState('')
+  const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(10)
+
+  const [crudOpen, setCrudOpen] = useState(false)
+  const [assignOpen, setAssignOpen] = useState(false)
+  const [selectedPengelola, setSelectedPengelola] =
+    useState<PengelolaAnggaran | null>(null)
 
   const {
-    penugasan,
+    pengelolaAnggaran,
     loading,
     error,
-  } = usePenugasanAnggaran()
+    refresh,
+  } = usePengelolaAnggaran()
 
-  const filteredPenugasan = useMemo(() => {
+  const filteredPegawai = useMemo(() => {
     const keyword = search.toLowerCase().trim()
 
-    if (!keyword) return penugasan
+    return pengelolaAnggaran
+      .flatMap((item) =>
+        item.pegawai.map((pegawai) => ({
+          ...pegawai,
+          pengelolaId: item.id,
+          pengelolaNama: item.nama,
+          pengelolaKode: item.kode,
+        })),
+      )
+      .filter((pegawai) => {
+        if (!keyword) return true
 
-    return penugasan.filter((item) =>
-      [
-        item.pegawai.nama,
-        item.pegawai.nip,
-        jenisPenugasanLabel[item.jenis],
-      ].some((value) => value.toLowerCase().includes(keyword)),
+        return [
+          pegawai.nama,
+          pegawai.nipBaru,
+          pegawai.jabatan,
+          pegawai.golongan,
+          pegawai.pengelolaNama,
+          pegawai.pengelolaKode,
+        ].some((value) =>
+          value?.toLowerCase().includes(keyword),
+        )
+      })
+  }, [pengelolaAnggaran, search])
+
+  const total = filteredPegawai.length
+  const totalPages = Math.ceil(total / limit)
+
+  const paginatedPegawai = useMemo(() => {
+    const start = (page - 1) * limit
+
+    return filteredPegawai.slice(start, start + limit)
+  }, [filteredPegawai, page, limit])
+
+  const handleSelectPengelola = (item: {
+    id: string
+    kode: string
+    nama: string
+  }) => {
+    const selected = pengelolaAnggaran.find(
+      (pengelola) => pengelola.id === item.id,
     )
-  }, [penugasan, search])
+
+    if (!selected) return
+
+    setSelectedPengelola({
+      id: selected.id,
+      kode: selected.kode,
+      nama: selected.nama,
+      pegawai: selected.pegawai.map((pegawai) => ({
+        id: pegawai.id,
+        nama: pegawai.nama,
+        nipBaru: pegawai.nipBaru,
+        jabatan: pegawai.jabatan,
+      })),
+    })
+
+    setAssignOpen(true)
+  }
+
+  const handleAssignSuccess = () => {
+    refresh()
+  }
 
   return (
     <PageContainer>
       <PageHeader
-        title='Pengelola Anggaran'
+        title='Penugasan Anggaran'
         description='Kelola penugasan pejabat pengelola anggaran'
       />
 
@@ -58,36 +115,62 @@ export default function Page() {
 
             <Input
               value={search}
-              onChange={(event) => setSearch(event.target.value)}
+              onChange={(event) => {
+                setSearch(event.target.value)
+                setPage(1)
+              }}
               placeholder='Cari nama, NIP, atau jabatan...'
               className='pl-9'
             />
           </div>
         }
         actions={
-          <Button className='cursor-pointer'>
+          <Button onClick={() => setCrudOpen(true)}>
             <Plus className='size-4' />
             Tambah Penugasan
           </Button>
         }
       />
 
-      {loading ? (
-        <p className='text-sm text-muted-foreground'>
-          Memuat data...
-        </p>
-      ) : error ? (
+      {error ? (
         <p className='text-sm text-destructive'>{error}</p>
       ) : (
         <>
           <div className='flex items-center gap-2 text-sm text-muted-foreground'>
             <Wallet className='size-4' />
-            Menampilkan {filteredPenugasan.length} dari {penugasan.length} penugasan
+            Menampilkan {total} pegawai ditugaskan
           </div>
 
-          <PenugasanAnggaranTable data={filteredPenugasan} />
+          <PenugasanAnggaranTable
+            data={paginatedPegawai}
+            loading={loading}
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            onLimitChange={(value) => {
+              setLimit(value)
+              setPage(1)
+            }}
+          />
         </>
       )}
+
+      <PengelolaAnggaranCrudDialog
+        open={crudOpen}
+        onOpenChange={setCrudOpen}
+        data={pengelolaAnggaran}
+        onSuccess={refresh}
+        onSelect={handleSelectPengelola}
+      />
+
+      <PengelolaAnggaranAssignDialog
+        pengelola={selectedPengelola}
+        open={assignOpen}
+        onOpenChange={setAssignOpen}
+        onSuccess={handleAssignSuccess}
+      />
     </PageContainer>
   )
 }

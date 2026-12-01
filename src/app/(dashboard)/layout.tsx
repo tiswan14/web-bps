@@ -1,6 +1,5 @@
 
 import { requireUser } from '@/lib/auth'
-import { rolePermissions } from '@/lib/auth/permissions'
 import { AppHeader } from '@/components/layout/app-header'
 import { AppSidebar } from '@/components/layout/app-sidebar'
 import {
@@ -17,11 +16,10 @@ export default async function DashboardLayout({
 }: DashboardLayoutProps) {
   const user = await requireUser()
   const userName = user.pegawai?.nama ?? user.username
-  const permissions = rolePermissions[user.role]
 
   return (
     <SidebarProvider className='h-svh overflow-hidden'>
-      <AppSidebar permissions={permissions} />
+      <AppSidebar />
 
       <SidebarInset className='min-h-0 overflow-y-auto md:m-0 md:rounded-none md:shadow-none'>
         <AppHeader

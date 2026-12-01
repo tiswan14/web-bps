@@ -1,6 +1,7 @@
+
 'use client'
 
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 
 import {
   getPenugasanAnggaran,
@@ -12,38 +13,47 @@ export function usePenugasanAnggaran() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  const refresh = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const data = await getPenugasanAnggaran()
+      setPenugasan(data)
+    } catch (error) {
+      setError(
+        error instanceof Error
+          ? error.message
+          : 'Terjadi kesalahan saat mengambil data',
+      )
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
   useEffect(() => {
-    let active = true
+    let cancelled = false
 
-    async function fetchData() {
-      try {
-        setLoading(true)
-        setError(null)
-
-        const data = await getPenugasanAnggaran()
-
-        if (active) {
+    getPenugasanAnggaran()
+      .then((data) => {
+        if (!cancelled) {
           setPenugasan(data)
+          setLoading(false)
         }
-      } catch (error) {
-        if (active) {
+      })
+      .catch((error: unknown) => {
+        if (!cancelled) {
           setError(
             error instanceof Error
               ? error.message
               : 'Terjadi kesalahan saat mengambil data',
           )
-        }
-      } finally {
-        if (active) {
           setLoading(false)
         }
-      }
-    }
-
-    fetchData()
+      })
 
     return () => {
-      active = false
+      cancelled = true
     }
   }, [])
 
@@ -51,5 +61,6 @@ export function usePenugasanAnggaran() {
     penugasan,
     loading,
     error,
+    refresh,
   }
 }

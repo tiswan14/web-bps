@@ -1,3 +1,9 @@
+if (!(BigInt.prototype as { toJSON?: () => string }).toJSON) {
+  (BigInt.prototype as unknown as { toJSON: () => string }).toJSON = function () {
+    return this.toString();
+  };
+}
+
 import { NextResponse, type NextRequest } from 'next/server'
 import { getCurrentUser } from '@/lib/auth'
 
@@ -32,12 +38,49 @@ export async function requireApiUser(allowedRoles?: UserRole[]): Promise<Current
   return user
 }
 
+
 function assertSameOrigin(request: NextRequest): void {
   const origin = request.headers.get('origin')
-  if (!origin || origin !== request.nextUrl.origin) {
-    throw new ApiError(403, 'INVALID_ORIGIN', 'Asal permintaan tidak diizinkan.')
+  const requestHost =
+    request.headers.get('x-forwarded-host') ??
+    request.headers.get('host')
+
+  const requestProtocol =
+    request.headers.get('x-forwarded-proto') ??
+    request.nextUrl.protocol.replace(':', '')
+
+  if (!origin || !requestHost) {
+    throw new ApiError(
+      403,
+      'INVALID_ORIGIN',
+      'Asal permintaan tidak diizinkan.',
+    )
+  }
+
+  let originUrl: URL
+
+  try {
+    originUrl = new URL(origin)
+  } catch {
+    throw new ApiError(
+      403,
+      'INVALID_ORIGIN',
+      'Asal permintaan tidak diizinkan.',
+    )
+  }
+
+  if (
+    originUrl.host !== requestHost ||
+    originUrl.protocol !== `${requestProtocol}:`
+  ) {
+    throw new ApiError(
+      403,
+      'INVALID_ORIGIN',
+      'Asal permintaan tidak diizinkan.',
+    )
   }
 }
+
 
 type Handler<Context> = (request: NextRequest, context: Context) => Promise<Response>
 
