@@ -7,229 +7,9 @@ datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id                      String                    @id @default(cuid())
-  email                   String                    @unique
-  passwordHash            String
-  role                    Role                      @default(PEGAWAI)
-  isActive                Boolean                   @default(true)
-  lastLoginAt             DateTime?
-  createdAt               DateTime                  @default(now())
-  updatedAt               DateTime                  @updatedAt
-  username                String                    @unique
-  failedLoginCount        Int                       @default(0)
-  lockedUntil             DateTime?
-  BookingAula             BookingAula[]
-  Disposisi               Disposisi[]
-  MonitoringPulsaAlokasi  MonitoringPulsaAlokasi[]
-  MonitoringPulsaKegiatan MonitoringPulsaKegiatan[]
-  pegawai                 Pegawai?
-  Pengadaan               Pengadaan[]
-  Surat                   Surat[]
-}
-
-model Pegawai {
-  id                     String                   @id @default(cuid())
-  nama                   String
-  nip                    String                   @unique
-  email                  String?
-  nipBps                 String?
-  golonganAkhir          String?
-  pangkat                String?
-  jabatan                String?
-  aktif                  Boolean                  @default(true)
-  fungsiId               String?
-  userId                 String?                  @unique
-  createdAt              DateTime                 @default(now())
-  updatedAt              DateTime                 @updatedAt
-  Disposisi              Disposisi[]
-  MonitoringPulsaAlokasi MonitoringPulsaAlokasi[]
-  Fungsi                 Fungsi?                  @relation(fields: [fungsiId], references: [id])
-  user                   User?                    @relation(fields: [userId], references: [id])
-  PenugasanAnggaran      PenugasanAnggaran[]
-}
-
-model BookingAula {
-  id            String   @id
-  ruangId       String
-  namaRuang     String
-  tanggal       DateTime @db.Date
-  jamMulai      String
-  jamSelesai    String
-  namaPeminjam  String
-  jumlahPeserta Int
-  kegiatan      String
-  dicatatOleh   String
-  createdAt     DateTime @default(now())
-  updatedAt     DateTime
-  User          User     @relation(fields: [dicatatOleh], references: [id])
-
-  @@index([dicatatOleh])
-  @@index([ruangId, tanggal])
-  @@index([tanggal])
-}
-
-model Disposisi {
-  id              String   @id
-  suratId         String
-  kepadaPegawaiId String
-  dicatatOleh     String
-  instruksi       String
-  tanggal         DateTime @db.Date
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime
-  User            User     @relation(fields: [dicatatOleh], references: [id])
-  Pegawai         Pegawai  @relation(fields: [kepadaPegawaiId], references: [id])
-  Surat           Surat    @relation(fields: [suratId], references: [id])
-
-  @@index([dicatatOleh])
-  @@index([kepadaPegawaiId])
-  @@index([suratId])
-}
-
-model Fungsi {
-  id        String    @id
-  nama      String    @unique
-  createdAt DateTime  @default(now())
-  updatedAt DateTime
-  Pegawai   Pegawai[]
-}
-
-model MitraStatistik {
-  id                     String                   @id
-  nama                   String
-  sobatId                String?                  @unique
-  nik                    String?
-  noHp                   String?
-  kecamatan              String?
-  aktif                  Boolean                  @default(true)
-  createdAt              DateTime                 @default(now())
-  updatedAt              DateTime
-  MonitoringPulsaAlokasi MonitoringPulsaAlokasi[]
-
-  @@index([nama])
-}
-
-model MonitoringPulsaAlokasi {
-  id                      String                  @id
-  kegiatanId              String
-  tipePetugas             TipePetugasPulsa
-  pegawaiId               String?
-  mitraId                 String?
-  nominal                 Int
-  status                  StatusPersetujuanPulsa  @default(DIAJUKAN)
-  catatanVerifikasi       String?
-  diverifikasiOlehId      String?
-  diverifikasiAt          DateTime?
-  createdAt               DateTime                @default(now())
-  updatedAt               DateTime
-  User                    User?                   @relation(fields: [diverifikasiOlehId], references: [id])
-  MonitoringPulsaKegiatan MonitoringPulsaKegiatan @relation(fields: [kegiatanId], references: [id], onDelete: Cascade)
-  MitraStatistik          MitraStatistik?         @relation(fields: [mitraId], references: [id], onDelete: Restrict)
-  Pegawai                 Pegawai?                @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
-
-  @@unique([kegiatanId, mitraId])
-  @@unique([kegiatanId, pegawaiId])
-  @@index([kegiatanId])
-  @@index([mitraId])
-  @@index([pegawaiId])
-}
-
-model MonitoringPulsaKegiatan {
-  id                     String                   @id
-  bulan                  Int
-  tahun                  Int
-  namaKegiatan           String
-  nominalPerOrang        Int
-  keterangan             String?
-  dibuatOlehId           String
-  createdAt              DateTime                 @default(now())
-  updatedAt              DateTime
-  MonitoringPulsaAlokasi MonitoringPulsaAlokasi[]
-  User                   User                     @relation(fields: [dibuatOlehId], references: [id])
-
-  @@index([tahun, bulan])
-}
-
-model Pengadaan {
-  id                   String          @id
-  kodePengadaan        String          @unique
-  tahunAnggaran        Int
-  tanggalUsulan        DateTime        @db.Date
-  jenisPengadaan       JenisPengadaan  @default(BARANG)
-  namaProduk           String
-  detilPok             String
-  kodePok              String
-  status               StatusPengadaan @default(USULAN)
-  rencana              Int
-  realisasi            Int             @default(0)
-  formPermintaan       String?
-  linkKak              String?
-  jenisDokumen         String?
-  nomorDokumen         String?
-  tanggalDokumen       DateTime?       @db.Date
-  namaPenyedia         String?
-  tanggalPembayaran    DateTime?       @db.Date
-  nomorBuktiPembayaran String?
-  linkEpurchasing      String?
-  keterangan           String?
-  dicatatOleh          String
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime
-  User                 User            @relation(fields: [dicatatOleh], references: [id])
-
-  @@index([dicatatOleh])
-  @@index([status])
-  @@index([tahunAnggaran])
-  @@index([tanggalUsulan])
-}
-
-model PenugasanAnggaran {
-  id        String                 @id
-  pegawaiId String
-  jenis     JenisPenugasanAnggaran
-  createdAt DateTime               @default(now())
-  updatedAt DateTime
-  periodeId Int
-  Pegawai   Pegawai                @relation(fields: [pegawaiId], references: [id], onDelete: Cascade)
-  Periode   Periode                @relation(fields: [periodeId], references: [tahun])
-
-  @@unique([pegawaiId, jenis, periodeId])
-  @@index([pegawaiId])
-  @@index([periodeId])
-}
-
-model Periode {
-  tahun             Int                 @id
-  createdAt         DateTime            @default(now())
-  updatedAt         DateTime
-  PenugasanAnggaran PenugasanAnggaran[]
-  Surat             Surat[]
-}
-
-model Surat {
-  id          String      @id
-  jenis       JenisSurat
-  nomor       String
-  tanggal     DateTime    @db.Date
-  asalTujuan  String
-  perihal     String
-  sifat       SifatSurat  @default(BIASA)
-  pengantaran String?
-  status      String?
-  dicatatOleh String
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime
-  periodeId   Int
-  Disposisi   Disposisi[]
-  User        User        @relation(fields: [dicatatOleh], references: [id])
-  Periode     Periode     @relation(fields: [periodeId], references: [tahun])
-
-  @@index([jenis, periodeId])
-  @@index([nomor])
-  @@index([periodeId])
-  @@index([tanggal])
-}
+// ==========================================
+// USER & ROLE
+// ==========================================
 
 enum Role {
   ADMIN
@@ -239,49 +19,278 @@ enum Role {
   PPK
 }
 
-enum JenisPengadaan {
-  BARANG
-  JASA
+model User {
+  id           String @id @default(cuid())
+  username     String @unique
+  email        String @unique
+  passwordHash String
+
+  role     Role    @default(PEGAWAI)
+  isActive Boolean @default(true)
+
+  lastLoginAt      DateTime?
+  failedLoginCount Int       @default(0)
+  lockedUntil      DateTime?
+
+  pegawai Pegawai?
+
+  arsipDokumenDibuat ArsipDokumen[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
-enum JenisPenugasanAnggaran {
-  KUASA_PENGGUNA_ANGGARAN
-  PEJABAT_PENANDATANGAN_SURAT_PERINTAH_MEMBAYAR
-  PEJABAT_PEMBUAT_KOMITMEN
-  PEJABAT_PENGADAAN_BARANG_DAN_JASA
-  BENDAHARA_PENGELUARAN
+// ==========================================
+// MASTER PEGAWAI
+// ==========================================
+
+model Pegawai {
+  id String @id @default(cuid())
+
+  nipLama String @unique
+  nipBaru String @unique
+  nik     String @unique
+  nama    String
+
+  jabatan    String
+  golongan   String
+  pangkat    String
+  pendidikan String?
+
+  email String?
+  noHp  String?
+
+  npwp     String?
+  rekening String?
+  bank     String?
+
+  linkSkJabatan String?
+  linkSkPangkat String?
+  foto          String?
+
+  aktif Boolean @default(true)
+
+  userId String? @unique
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  pengelolaAnggaranId String?
+  pengelolaAnggaran   PengelolaAnggaran? @relation(fields: [pengelolaAnggaranId], references: [id])
+
+  suratTugasPeserta SuratTugasPeserta[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nama])
 }
 
-enum JenisSurat {
-  MASUK
-  KELUAR
+// ==========================================
+// MASTER PENGELOLA ANGGARAN
+// ==========================================
+
+model PengelolaAnggaran {
+  id        String  @id @default(cuid())
+  kode      String  @unique
+  nama      String
+  deskripsi String?
+
+  pegawai Pegawai[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nama])
 }
 
-enum SifatSurat {
-  BIASA
-  PENTING
-  SEGERA
-  RAHASIA
+// ==========================================
+// MASTER MITRA
+// ==========================================
+
+model Mitra {
+  id        String  @id @default(cuid())
+  nik       String  @unique @db.VarChar(16)
+  nama      String  @db.VarChar(200)
+  pekerjaan String? @db.VarChar(100)
+  alamat    String? @db.Text
+  bank      String? @db.VarChar(50)
+  rekening  String? @db.VarChar(30)
+  kecamatan String  @db.VarChar(100)
+  noHp      String? @db.VarChar(20)
+
+  suratTugasPeserta SuratTugasPeserta[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kecamatan])
 }
 
-enum StatusPengadaan {
-  USULAN
-  PROSES_PBJ
-  SELESAI
-  DIBATALKAN
+// ==========================================
+// SURAT TUGAS
+// ==========================================
+
+enum StatusSuratTugas {
   DRAFT
-  PROSES
-  KONTRAK
-  BATAL
+  DIARSIPKAN
 }
 
-enum StatusPersetujuanPulsa {
-  DIAJUKAN
-  DISETUJUI
-  DITOLAK
-}
-
-enum TipePetugasPulsa {
-  ORGANIK
+enum JenisPesertaSuratTugas {
+  PEGAWAI
   MITRA
+}
+
+model SuratTugas {
+  id String @id @default(cuid())
+
+  nomorSurat   String   @unique @db.VarChar(100)
+  tanggalSurat DateTime @db.Date
+
+  menimbang String[] @default([])
+  mengingat String[] @default([])
+
+  tujuan             String   @db.Text
+  tanggalPelaksanaan DateTime @db.Date
+  lokasiPelaksanaan  String   @db.Text
+
+  namaPenandatangan    String @db.VarChar(200)
+  jabatanPenandatangan String @db.VarChar(200)
+
+  status StatusSuratTugas @default(DRAFT)
+
+  googleDocId        String?   @unique
+  googleDocUpdatedAt DateTime?
+
+  peserta SuratTugasPeserta[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([tanggalSurat])
+  @@index([tanggalPelaksanaan])
+  @@index([status])
+}
+
+// ==========================================
+// PESERTA SURAT TUGAS
+// ==========================================
+
+model SuratTugasPeserta {
+  id String @id @default(cuid())
+
+  suratTugasId String
+  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
+
+  jenisPeserta JenisPesertaSuratTugas
+
+  pegawaiId String?
+  pegawai   Pegawai? @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
+
+  mitraId String?
+  mitra   Mitra?  @relation(fields: [mitraId], references: [id], onDelete: Restrict)
+
+  nama          String  @db.VarChar(200)
+  asalKecamatan String? @db.VarChar(100)
+  jabatan       String  @db.VarChar(200)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([suratTugasId])
+  @@index([pegawaiId])
+  @@index([mitraId])
+}
+
+// ==========================================
+// GOOGLE DRIVE INTEGRATION
+// ==========================================
+
+model GoogleDriveConfig {
+  id String @id @default(cuid())
+
+  email        String? @unique
+  refreshToken String? @db.Text
+  rootFolderId String?
+
+  isConnected Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+enum SumberArsip {
+  MODUL_SIMARLIN
+  UNGGAH_MANUAL
+}
+
+enum MetodeTandaTangan {
+  MANUAL
+  ELEKTRONIK
+  TIDAK_DICANTUMKAN
+}
+
+// ==========================================
+// MASTER JENIS DOKUMEN
+// ==========================================
+
+model JenisDokumen {
+  id        String  @id @default(cuid())
+  kode      String  @unique @db.VarChar(50)
+  nama      String  @unique @db.VarChar(150)
+  deskripsi String? @db.Text
+  aktif     Boolean @default(true)
+
+  arsipDokumen ArsipDokumen[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nama])
+  @@index([aktif])
+}
+
+// ==========================================
+// ARSIP DOKUMEN
+// ==========================================
+
+model ArsipDokumen {
+  id String @id @default(cuid())
+
+  nomorDokumen   String?  @db.VarChar(150)
+  judul          String   @db.VarChar(255)
+  tanggalDokumen DateTime @db.Date
+  tanggalArsip   DateTime @default(now())
+
+  keterangan String? @db.Text
+
+  sumber SumberArsip
+
+  metodeTandaTangan MetodeTandaTangan @default(TIDAK_DICANTUMKAN)
+
+  jenisDokumenId String
+  jenisDokumen   JenisDokumen @relation(fields: [jenisDokumenId], references: [id], onDelete: Restrict)
+
+  // Referensi dokumen sumber
+  sumberModul         String? @db.VarChar(100)
+  sumberDokumenId     String?
+  // Identitas file Google Drive
+  googleDriveFileId   String  @unique
+  googleDriveFileName String  @db.VarChar(255)
+  googleDriveMimeType String  @db.VarChar(100)
+  googleDriveFileSize BigInt
+  googleDriveFolderId String?
+
+  // Pengguna yang melakukan pengarsipan
+  createdById String
+  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nomorDokumen])
+  @@index([judul])
+  @@index([tanggalDokumen])
+  @@index([tanggalArsip])
+  @@index([jenisDokumenId])
+  @@index([createdById])
+  @@index([sumber])
 }
