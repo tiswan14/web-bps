@@ -4,6 +4,7 @@ import { Toaster } from '@/components/ui/sonner'
 import { TooltipProvider } from '@/components/ui/tooltip'
 import { AuthToast } from '@/components/auth-toast'
 import { ThemeProvider } from '@/components/providers/theme-provider'
+import { Suspense } from 'react'
 import './globals.css'
 
 const poppins = Poppins({
@@ -42,7 +43,9 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         >
           <TooltipProvider>
             {children}
-            <AuthToast />
+            <Suspense fallback={null}>
+              <AuthToast />
+            </Suspense>
             <Toaster position='top-right' richColors closeButton />
           </TooltipProvider>
         </ThemeProvider>
