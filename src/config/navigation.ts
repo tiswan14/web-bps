@@ -66,7 +66,6 @@ export const navigationGroups: NavigationGroup[] = [
         title: 'Surat Pernyataan',
         href: '/administrasi/surat-pernyataan',
         icon: FileCheck,
-        disabled: true,
       },
       {
         title: 'Arsip Dokumen',
