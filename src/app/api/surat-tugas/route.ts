@@ -114,7 +114,7 @@ export const POST = withApi(async (request: NextRequest) => {
           data.tanggalPelaksanaan,
           'Tanggal pelaksanaan',
         ),
-        lokasiPelaksanaan: data.lokasiPelaksanaan,
+        lokasiPelaksanaan: data.lokasiPelaksanaan ?? '',
         namaPenandatangan: data.namaPenandatangan,
         jabatanPenandatangan: data.jabatanPenandatangan,
         peserta: {

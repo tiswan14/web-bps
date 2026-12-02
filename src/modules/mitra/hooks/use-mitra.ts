@@ -1,3 +1,4 @@
+
 import { useCallback, useEffect, useState } from 'react'
 
 import {
@@ -11,6 +12,9 @@ type UseMitraParams = {
 }
 
 export function useMitra(params?: UseMitraParams) {
+  const q = params?.q
+  const kecamatan = params?.kecamatan
+
   const [data, setData] = useState<Mitra[]>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
@@ -20,7 +24,7 @@ export function useMitra(params?: UseMitraParams) {
       setLoading(true)
       setError(null)
 
-      const result = await getMitra(params)
+      const result = await getMitra({ q, kecamatan })
 
       setData(result)
     } catch (error) {
@@ -32,11 +36,32 @@ export function useMitra(params?: UseMitraParams) {
     } finally {
       setLoading(false)
     }
-  }, [params?.q, params?.kecamatan])
+  }, [q, kecamatan])
 
   useEffect(() => {
-    void fetchMitra()
-  }, [fetchMitra])
+    let active = true
+
+    getMitra({ q, kecamatan })
+      .then((result) => {
+        if (active) setData(result)
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          setError(
+            error instanceof Error
+              ? error.message
+              : 'Gagal mengambil data mitra',
+          )
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+    }
+  }, [q, kecamatan])
 
   return {
     data,

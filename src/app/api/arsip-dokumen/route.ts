@@ -96,6 +96,7 @@ export const POST = withApi(async (request: NextRequest) => {
 
   const sumber = formData.get('sumber')
   const sumberDokumenId = String(formData.get('sumberDokumenId') ?? '').trim()
+  const jenisDokumenId = String(formData.get('jenisDokumenId') ?? '').trim()
   const nomorDokumen = String(formData.get('nomorDokumen') ?? '').trim()
   const judulInput = String(formData.get('judul') ?? '').trim()
   const tanggalInput = String(formData.get('tanggalDokumen') ?? '').trim()
@@ -116,6 +117,14 @@ export const POST = withApi(async (request: NextRequest) => {
   }
 
   const isModuleSource = sumber === 'MODUL_SIMARLIN'
+
+  if (!isModuleSource && !jenisDokumenId) {
+    throw new ApiError(
+      400,
+      'DOCUMENT_TYPE_REQUIRED',
+      'Jenis dokumen wajib dipilih.',
+    )
+  }
   const tanggalManual = new Date(`${tanggalInput}T00:00:00.000Z`)
 
   if (
@@ -128,9 +137,6 @@ export const POST = withApi(async (request: NextRequest) => {
   const drive = await getGoogleDriveClient()
   const folders = await ensureGoogleDriveFolders()
 
-  let fileBuffer: Buffer
-  let fileName: string
-  let mimeType: string
   let nomorFinal: string | null = nomorDokumen || null
   let judulFinal = judulInput
   let tanggalFinal = tanggalManual
@@ -182,13 +188,16 @@ export const POST = withApi(async (request: NextRequest) => {
     sourceId = suratTugas.id
   }
 
-  fileBuffer = Buffer.from(await uploadedFile.arrayBuffer())
-  fileName = uploadedFile.name.replace(/[\\/\\:*?"<>|]/g, '_').slice(0, 240)
-  mimeType = uploadedFile.type
+  const fileBuffer = Buffer.from(await uploadedFile.arrayBuffer())
+  const fileName = uploadedFile.name.replace(/[\\/\\:*?"<>|]/g, '_').slice(0, 240)
+  const mimeType = uploadedFile.type
 
-  const jenisDokumen = await prisma.jenisDokumen.findUnique({
+  const jenisDokumen = await prisma.jenisDokumen.findFirst({
     where: {
-      kode: isModuleSource ? 'ST' : 'UMUM',
+      aktif: true,
+      ...(isModuleSource
+        ? { kode: 'ST' }
+        : { id: jenisDokumenId }),
     },
     select: {
       id: true,
@@ -196,7 +205,11 @@ export const POST = withApi(async (request: NextRequest) => {
   })
 
   if (!jenisDokumen) {
-    throw new ApiError(500, 'DOCUMENT_TYPE_NOT_FOUND', 'Master jenis dokumen belum tersedia.')
+    throw new ApiError(
+      400,
+      'DOCUMENT_TYPE_NOT_FOUND',
+      'Jenis dokumen tidak ditemukan atau sudah tidak aktif.',
+    )
   }
 
   const uploaded = await drive.files.create({

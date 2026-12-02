@@ -31,6 +31,7 @@ function formatMenimbang(items: string[]) {
   return items
     .filter((item) => item.trim())
     .map((isi, index) => ({
+      label: index === 0 ? 'Menimbang :' : '',
       huruf: `${String.fromCharCode(97 + index)}.`,
       isi,
     }))
@@ -40,6 +41,7 @@ function formatMengingat(items: string[]) {
   return items
     .filter((item) => item.trim())
     .map((isi, index) => ({
+      label: index === 0 ? 'Mengingat :' : '',
       nomor: `${index + 1}.`,
       isi,
     }))
@@ -95,7 +97,9 @@ export async function generateSuratTugasDocument(id: string) {
     tanggal_pelaksanaan_upper: formatTanggalLampiran(
       suratTugas.tanggalPelaksanaan,
     ),
-    lokasi_pelaksanaan: suratTugas.lokasiPelaksanaan,
+    lokasi_pelaksanaan: suratTugas.lokasiPelaksanaan
+      ? ` di ${suratTugas.lokasiPelaksanaan}`
+      : '',
     tanggal_surat: formatTanggal(suratTugas.tanggalSurat),
     nama_penandatangan: suratTugas.namaPenandatangan,
     jabatan_penandatangan: suratTugas.jabatanPenandatangan,

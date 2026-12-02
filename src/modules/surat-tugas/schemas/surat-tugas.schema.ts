@@ -5,6 +5,11 @@ const pesertaSchema = z.object({
   pegawaiId: z.string().optional().nullable(),
   mitraId: z.string().optional().nullable(),
   jabatan: z.string().trim().min(1, 'Jabatan peserta wajib diisi'),
+  wilayahTugas: z
+    .string()
+    .trim()
+    .min(1, 'Kecamatan wilayah tugas wajib dipilih')
+    .max(150),
 })
 
 const poinSchema = z
@@ -27,7 +32,7 @@ export const suratTugasSchema = z.object({
 
   tujuan: z.string().trim().min(1, 'Tujuan penugasan wajib diisi'),
   tanggalPelaksanaan: z.string().min(1, 'Tanggal pelaksanaan wajib diisi'),
-  lokasiPelaksanaan: z.string().trim().min(1, 'Lokasi pelaksanaan wajib diisi'),
+  lokasiPelaksanaan: z.string().trim().optional(),
 
   namaPenandatangan: z.string().trim().min(1, 'Nama penandatangan wajib diisi'),
   jabatanPenandatangan: z.string().trim().min(1, 'Jabatan penandatangan wajib diisi'),

@@ -48,22 +48,23 @@ export function SuratTugasFormDialog({
 
   const defaultValues = suratTugas
     ? {
-        nomorSurat: suratTugas.nomorSurat,
-        tanggalSurat: toDateInput(suratTugas.tanggalSurat),
-        menimbang: suratTugas.menimbang,
-        mengingat: suratTugas.mengingat,
-        tujuan: suratTugas.tujuan,
-        tanggalPelaksanaan: toDateInput(suratTugas.tanggalPelaksanaan),
-        lokasiPelaksanaan: suratTugas.lokasiPelaksanaan,
-        namaPenandatangan: suratTugas.namaPenandatangan,
-        jabatanPenandatangan: suratTugas.jabatanPenandatangan,
-        peserta: suratTugas.peserta.map((item) => ({
-          jenisPeserta: item.jenisPeserta,
-          pegawaiId: item.pegawaiId,
-          mitraId: item.mitraId,
-          jabatan: item.jabatan,
-        })),
-      }
+      nomorSurat: suratTugas.nomorSurat,
+      tanggalSurat: toDateInput(suratTugas.tanggalSurat),
+      menimbang: suratTugas.menimbang,
+      mengingat: suratTugas.mengingat,
+      tujuan: suratTugas.tujuan,
+      tanggalPelaksanaan: toDateInput(suratTugas.tanggalPelaksanaan),
+      lokasiPelaksanaan: suratTugas.lokasiPelaksanaan,
+      namaPenandatangan: suratTugas.namaPenandatangan,
+      jabatanPenandatangan: suratTugas.jabatanPenandatangan,
+      peserta: suratTugas.peserta.map((item) => ({
+        jenisPeserta: item.jenisPeserta,
+        pegawaiId: item.pegawaiId,
+        mitraId: item.mitraId,
+        jabatan: item.jabatan,
+        wilayahTugas: item.asalKecamatan ?? '',
+      })),
+    }
     : undefined
 
   return (

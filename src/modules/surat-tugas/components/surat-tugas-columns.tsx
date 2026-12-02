@@ -5,11 +5,9 @@ import type { ColumnDef } from '@tanstack/react-table'
 import {
   Download,
   Eye,
-  FileText,
   MapPin,
   MoreHorizontal,
   Pencil,
-  Printer,
   Trash2,
 } from 'lucide-react'
 
@@ -19,6 +17,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
 import type { DataTableFeatures } from '@/components/shared/data-table/data-table.config'
@@ -69,8 +68,6 @@ function formatDate(value: string) {
 export function getSuratTugasColumns({
   onDetail,
   onDownload,
-  onGoogleDocs,
-  onPrint,
   onEdit,
   onDelete,
   page,
@@ -162,48 +159,52 @@ export function getSuratTugasColumns({
                   variant='ghost'
                   size='icon'
                   aria-label='Buka menu surat tugas'
+                  className='cursor-pointer rounded-lg'
                 />
               }
             >
-              <MoreHorizontal className='h-4 w-4' />
+              <MoreHorizontal className='size-4' />
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align='end' className='w-64'>
-              <DropdownMenuItem onClick={() => onDetail(suratTugas)}>
-                <Eye className='mr-2 h-4 w-4' />
-                Lihat Detail
+            <DropdownMenuContent
+              align='end'
+              sideOffset={6}
+              className='w-52 rounded-xl p-1.5 shadow-lg'
+            >
+              <DropdownMenuItem
+                onClick={() => onDetail(suratTugas)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Eye className='size-4 text-muted-foreground' />
+                <span>Lihat Detail</span>
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => onDownload(suratTugas)}>
-                <Download className='mr-2 h-4 w-4' />
-                Download DOCX
+              <DropdownMenuItem
+                onClick={() => onDownload(suratTugas)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Download className='size-4 text-muted-foreground' />
+                <span>Download DOCX</span>
               </DropdownMenuItem>
 
-              <DropdownMenuItem onClick={() => onGoogleDocs(suratTugas)}>
-                <FileText className='mr-2 h-4 w-4' />
-                Lihat Google Docs
-              </DropdownMenuItem>
-
-              <DropdownMenuItem onClick={() => onPrint(suratTugas)}>
-                <Printer className='mr-2 h-4 w-4' />
-                Cetak PDF
-              </DropdownMenuItem>
+              <DropdownMenuSeparator className='my-1' />
 
               <DropdownMenuItem
                 disabled={suratTugas.status !== 'DRAFT'}
                 onClick={() => onEdit(suratTugas)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
               >
-                <Pencil className='mr-2 h-4 w-4' />
-                Edit
+                <Pencil className='size-4 text-muted-foreground' />
+                <span>Edit</span>
               </DropdownMenuItem>
 
               <DropdownMenuItem
                 disabled={suratTugas.status !== 'DRAFT'}
                 onClick={() => onDelete(suratTugas)}
-                className='text-destructive focus:text-destructive'
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-destructive focus:text-destructive'
               >
-                <Trash2 className='mr-2 h-4 w-4' />
-                Hapus draft
+                <Trash2 className='size-4' />
+                <span>Hapus draft</span>
               </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>

@@ -18,21 +18,6 @@ const jenisDokumenData = [
     nama: 'Surat Keputusan',
     deskripsi: 'Dokumen keputusan resmi pimpinan',
   },
-  {
-    kode: 'BA',
-    nama: 'Berita Acara',
-    deskripsi: 'Dokumen berita acara kegiatan atau kejadian',
-  },
-  {
-    kode: 'KEUANGAN',
-    nama: 'Dokumen Keuangan',
-    deskripsi: 'Dokumen administrasi dan pertanggungjawaban keuangan',
-  },
-  {
-    kode: 'UMUM',
-    nama: 'Dokumen Umum',
-    deskripsi: 'Dokumen administrasi lainnya',
-  },
 ]
 
 async function main() {

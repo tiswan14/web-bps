@@ -1,4 +1,3 @@
-
 import type { LucideIcon } from 'lucide-react'
 import {
   Archive,
@@ -7,7 +6,6 @@ import {
   FileText,
   Handshake,
   LayoutDashboard,
-  Receipt,
   UserRound,
   Wallet,
 } from 'lucide-react'
@@ -68,11 +66,7 @@ export const navigationGroups: NavigationGroup[] = [
         title: 'Surat Pernyataan',
         href: '/administrasi/surat-pernyataan',
         icon: FileCheck,
-      },
-      {
-        title: 'Pengeluaran Riil',
-        href: '/administrasi/pengeluaran-riil',
-        icon: Receipt,
+        disabled: true,
       },
       {
         title: 'Arsip Dokumen',

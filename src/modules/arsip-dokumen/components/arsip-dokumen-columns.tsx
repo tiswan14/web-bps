@@ -14,7 +14,9 @@ import { Badge } from '@/components/ui/badge'
 import {
   DropdownMenu,
   DropdownMenuContent,
+  DropdownMenuGroup,
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
@@ -159,26 +161,45 @@ export function getArsipDokumenColumns({
               <MoreHorizontal className='h-4 w-4' />
             </DropdownMenuTrigger>
 
-            <DropdownMenuContent align='end' className='w-48'>
-              <DropdownMenuItem onClick={() => onDetail(arsip)}>
-                <Eye className='mr-2 h-4 w-4' />
-                Lihat Detail
-              </DropdownMenuItem>
+            <DropdownMenuContent align='end' className='w-52'>
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Dokumen</DropdownMenuLabel>
 
-              <DropdownMenuItem onClick={() => onEdit(arsip)}>
-                <Pencil className='mr-2 h-4 w-4' />
-                Edit Metadata
-              </DropdownMenuItem>
+                <DropdownMenuItem
+                  className='cursor-pointer'
+                  onClick={() => onDetail(arsip)}
+                >
+                  <Eye className='mr-2 h-4 w-4' />
+                  Lihat Detail
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
 
-              <DropdownMenuItem onClick={() => onDownload(arsip)}>
-                <Download className='mr-2 h-4 w-4' />
-                Unduh Dokumen
-              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+
+              <DropdownMenuGroup>
+                <DropdownMenuLabel>Pengelolaan</DropdownMenuLabel>
+
+                <DropdownMenuItem
+                  className='cursor-pointer'
+                  onClick={() => onEdit(arsip)}
+                >
+                  <Pencil className='mr-2 h-4 w-4' />
+                  Edit Metadata
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  className='cursor-pointer'
+                  onClick={() => onDownload(arsip)}
+                >
+                  <Download className='mr-2 h-4 w-4' />
+                  Unduh Dokumen
+                </DropdownMenuItem>
+              </DropdownMenuGroup>
 
               <DropdownMenuSeparator />
 
               <DropdownMenuItem
-                variant='destructive'
+                className='cursor-pointer text-destructive focus:text-destructive'
                 onClick={() => onDelete(arsip)}
               >
                 <Trash2 className='mr-2 h-4 w-4' />

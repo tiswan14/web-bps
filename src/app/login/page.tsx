@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { getCurrentUser } from "@/lib/auth";
 import { LoginForm } from "./login-form";
+import Image from "next/image";
 
 export const metadata: Metadata = {
   title: "Masuk | Web BPS Kab. Pangandaran",
@@ -19,7 +20,13 @@ export default async function LoginPage() {
         <div className="absolute inset-0 bg-linear-to-br from-[#0B2545]/90 via-[#164E83]/80 to-[#0B2545]/60" />
 
         <div className="mx-auto w-full max-w-lg z-10">
-          <img className="h-10 my-4" src="/images/logo.png" alt="" />
+          <Image
+            className="my-4 h-10 w-auto"
+            src="/images/logo.png"
+            alt="Logo BPS"
+            width={120}
+            height={40}
+          />
 
           <p className="mb-6 text-sm font-medium tracking-widest text-white/60 uppercase">
             Badan Pusat Statistik

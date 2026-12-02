@@ -1,4 +1,3 @@
-import { Prisma } from '@/generated/prisma/client'
 import { NextRequest } from 'next/server'
 
 import { ApiError, ok, withApi } from '@/lib/api'

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { FileText, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { FileText, Loader2, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -14,6 +14,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 
@@ -305,9 +306,9 @@ export default function SuratTugasPage() {
               onChange={(event) => {
                 setStatus(
                   event.target.value as
-                    | 'SEMUA'
-                    | 'DRAFT'
-                    | 'DIARSIPKAN',
+                  | 'SEMUA'
+                  | 'DRAFT'
+                  | 'DIARSIPKAN',
                 )
               }}
               className='h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
@@ -365,6 +366,7 @@ export default function SuratTugasPage() {
         onSubmit={handleSubmit}
       />
 
+
       <AlertDialog
         open={!!deleteTarget}
         onOpenChange={(open) => {
@@ -373,27 +375,57 @@ export default function SuratTugasPage() {
           }
         }}
       >
-        <AlertDialogContent size='sm'>
-          <AlertDialogHeader>
-            <div className='mb-2 flex size-11 items-center justify-center rounded-xl bg-destructive/10 text-destructive'>
-              <Trash2 className='size-5' />
+        <AlertDialogContent size='default' className='gap-5'>
+          <AlertDialogHeader className='gap-3'>
+            <AlertDialogMedia className='size-12 rounded-xl bg-destructive/10 text-destructive'>
+              <Trash2 className='size-6' />
+            </AlertDialogMedia>
+
+            <div className='space-y-1.5'>
+              <AlertDialogTitle className='text-lg font-semibold'>
+                Hapus Surat Tugas?
+              </AlertDialogTitle>
+
+              <AlertDialogDescription className='text-sm leading-relaxed'>
+                Apakah kamu yakin ingin menghapus surat tugas ini? Data yang
+                dihapus tidak dapat dikembalikan.
+              </AlertDialogDescription>
             </div>
-
-            <AlertDialogTitle>
-              Hapus Surat Tugas?
-            </AlertDialogTitle>
-
-            <AlertDialogDescription>
-              Apakah kamu yakin ingin menghapus surat tugas{' '}
-              <span className='font-semibold text-foreground'>
-                {deleteTarget?.nomorSurat}
-              </span>
-              ? Tindakan ini tidak dapat dibatalkan.
-            </AlertDialogDescription>
           </AlertDialogHeader>
 
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>
+          {deleteTarget && (
+            <div className='space-y-3 rounded-xl border bg-muted/30 p-4'>
+              <div className='flex items-start gap-3'>
+                <div className='flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background'>
+                  <FileText className='size-4 text-muted-foreground' />
+                </div>
+
+                <div className='min-w-0 flex-1 space-y-1'>
+                  <p className='text-xs text-muted-foreground'>
+                    Nomor Surat Tugas
+                  </p>
+                  <p className='break-all text-sm font-semibold'>
+                    {deleteTarget.nomorSurat}
+                  </p>
+                </div>
+              </div>
+
+              <div className='space-y-1 border-t pt-3'>
+                <p className='text-xs text-muted-foreground'>
+                  Tujuan Pelaksanaan
+                </p>
+                <p className='text-sm font-medium'>
+                  {deleteTarget.tujuan}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <AlertDialogFooter className='gap-2'>
+            <AlertDialogCancel
+              disabled={deleting}
+              className='mt-0 w-full sm:w-auto'
+            >
               Batal
             </AlertDialogCancel>
 
@@ -401,12 +433,24 @@ export default function SuratTugasPage() {
               variant='destructive'
               disabled={deleting}
               onClick={handleConfirmDelete}
+              className='w-full gap-2 sm:w-auto'
             >
-              {deleting ? 'Menghapus...' : 'Ya, Hapus'}
+              {deleting ? (
+                <>
+                  <Loader2 className='size-4 animate-spin' />
+                  Menghapus...
+                </>
+              ) : (
+                <>
+                  <Trash2 className='size-4' />
+                  Hapus Surat Tugas
+                </>
+              )}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
     </div>
   )
 }

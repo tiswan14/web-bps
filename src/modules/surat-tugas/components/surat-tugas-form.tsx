@@ -82,6 +82,39 @@ const STEPS = [
   },
 ]
 
+const KECAMATAN_PANGANDARAN = [
+  'Cimerak',
+  'Cijulang',
+  'Cigugur',
+  'Langkaplancar',
+  'Parigi',
+  'Sidamulih',
+  'Pangandaran',
+  'Kalipucang',
+  'Padaherang',
+  'Mangunjaya',
+]
+
+type PendingParticipant =
+  | {
+    jenisPeserta: 'PEGAWAI'
+    id: string
+    nama: string
+    nipBaru: string
+  }
+  | {
+    jenisPeserta: 'MITRA'
+    id: string
+    nama: string
+    kecamatan: string | null
+  }
+
+const normalizeKecamatan = (value?: string | null) => {
+  return KECAMATAN_PANGANDARAN.find(
+    (item) => item.toLowerCase() === value?.trim().toLowerCase(),
+  ) ?? ''
+}
+
 function Field({
   label,
   required,
@@ -147,6 +180,11 @@ export function SuratTugasForm({
 }: SuratTugasFormProps) {
   const [activeStep, setActiveStep] = useState(0)
   const [activeTab, setActiveTab] = useState<'PEGAWAI' | 'MITRA'>('PEGAWAI')
+  const [pendingParticipant, setPendingParticipant] =
+    useState<PendingParticipant | null>(null)
+
+  const [pendingJabatan, setPendingJabatan] = useState('')
+  const [pendingWilayahTugas, setPendingWilayahTugas] = useState('')
   const [search, setSearch] = useState('')
   const [participantNameCache, setParticipantNameCache] = useState<Record<string, string>>({})
   const [debouncedSearch, setDebouncedSearch] = useState('')
@@ -356,68 +394,82 @@ export function SuratTugasForm({
   }
 
   const togglePegawai = (item: PegawaiSuratTugasOption) => {
-    const index = pesertaFields.findIndex(
-      (participant) =>
-        participant.jenisPeserta === 'PEGAWAI' &&
-        participant.pegawaiId === item.id,
-    )
+    if (selectedPegawaiIds.includes(item.id)) return
 
-    const cacheKey = `PEGAWAI:${item.id}`
-
-    if (index >= 0) {
-      removePeserta(index)
-      setParticipantNameCache((current) => {
-        const next = { ...current }
-        delete next[cacheKey]
-        return next
-      })
+    if (
+      pendingParticipant?.jenisPeserta === 'PEGAWAI' &&
+      pendingParticipant.id === item.id
+    ) {
+      setPendingParticipant(null)
+      setPendingJabatan('')
+      setPendingWilayahTugas('')
       return
     }
 
-    setParticipantNameCache((current) => ({
-      ...current,
-      [cacheKey]: `${item.nama} - ${item.nipBaru}`,
-    }))
-
-    appendPeserta({
+    setPendingParticipant({
       jenisPeserta: 'PEGAWAI',
-      pegawaiId: item.id,
-      mitraId: null,
-      jabatan: '',
+      id: item.id,
+      nama: item.nama,
+      nipBaru: item.nipBaru,
     })
+
+    setPendingJabatan('')
+    setPendingWilayahTugas('')
   }
 
   const toggleMitra = (item: MitraSuratTugasOption) => {
-    const index = pesertaFields.findIndex(
-      (participant) =>
-        participant.jenisPeserta === 'MITRA' &&
-        participant.mitraId === item.id,
-    )
+    if (selectedMitraIds.includes(item.id)) return
 
-    const cacheKey = `MITRA:${item.id}`
-
-    if (index >= 0) {
-      removePeserta(index)
-      setParticipantNameCache((current) => {
-        const next = { ...current }
-        delete next[cacheKey]
-        return next
-      })
+    if (
+      pendingParticipant?.jenisPeserta === 'MITRA' &&
+      pendingParticipant.id === item.id
+    ) {
+      setPendingParticipant(null)
+      setPendingJabatan('')
+      setPendingWilayahTugas('')
       return
     }
 
-    setParticipantNameCache((current) => ({
-      ...current,
-      [cacheKey]: `${item.nama} - ${item.kecamatan ?? 'Kecamatan tidak tersedia'}`,
-    }))
+    setPendingParticipant({
+      jenisPeserta: 'MITRA',
+      id: item.id,
+      nama: item.nama,
+      kecamatan: item.kecamatan,
+    })
+
+    setPendingJabatan('')
+    setPendingWilayahTugas(normalizeKecamatan(item.kecamatan))
+  }
+
+  const handleAddParticipant = () => {
+    if (!pendingParticipant || !pendingJabatan || !pendingWilayahTugas) {
+      return
+    }
+
+    const isPegawai = pendingParticipant.jenisPeserta === 'PEGAWAI'
 
     appendPeserta({
-      jenisPeserta: 'MITRA',
-      pegawaiId: null,
-      mitraId: item.id,
-      jabatan: '',
+      jenisPeserta: pendingParticipant.jenisPeserta,
+      pegawaiId: isPegawai ? pendingParticipant.id : null,
+      mitraId: isPegawai ? null : pendingParticipant.id,
+      jabatan: pendingJabatan,
+      wilayahTugas: pendingWilayahTugas,
     })
+
+    const cacheKey = `${pendingParticipant.jenisPeserta}:${pendingParticipant.id}`
+
+    setParticipantNameCache((current) => ({
+      ...current,
+      [cacheKey]: isPegawai
+        ? `${pendingParticipant.nama} - ${pendingParticipant.nipBaru}`
+        : `${pendingParticipant.nama} - ${pendingParticipant.kecamatan ?? 'Kecamatan tidak tersedia'}`,
+    }))
+
+    setPendingParticipant(null)
+    setPendingJabatan('')
+    setPendingWilayahTugas('')
   }
+
 
   const getParticipantName = (
     participant: (typeof pesertaFields)[number],
@@ -682,13 +734,15 @@ export function SuratTugasForm({
 
               <Field
                 label='Lokasi Pelaksanaan'
-                required
                 error={errors.lokasiPelaksanaan?.message}
               >
+                <p className='mb-1 text-xs text-muted-foreground'>
+                  Opsional
+                </p>
                 <textarea
                   {...register('lokasiPelaksanaan')}
                   className={textareaClassName}
-                  placeholder='Contoh: Wilayah Kabupaten Pangandaran'
+                  placeholder='Contoh: Aula Kantor BPS Kabupaten Pangandaran'
                 />
               </Field>
 
@@ -772,7 +826,14 @@ export function SuratTugasForm({
                   >
                     <input
                       type='checkbox'
-                      checked={selectedPegawaiIds.includes(item.id)}
+                      checked={
+                        selectedPegawaiIds.includes(item.id) ||
+                        (
+                          pendingParticipant?.jenisPeserta === 'PEGAWAI' &&
+                          pendingParticipant.id === item.id
+                        )
+                      }
+                      disabled={selectedPegawaiIds.includes(item.id)}
                       onChange={() => togglePegawai(item)}
                       className='size-4 accent-primary'
                     />
@@ -826,6 +887,61 @@ export function SuratTugasForm({
               </p>
             )}
 
+            {pendingParticipant && (
+              <div className='space-y-4 rounded-lg border border-primary/30 bg-muted/30 p-4'>
+                <div>
+                  <h4 className='text-sm font-semibold'>Detail Peserta</h4>
+                  <p className='mt-1 text-xs text-muted-foreground'>
+                    Lengkapi jabatan dan kecamatan wilayah tugas sebelum menambahkan peserta.
+                  </p>
+                </div>
+
+                <div className='space-y-1.5'>
+                  <Label>Nama Peserta</Label>
+                  <p className='text-sm font-medium'>
+                    {pendingParticipant.nama}
+                  </p>
+                </div>
+
+                <Field label='Jabatan Penugasan' required>
+                  <select
+                    value={pendingJabatan}
+                    onChange={(event) => setPendingJabatan(event.target.value)}
+                    className={inputClassName}
+                  >
+                    <option value=''>Pilih jabatan</option>
+                    <option value='PML'>PML</option>
+                    <option value='PPL'>PPL</option>
+                    <option value='Pengolahan'>Pengolahan</option>
+                  </select>
+                </Field>
+
+                <Field label='Kecamatan Wilayah Tugas' required>
+                  <select
+                    value={pendingWilayahTugas}
+                    onChange={(event) => setPendingWilayahTugas(event.target.value)}
+                    className={inputClassName}
+                  >
+                    <option value=''>Pilih kecamatan</option>
+                    {KECAMATAN_PANGANDARAN.map((kecamatan) => (
+                      <option key={kecamatan} value={kecamatan}>
+                        {kecamatan}
+                      </option>
+                    ))}
+                  </select>
+                </Field>
+
+                <Button
+                  type='button'
+                  onClick={handleAddParticipant}
+                  disabled={!pendingJabatan || !pendingWilayahTugas}
+                >
+                  <Plus className='mr-2 size-4' />
+                  Tambah Peserta
+                </Button>
+              </div>
+            )}
+
             <div className='space-y-3'>
               <div className='flex items-center justify-between'>
                 <h4 className='text-sm font-semibold'>Peserta Terpilih</h4>
@@ -868,17 +984,6 @@ export function SuratTugasForm({
                         </Button>
                       </div>
 
-                      <Field label='Jabatan Penugasan' required>
-                        <select
-                          {...register(`peserta.${index}.jabatan`)}
-                          className={inputClassName}
-                        >
-                          <option value=''>Pilih jabatan</option>
-                          <option value='PML'>PML</option>
-                          <option value='PPL'>PPL</option>
-                          <option value='Pengolahan'>Pengolahan</option>
-                        </select>
-                      </Field>
                       {errors.peserta?.[index]?.jabatan?.message && (
                         <p className='text-xs text-destructive'>
                           {errors.peserta[index]?.jabatan?.message}
@@ -910,20 +1015,7 @@ export function SuratTugasForm({
                 error={errors.namaPenandatangan?.message}
               >
                 <select
-                  {...register('namaPenandatangan', {
-                    onChange: (event) => {
-                      const selected = penandatanganOptions.find(
-                        (item) => item.nama === event.target.value,
-                      )
-
-                      if (selected) {
-                        setValue('jabatanPenandatangan', selected.jabatan, {
-                          shouldDirty: true,
-                          shouldValidate: true,
-                        })
-                      }
-                    },
-                  })}
+                  {...register('namaPenandatangan')}
                   className={inputClassName}
                   disabled={loadingPenandatangan}
                 >

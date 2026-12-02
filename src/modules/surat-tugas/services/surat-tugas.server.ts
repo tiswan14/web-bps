@@ -1,7 +1,6 @@
 import { Prisma } from '@/generated/prisma/client'
 import { ApiError, requireApiUser } from '@/lib/api'
 import { hasPermission, type Permission } from '@/lib/auth/permissions'
-import { prisma } from '@/lib/prisma'
 import type { SuratTugasFormInput } from '../types/surat-tugas.type'
 
 type TransactionClient = Prisma.TransactionClient
@@ -66,7 +65,6 @@ export async function resolvePeserta(
       select: {
         id: true,
         nama: true,
-        kecamatan: true,
       },
     }),
   ])
@@ -104,7 +102,7 @@ export async function resolvePeserta(
         pegawaiId: master.id,
         mitraId: null,
         nama: master.nama,
-        asalKecamatan: null,
+        asalKecamatan: item.wilayahTugas,
         jabatan: item.jabatan,
       }
     }
@@ -116,11 +114,12 @@ export async function resolvePeserta(
       pegawaiId: null,
       mitraId: master.id,
       nama: master.nama,
-      asalKecamatan: master.kecamatan,
+      asalKecamatan: item.wilayahTugas,
       jabatan: item.jabatan,
     }
   })
 }
+
 
 export function parseTanggal(value: string, label: string) {
   const date = new Date(`${value}T00:00:00.000Z`)

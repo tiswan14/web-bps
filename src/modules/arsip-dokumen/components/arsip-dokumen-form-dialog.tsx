@@ -48,6 +48,7 @@ export function ArsipDokumenFormDialog({
     ? {
         sumber: arsip.sumber,
         sumberDokumenId: arsip.sumberDokumenId ?? '',
+        jenisDokumenId: arsip.jenisDokumen.id,
         nomorDokumen: arsip.nomorDokumen ?? '',
         judul: arsip.judul,
         tanggalDokumen: arsip.tanggalDokumen.slice(0, 10),

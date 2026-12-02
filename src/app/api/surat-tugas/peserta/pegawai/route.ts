@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server'
 
-import { ApiError, ok, withApi } from '@/lib/api'
+import { ok, withApi } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import { authorizeSuratTugas } from '@/modules/surat-tugas/services/surat-tugas.server'
 

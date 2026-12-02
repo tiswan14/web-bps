@@ -10,6 +10,7 @@ import { Label } from '@/components/ui/label'
 export type ArsipDokumenFormValues = {
   sumber: 'MODUL_SIMARLIN' | 'UNGGAH_MANUAL'
   sumberDokumenId: string
+  jenisDokumenId: string
   nomorDokumen: string
   judul: string
   tanggalDokumen: string
@@ -25,6 +26,12 @@ type SuratTugasOption = {
   tujuan: string
 }
 
+type JenisDokumenOption = {
+  id: string
+  kode: string
+  nama: string
+}
+
 type ArsipDokumenFormProps = {
   mode: 'create' | 'edit'
   defaultValues?: ArsipDokumenFormValues
@@ -36,6 +43,7 @@ type ArsipDokumenFormProps = {
 const EMPTY_VALUES: ArsipDokumenFormValues = {
   sumber: 'MODUL_SIMARLIN',
   sumberDokumenId: '',
+  jenisDokumenId: '',
   nomorDokumen: '',
   judul: '',
   tanggalDokumen: '',
@@ -66,9 +74,64 @@ export function ArsipDokumenForm({
     defaultValues ?? EMPTY_VALUES,
   )
   const [suratTugas, setSuratTugas] = useState<SuratTugasOption[]>([])
+  const [jenisDokumen, setJenisDokumen] = useState<JenisDokumenOption[]>([])
+  const [loadingJenisDokumen, setLoadingJenisDokumen] = useState(false)
+  const [jenisDokumenError, setJenisDokumenError] = useState<string | null>(null)
   const [loadingSources, setLoadingSources] = useState(false)
   const [sourceError, setSourceError] = useState<string | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
+
+  useEffect(() => {
+    let cancelled = false
+
+    async function loadJenisDokumen() {
+      setLoadingJenisDokumen(true)
+      setJenisDokumenError(null)
+
+      try {
+        const response = await fetch('/api/jenis-dokumen', {
+          credentials: 'include',
+        })
+        const result = await response.json()
+
+        if (!response.ok) {
+          throw new Error(
+            result?.error?.message ?? 'Gagal memuat jenis dokumen.',
+          )
+        }
+
+        if (!cancelled) {
+          setJenisDokumen(result.data ?? [])
+        }
+      } catch (error) {
+        if (!cancelled) {
+          setJenisDokumenError(
+            error instanceof Error
+              ? error.message
+              : 'Gagal memuat jenis dokumen.',
+          )
+        }
+      } finally {
+        if (!cancelled) setLoadingJenisDokumen(false)
+      }
+    }
+
+    loadJenisDokumen()
+
+    return () => {
+      cancelled = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (mode !== 'create' || values.sumber !== 'MODUL_SIMARLIN') return
+
+    const suratTugasType = jenisDokumen.find((item) => item.kode === 'ST')
+
+    if (suratTugasType && values.jenisDokumenId !== suratTugasType.id) {
+      updateValue('jenisDokumenId', suratTugasType.id)
+    }
+  }, [mode, values.sumber, values.jenisDokumenId, jenisDokumen])
 
   useEffect(() => {
     if (mode !== 'create' || values.sumber !== 'MODUL_SIMARLIN') return
@@ -197,6 +260,7 @@ export function ArsipDokumenForm({
                 ...current,
                 sumber,
                 sumberDokumenId: '',
+                jenisDokumenId: '',
                 nomorDokumen: '',
                 judul: '',
                 tanggalDokumen: '',
@@ -241,6 +305,37 @@ export function ArsipDokumenForm({
             <p className='text-sm text-muted-foreground'>
               Tidak ada Surat Tugas berstatus DRAFT yang tersedia.
             </p>
+          )}
+        </div>
+      )}
+
+      {mode === 'create' && (
+        <div className='space-y-2'>
+          <Label htmlFor='jenisDokumenId'>Jenis Surat</Label>
+          <select
+            id='jenisDokumenId'
+            required={isManualSource}
+            value={values.jenisDokumenId}
+            disabled={isModuleSource || loadingJenisDokumen || submitting}
+            onChange={(event) =>
+              updateValue('jenisDokumenId', event.target.value)
+            }
+            className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50'
+          >
+            <option value=''>
+              {loadingJenisDokumen
+                ? 'Memuat jenis surat...'
+                : 'Pilih Jenis Surat'}
+            </option>
+            {jenisDokumen.map((item) => (
+              <option key={item.id} value={item.id}>
+                {item.nama}
+              </option>
+            ))}
+          </select>
+
+          {jenisDokumenError && (
+            <p className='text-sm text-destructive'>{jenisDokumenError}</p>
           )}
         </div>
       )}
@@ -366,7 +461,7 @@ export function ArsipDokumenForm({
           disabled={
             submitting ||
             (isModuleSource && !values.sumberDokumenId) ||
-            (isManualSource && (!values.file || !values.judul || !values.tanggalDokumen))
+            (isManualSource && (!values.file || !values.jenisDokumenId || !values.judul || !values.tanggalDokumen))
           }
         >
           {submitting ? 'Menyimpan...' : 'Simpan'}
