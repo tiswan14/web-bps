@@ -1,3 +1,4 @@
+
 import type { SuratPernyataanFormValues } from '../schemas/surat-pernyataan.schema'
 
 export type SuratPernyataanFormInput = SuratPernyataanFormValues
@@ -13,4 +14,5 @@ export type SuratPernyataanListItem = {
   tanggalPelaksanaan: Date | string
   jenisPerjalanan: JenisPerjalanan
   tanggalSurat: Date | string
+  keterangan?: string | null
 }

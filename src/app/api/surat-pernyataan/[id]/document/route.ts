@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { withApi } from '@/lib/api'
+import { withApi, requireApiUser } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import { generateSuratPernyataanDocument } from '@/modules/surat-pernyataan/services/surat-pernyataan-document.server'
 
@@ -14,6 +14,7 @@ export const GET = withApi(async (
   _request: NextRequest,
   context: RouteContext,
 ) => {
+  await requireApiUser()
   const { id } = await context.params
 
   const buffer = await generateSuratPernyataanDocument(id)

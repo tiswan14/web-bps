@@ -3,6 +3,7 @@
 
 import type { ColumnDef } from '@tanstack/react-table'
 import {
+  Archive,
   Download,
   Eye,
   MapPin,
@@ -27,8 +28,7 @@ import type { SuratTugasListItem } from '../services/surat-tugas.service'
 type SuratTugasColumnsProps = {
   onDetail: (item: SuratTugasListItem) => void
   onDownload: (item: SuratTugasListItem) => void
-  onGoogleDocs: (item: SuratTugasListItem) => void
-  onPrint: (item: SuratTugasListItem) => void
+  onArsip: (item: SuratTugasListItem) => void
   onEdit: (item: SuratTugasListItem) => void
   onDelete: (item: SuratTugasListItem) => void
   page: number
@@ -68,6 +68,7 @@ function formatDate(value: string) {
 export function getSuratTugasColumns({
   onDetail,
   onDownload,
+  onArsip,
   onEdit,
   onDelete,
   page,
@@ -185,6 +186,20 @@ export function getSuratTugasColumns({
               >
                 <Download className='size-4 text-muted-foreground' />
                 <span>Download DOCX</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator className='my-1' />
+
+              <DropdownMenuItem
+                onClick={() => onArsip(suratTugas)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Archive className='size-4 text-muted-foreground' />
+                <span>
+                  {suratTugas.status === 'DIARSIPKAN'
+                    ? 'Edit Arsip'
+                    : 'Arsipkan Surat'}
+                </span>
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className='my-1' />

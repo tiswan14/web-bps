@@ -3,23 +3,33 @@
 import type { ColumnDef } from '@tanstack/react-table'
 import {
   CalendarDays,
+  CheckCircle2,
+  Clock,
   Download,
+  FileUp,
   MapPin,
+  MoreHorizontal,
   Pencil,
   Trash2,
   UserRound,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
 import type { DataTableFeatures } from '@/components/shared/data-table/data-table.config'
-
 import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
 
 type SuratPernyataanColumnsProps = {
   page: number
   limit: number
   onEdit: (item: SuratPernyataanListItem) => void
+  onArsip: (item: SuratPernyataanListItem) => void
   onDownload: (item: SuratPernyataanListItem) => void
   onDelete: (item: SuratPernyataanListItem) => void
 }
@@ -45,6 +55,7 @@ export function getSuratPernyataanColumns({
   page,
   limit,
   onEdit,
+  onArsip,
   onDownload,
   onDelete,
 }: SuratPernyataanColumnsProps): ColumnDef<
@@ -121,45 +132,86 @@ export function getSuratPernyataanColumns({
       ),
     },
     {
+      id: 'statusArsip',
+      header: 'Status Arsip',
+      cell: ({ row }) => {
+        const item = row.original
+        const isArchived = Boolean(item.arsip)
+
+        return isArchived ? (
+          <Badge
+            variant='default'
+            className='gap-1 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20 shadow-none'
+          >
+            <CheckCircle2 className='size-3' />
+            Diarsipkan
+          </Badge>
+        ) : (
+          <Badge
+            variant='secondary'
+            className='gap-1 text-muted-foreground bg-muted'
+          >
+            <Clock className='size-3' />
+            Draft
+          </Badge>
+        )
+      },
+    },
+    {
       id: 'actions',
       header: 'Aksi',
       cell: ({ row }) => {
         const item = row.original
 
         return (
-          <div className='flex items-center justify-end gap-1'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              className='h-8 cursor-pointer gap-1.5'
-              onClick={() => onEdit(item)}
-            >
-              <Pencil className='size-3.5' />
-              Edit
-            </Button>
+          <div className='flex items-center justify-end'>
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type='button'
+                  className='inline-flex size-8 items-center justify-center rounded-md border border-input bg-background text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer'
+                  aria-label='Buka menu aksi'
+                >
+                  <MoreHorizontal className='size-4' />
+                </button>
+              </DropdownMenuTrigger>
 
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              className='h-8 cursor-pointer gap-1.5'
-              onClick={() => onDownload(item)}
-            >
-              <Download className='size-3.5' />
-              Unduh
-            </Button>
+              <DropdownMenuContent align='end' className='w-48'>
+                <DropdownMenuItem
+                  onClick={() => onEdit(item)}
+                  className='cursor-pointer gap-2'
+                >
+                  <Pencil className='size-4 text-muted-foreground' />
+                  Edit Surat
+                </DropdownMenuItem>
 
-            <Button
-              type='button'
-              variant='destructive'
-              size='sm'
-              className='h-8 cursor-pointer gap-1.5'
-              onClick={() => onDelete(item)}
-            >
-              <Trash2 className='size-3.5' />
-              Hapus
-            </Button>
+                <DropdownMenuItem
+                  onClick={() => onArsip(item)}
+                  className='cursor-pointer gap-2'
+                >
+                  <FileUp className='size-4 text-muted-foreground' />
+                  Arsip Dokumen
+                </DropdownMenuItem>
+
+                <DropdownMenuItem
+                  onClick={() => onDownload(item)}
+                  className='cursor-pointer gap-2'
+                >
+                  <Download className='size-4 text-muted-foreground' />
+                  Unduh Dokumen
+                </DropdownMenuItem>
+
+                <DropdownMenuSeparator />
+
+                <DropdownMenuItem
+                  onClick={() => onDelete(item)}
+                  className='cursor-pointer gap-2 text-destructive focus:text-destructive'
+                >
+                  <Trash2 className='size-4' />
+                  Hapus Surat
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
           </div>
         )
       },

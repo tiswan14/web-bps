@@ -17,8 +17,7 @@ type SuratTugasTableProps = {
   onLimitChange: (limit: number) => void
   onDetail: (item: SuratTugasListItem) => void
   onDownload: (item: SuratTugasListItem) => void
-  onGoogleDocs: (item: SuratTugasListItem) => void
-  onPrint: (item: SuratTugasListItem) => void
+  onArsip: (item: SuratTugasListItem) => void
   onEdit: (item: SuratTugasListItem) => void
   onDelete: (item: SuratTugasListItem) => void
 }
@@ -34,8 +33,7 @@ export function SuratTugasTable({
   onLimitChange,
   onDetail,
   onDownload,
-  onGoogleDocs,
-  onPrint,
+  onArsip,
   onEdit,
   onDelete,
 }: SuratTugasTableProps) {
@@ -44,8 +42,7 @@ export function SuratTugasTable({
     limit,
     onDetail,
     onDownload,
-    onGoogleDocs,
-    onPrint,
+    onArsip,
     onEdit,
     onDelete,
   })

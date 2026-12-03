@@ -6,7 +6,6 @@ import {
   CalendarDays,
   FileText,
   LoaderCircle,
-  MapPin,
   Save,
   UserRound,
 } from 'lucide-react'
@@ -70,6 +69,13 @@ export function SuratPernyataanForm({
   const [pegawai, setPegawai] = useState<Pegawai[]>([])
   const [loadingPegawai, setLoadingPegawai] = useState(true)
   const [pegawaiError, setPegawaiError] = useState<string | null>(null)
+  const [tanggalHariIni] = useState(() => {
+    const date = new Date()
+
+    return new Date(
+      date.getTime() - date.getTimezoneOffset() * 60_000,
+    ).toISOString().slice(0, 10)
+  })
 
   const {
     register,
@@ -82,7 +88,8 @@ export function SuratPernyataanForm({
       nomorSurat: '',
       jenisPerjalanan: 'DALAM_KOTA',
       tanggalPelaksanaan: '',
-      tanggalSurat: new Date().toISOString().slice(0, 10),
+      tanggalSurat: tanggalHariIni,
+      keterangan: '',
       ...defaultValues,
     },
   })
@@ -237,7 +244,7 @@ export function SuratPernyataanForm({
               error={errors.tanggalSurat?.message}
             >
               <div className='relative'>
-                <MapPin className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+                <CalendarDays className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
                 <input
                   {...register('tanggalSurat')}
                   type='date'
@@ -246,6 +253,18 @@ export function SuratPernyataanForm({
               </div>
             </Field>
           </div>
+
+          <Field
+            label='Keterangan'
+            error={errors.keterangan?.message}
+          >
+            <textarea
+              {...register('keterangan')}
+              rows={3}
+              placeholder='Tambahkan keterangan jika diperlukan'
+              className='w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring'
+            />
+          </Field>
         </section>
       </fieldset>
 

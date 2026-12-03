@@ -1,8 +1,13 @@
 import { NextRequest } from 'next/server'
 
+import type { Prisma } from '@/generated/prisma/client'
 import { ApiError, ok, withApi } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import { suratTugasSchema } from '@/modules/surat-tugas/schemas/surat-tugas.schema'
+import {
+  arsipSelect,
+  withArsipDto,
+} from '@/modules/surat-tugas/services/surat-tugas-arsip.server'
 import {
   authorizeSuratTugas,
   parseTanggal,
@@ -15,17 +20,22 @@ type RouteContext = {
   }>
 }
 
+const suratTugasInclude = {
+  peserta: {
+    orderBy: [
+      { jenisPeserta: 'asc' },
+      { nama: 'asc' },
+    ],
+  },
+  fileArsip: {
+    select: arsipSelect,
+  },
+} satisfies Prisma.SuratTugasInclude
+
 async function findSuratTugas(id: string) {
   const suratTugas = await prisma.suratTugas.findUnique({
     where: { id },
-    include: {
-      peserta: {
-        orderBy: [
-          { jenisPeserta: 'asc' },
-          { nama: 'asc' },
-        ],
-      },
-    },
+    include: suratTugasInclude,
   })
 
   if (!suratTugas) {
@@ -58,7 +68,7 @@ export const GET = withApi(async (
   const { id } = await context.params
   const suratTugas = await findSuratTugas(id)
 
-  return ok(suratTugas)
+  return ok(withArsipDto(suratTugas))
 })
 
 export const PATCH = withApi(async (
@@ -121,18 +131,11 @@ export const PATCH = withApi(async (
 
     return tx.suratTugas.findUniqueOrThrow({
       where: { id },
-      include: {
-        peserta: {
-          orderBy: [
-            { jenisPeserta: 'asc' },
-            { nama: 'asc' },
-          ],
-        },
-      },
+      include: suratTugasInclude,
     })
   })
 
-  return ok(suratTugas)
+  return ok(withArsipDto(suratTugas))
 })
 
 export const DELETE = withApi(async (

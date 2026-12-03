@@ -21,9 +21,12 @@ import {
 import { SuratTugasTable } from './components/surat-tugas-table'
 import { SuratTugasFormDialog } from './components/surat-tugas-form-dialog'
 import { SuratTugasDetailDialog } from './components/surat-tugas-detail-dialog'
+import { SuratTugasArsipDialog } from './components/surat-tugas-arsip-dialog'
 import { useSuratTugas } from './hooks/use-surat-tugas'
 import {
+  deleteSuratTugasArsip,
   getSuratTugasById,
+  uploadSuratTugasArsip,
   type SuratTugas,
   type SuratTugasListItem,
 } from './services/surat-tugas.service'
@@ -59,6 +62,9 @@ export default function SuratTugasPage() {
   const [loadingDetail, setLoadingDetail] = useState(false)
   const [detailOpen, setDetailOpen] = useState(false)
   const [detailSurat, setDetailSurat] = useState<SuratTugas | null>(null)
+  const [arsipBusy, setArsipBusy] = useState(false)
+  const [arsipOpen, setArsipOpen] = useState(false)
+  const [arsipSurat, setArsipSurat] = useState<SuratTugas | null>(null)
   const [deleteTarget, setDeleteTarget] =
     useState<SuratTugasListItem | null>(null)
 
@@ -88,6 +94,22 @@ export default function SuratTugasPage() {
     setDialogMode('create')
     setSelectedSurat(null)
     setDialogOpen(true)
+  }
+
+  async function handleArsip(item: SuratTugasListItem) {
+    setLoadingDetail(true)
+
+    try {
+      const detail = await getSuratTugasById(item.id)
+      setArsipSurat(detail)
+      setArsipOpen(true)
+    } catch (requestError) {
+      toast.error(
+        getErrorMessage(requestError, 'Gagal memuat data arsip surat tugas.'),
+      )
+    } finally {
+      setLoadingDetail(false)
+    }
   }
 
   async function handleEdit(item: SuratTugasListItem) {
@@ -144,87 +166,55 @@ export default function SuratTugasPage() {
     }
   }
 
-  async function handleGoogleDocs(item: SuratTugasListItem) {
-    const newWindow = window.open('about:blank', '_blank')
+  async function reloadDetail(id: string) {
+    const detail = await getSuratTugasById(id)
+
+    if (detailSurat?.id === id) {
+      setDetailSurat(detail)
+    }
+
+    if (arsipSurat?.id === id) {
+      setArsipSurat(detail)
+    }
+
+    refresh()
+    return detail
+  }
+
+  async function handleUploadArsip(file: File) {
+    if (!arsipSurat) return
+
+    setArsipBusy(true)
 
     try {
-      const response = await fetch(
-        `/api/surat-tugas/${item.id}/google-doc`,
-        {
-          method: 'POST',
-          credentials: 'include',
-        },
-      )
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(
-          result?.error?.message ??
-          result?.message ??
-          'Gagal membuat Google Docs.',
-        )
-      }
-
-      const url = result.data?.url
-
-      if (!url) {
-        throw new Error('URL Google Docs tidak ditemukan.')
-      }
-
-      if (newWindow) {
-        newWindow.location.href = url
-      } else {
-        window.location.href = url
-      }
-
-      toast.success('Google Docs berhasil dibuka.')
+      await uploadSuratTugasArsip(arsipSurat.id, file)
+      await reloadDetail(arsipSurat.id)
+      setArsipOpen(false)
+      toast.success('Arsip surat tugas berhasil diunggah.')
     } catch (requestError) {
-      newWindow?.close()
-
       toast.error(
-        getErrorMessage(requestError, 'Gagal membuka Google Docs.'),
+        getErrorMessage(requestError, 'Gagal mengunggah arsip.'),
       )
+    } finally {
+      setArsipBusy(false)
     }
   }
 
-  async function handlePrint(item: SuratTugasListItem) {
-    const printWindow = window.open('about:blank', '_blank')
+  async function handleDeleteArsip() {
+    if (!detailSurat) return
+
+    setArsipBusy(true)
 
     try {
-      const response = await fetch(
-        `/api/surat-tugas/${item.id}/google-doc/pdf`,
-        {
-          credentials: 'include',
-        },
-      )
-
-      if (!response.ok) {
-        const result = await response.json().catch(() => null)
-
-        throw new Error(
-          result?.error?.message ??
-          result?.message ??
-          'Gagal membuat PDF.',
-        )
-      }
-
-      const blob = await response.blob()
-      const url = URL.createObjectURL(blob)
-
-      if (printWindow) {
-        printWindow.location.href = url
-      } else {
-        window.location.href = url
-      }
-
-      toast.success('PDF surat tugas berhasil dibuat.')
+      await deleteSuratTugasArsip(detailSurat.id)
+      await reloadDetail(detailSurat.id)
+      toast.success('Arsip surat tugas berhasil dihapus.')
     } catch (requestError) {
-      printWindow?.close()
-
       toast.error(
-        getErrorMessage(requestError, 'Gagal mencetak surat tugas.'),
+        getErrorMessage(requestError, 'Gagal menghapus arsip.'),
       )
+    } finally {
+      setArsipBusy(false)
     }
   }
 
@@ -343,8 +333,7 @@ export default function SuratTugasPage() {
             onLimitChange={setLimit}
             onDetail={handleDetail}
             onDownload={handleDownload}
-            onGoogleDocs={handleGoogleDocs}
-            onPrint={handlePrint}
+            onArsip={handleArsip}
             onEdit={handleEdit}
             onDelete={handleDelete}
           />
@@ -354,7 +343,17 @@ export default function SuratTugasPage() {
       <SuratTugasDetailDialog
         open={detailOpen}
         suratTugas={detailSurat}
+        arsipBusy={arsipBusy}
+        onDeleteArsip={handleDeleteArsip}
         onOpenChange={setDetailOpen}
+      />
+
+      <SuratTugasArsipDialog
+        open={arsipOpen}
+        suratTugas={arsipSurat}
+        busy={arsipBusy}
+        onUpload={handleUploadArsip}
+        onOpenChange={setArsipOpen}
       />
 
       <SuratTugasFormDialog

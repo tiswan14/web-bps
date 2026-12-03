@@ -1,8 +1,13 @@
 import { Prisma } from '@/generated/prisma/client'
 import { ApiError } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
+import { suratPernyataanSchema } from '@/modules/surat-pernyataan/schemas/surat-pernyataan.schema'
+import { z } from 'zod'
 
-export function parseTanggalSuratPernyataan(value: string, label = 'Tanggal') {
+export function parseTanggalSuratPernyataan(
+  value: string,
+  label = 'Tanggal',
+) {
   const date = new Date(`${value}T00:00:00.000Z`)
 
   if (
@@ -13,12 +18,16 @@ export function parseTanggalSuratPernyataan(value: string, label = 'Tanggal') {
     throw new ApiError(
       400,
       'INVALID_DATE',
-      `${label} tidak valid.`, 
+      `${label} tidak valid.`,
     )
   }
 
   return date
 }
+
+type CreateSuratPernyataanInput = z.infer<
+  typeof suratPernyataanSchema
+>
 
 export async function getSuratPernyataanList(params: {
   search?: string
@@ -98,7 +107,117 @@ export async function getSuratPernyataanList(params: {
       page,
       limit,
       total,
-      totalPages: Math.ceil(total / limit),
+      totalPages: Math.max(1, Math.ceil(total / limit)),
     },
   }
+}
+
+export async function createSuratPernyataan(
+  data: CreateSuratPernyataanInput,
+) {
+  const pegawai = await prisma.pegawai.findFirst({
+    where: {
+      id: data.pegawaiId,
+      aktif: true,
+    },
+    select: {
+      id: true,
+    },
+  })
+
+  if (!pegawai) {
+    throw new ApiError(
+      404,
+      'EMPLOYEE_NOT_FOUND',
+      'Pegawai tidak ditemukan atau sudah tidak aktif.',
+    )
+  }
+
+  return prisma.suratPernyataan.create({
+    data: {
+      pegawaiId: pegawai.id,
+      nomorSurat: data.nomorSurat,
+      jenisPerjalanan: data.jenisPerjalanan,
+      tanggalPelaksanaan: parseTanggalSuratPernyataan(
+        data.tanggalPelaksanaan,
+        'Tanggal pelaksanaan',
+      ),
+      tanggalSurat: parseTanggalSuratPernyataan(
+        data.tanggalSurat,
+        'Tanggal surat',
+      ),
+    },
+    include: {
+      pegawai: {
+        select: {
+          nama: true,
+          jabatan: true,
+          nipBaru: true,
+        },
+      },
+    },
+  })
+}
+
+export async function updateSuratPernyataan(
+  id: string,
+  data: CreateSuratPernyataanInput,
+) {
+  const existing = await prisma.suratPernyataan.findUnique({
+    where: { id },
+    select: { id: true },
+  })
+
+  if (!existing) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Surat pernyataan tidak ditemukan.',
+    )
+  }
+
+  const pegawai = await prisma.pegawai.findFirst({
+    where: {
+      id: data.pegawaiId,
+      aktif: true,
+    },
+    select: {
+      id: true,
+    },
+  })
+
+  if (!pegawai) {
+    throw new ApiError(
+      404,
+      'EMPLOYEE_NOT_FOUND',
+      'Pegawai tidak ditemukan atau sudah tidak aktif.',
+    )
+  }
+
+  return prisma.suratPernyataan.update({
+    where: { id },
+    data: {
+      pegawaiId: pegawai.id,
+      nomorSurat: data.nomorSurat,
+      jenisPerjalanan: data.jenisPerjalanan,
+      tanggalPelaksanaan: parseTanggalSuratPernyataan(
+        data.tanggalPelaksanaan,
+        'Tanggal pelaksanaan',
+      ),
+      tanggalSurat: parseTanggalSuratPernyataan(
+        data.tanggalSurat,
+        'Tanggal surat',
+      ),
+    },
+    include: {
+      pegawai: {
+        select: {
+          id: true,
+          nama: true,
+          jabatan: true,
+          nipBaru: true,
+        },
+      },
+    },
+  })
 }

@@ -15,6 +15,7 @@ type SuratPernyataanTableProps = {
   onPageChange: (page: number) => void
   onLimitChange: (limit: number) => void
   onEdit: (item: SuratPernyataanListItem) => void
+  onArsip: (item: SuratPernyataanListItem) => void
   onDownload: (item: SuratPernyataanListItem) => void
   onDelete: (item: SuratPernyataanListItem) => void
 }
@@ -29,6 +30,7 @@ export function SuratPernyataanTable({
   onPageChange,
   onLimitChange,
   onEdit,
+  onArsip,
   onDownload,
   onDelete,
 }: SuratPernyataanTableProps) {
@@ -36,6 +38,7 @@ export function SuratPernyataanTable({
     page,
     limit,
     onEdit,
+    onArsip,
     onDownload,
     onDelete,
   })

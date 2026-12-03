@@ -1,0 +1,1642 @@
+
+===== src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx =====
+'use client'
+
+import type { ColumnDef } from '@tanstack/react-table'
+import {
+  CalendarDays,
+  Download,
+  MapPin,
+  Pencil,
+  Trash2,
+  UserRound,
+} from 'lucide-react'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import type { DataTableFeatures } from '@/components/shared/data-table/data-table.config'
+
+import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
+
+type SuratPernyataanColumnsProps = {
+  page: number
+  limit: number
+  onEdit: (item: SuratPernyataanListItem) => void
+  onDownload: (item: SuratPernyataanListItem) => void
+  onDelete: (item: SuratPernyataanListItem) => void
+}
+
+const dateFormatter = new Intl.DateTimeFormat('id-ID', {
+  day: '2-digit',
+  month: 'short',
+  year: 'numeric',
+  timeZone: 'UTC',
+})
+
+function formatDate(value: string | Date | null) {
+  if (!value) return '-'
+
+  const date = new Date(value)
+
+  if (Number.isNaN(date.getTime())) return '-'
+
+  return dateFormatter.format(date)
+}
+
+export function getSuratPernyataanColumns({
+  page,
+  limit,
+  onEdit,
+  onDownload,
+  onDelete,
+}: SuratPernyataanColumnsProps): ColumnDef<
+  DataTableFeatures,
+  SuratPernyataanListItem
+>[] {
+  return [
+    {
+      id: 'no',
+      header: 'No.',
+      cell: ({ row }) => (page - 1) * limit + row.index + 1,
+      meta: {
+        headerClassName: 'w-14 text-center',
+        cellClassName: 'text-center tabular-nums',
+      },
+    },
+    {
+      accessorKey: 'nama',
+      header: 'Pelaksana Perjalanan Dinas',
+      cell: ({ row }) => (
+        <div className='flex min-w-52 items-start gap-3'>
+          <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
+            <UserRound className='size-4' />
+          </div>
+
+          <div className='min-w-0'>
+            <p className='font-medium leading-5'>
+              {row.original.nama}
+            </p>
+            <p className='mt-1 font-mono text-xs text-muted-foreground'>
+              {row.original.nip || 'NIP tidak tersedia'}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'nomorSurat',
+      header: 'Nomor Surat Pernyataan',
+      cell: ({ row }) => (
+        <div className='min-w-48'>
+          <p className='font-medium leading-5'>
+            {row.original.nomorSurat}
+          </p>
+          <p className='mt-1 text-xs text-muted-foreground'>
+            Tanggal surat: {formatDate(row.original.tanggalSurat)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'tanggalPelaksanaan',
+      header: 'Tanggal Pelaksanaan',
+      cell: ({ row }) => (
+        <span className='flex items-center gap-1.5 whitespace-nowrap text-sm'>
+          <CalendarDays className='size-3.5 text-muted-foreground' />
+          {formatDate(row.original.tanggalPelaksanaan)}
+        </span>
+      ),
+    },
+    {
+      accessorKey: 'jenisPerjalanan',
+      header: 'Jenis Perjalanan',
+      cell: ({ row }) => (
+        <Badge
+          variant='outline'
+          className='gap-1.5 whitespace-nowrap font-medium'
+        >
+          <MapPin className='size-3' />
+          {row.original.jenisPerjalanan === 'DALAM_KOTA'
+            ? 'Dalam Kota'
+            : 'Luar Kota'}
+        </Badge>
+      ),
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      cell: ({ row }) => {
+        const item = row.original
+
+        return (
+          <div className='flex items-center justify-end gap-1'>
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='h-8 cursor-pointer gap-1.5'
+              onClick={() => onEdit(item)}
+            >
+              <Pencil className='size-3.5' />
+              Edit
+            </Button>
+
+            <Button
+              type='button'
+              variant='outline'
+              size='sm'
+              className='h-8 cursor-pointer gap-1.5'
+              onClick={() => onDownload(item)}
+            >
+              <Download className='size-3.5' />
+              Unduh
+            </Button>
+
+            <Button
+              type='button'
+              variant='destructive'
+              size='sm'
+              className='h-8 cursor-pointer gap-1.5'
+              onClick={() => onDelete(item)}
+            >
+              <Trash2 className='size-3.5' />
+              Hapus
+            </Button>
+          </div>
+        )
+      },
+      meta: {
+        headerClassName: 'text-right',
+        cellClassName: 'text-right',
+      },
+    },
+  ]
+}
+
+===== src/modules/surat-pernyataan/components/surat-pernyataan-form.tsx =====
+'use client'
+
+import { useEffect, useState } from 'react'
+import { zodResolver } from '@hookform/resolvers/zod'
+import {
+  CalendarDays,
+  FileText,
+  LoaderCircle,
+  MapPin,
+  Save,
+  UserRound,
+} from 'lucide-react'
+import { useForm } from 'react-hook-form'
+import type { z } from 'zod'
+
+import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
+
+import { getPegawai } from '@/modules/pegawai/services/pegawai.service'
+import type { Pegawai } from '@/modules/pegawai/types/pegawai.type'
+
+import { suratPernyataanSchema } from '../schemas/surat-pernyataan.schema'
+import type { SuratPernyataanFormValues } from '../schemas/surat-pernyataan.schema'
+
+type FormInput = z.input<typeof suratPernyataanSchema>
+
+type SuratPernyataanFormProps = {
+  defaultValues?: FormInput
+  submitting?: boolean
+  onSubmit: (values: SuratPernyataanFormValues) => Promise<void> | void
+  onCancel: () => void
+}
+
+const inputClassName =
+  'h-10 w-full rounded-lg border border-input bg-background px-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60'
+
+function Field({
+  label,
+  required,
+  error,
+  children,
+}: {
+  label: string
+  required?: boolean
+  error?: string
+  children: React.ReactNode
+}) {
+  return (
+    <div className='space-y-1.5'>
+      <Label>
+        {label}
+        {required && <span className='text-destructive'> *</span>}
+      </Label>
+
+      {children}
+
+      {error && (
+        <p className='text-xs text-destructive'>{error}</p>
+      )}
+    </div>
+  )
+}
+
+export function SuratPernyataanForm({
+  defaultValues,
+  submitting = false,
+  onSubmit,
+  onCancel,
+}: SuratPernyataanFormProps) {
+  const [pegawai, setPegawai] = useState<Pegawai[]>([])
+  const [loadingPegawai, setLoadingPegawai] = useState(true)
+  const [pegawaiError, setPegawaiError] = useState<string | null>(null)
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<FormInput, unknown, SuratPernyataanFormValues>({
+    resolver: zodResolver(suratPernyataanSchema),
+    defaultValues: {
+      pegawaiId: '',
+      nomorSurat: '',
+      jenisPerjalanan: 'DALAM_KOTA',
+      tanggalPelaksanaan: '',
+      tanggalSurat: new Date().toISOString().slice(0, 10),
+      ...defaultValues,
+    },
+  })
+
+  useEffect(() => {
+    const controller = new AbortController()
+
+    async function loadPegawai() {
+      setLoadingPegawai(true)
+      setPegawaiError(null)
+
+      try {
+        const response = await getPegawai({
+          page: 1,
+          limit: 100,
+          signal: controller.signal,
+        })
+
+        if (controller.signal.aborted) return
+
+        setPegawai(response.data.filter((item) => item.aktif))
+      } catch (error) {
+        if (controller.signal.aborted) return
+
+        setPegawaiError(
+          error instanceof Error
+            ? error.message
+            : 'Gagal mengambil data pegawai',
+        )
+      } finally {
+        if (!controller.signal.aborted) {
+          setLoadingPegawai(false)
+        }
+      }
+    }
+
+    void loadPegawai()
+
+    return () => controller.abort()
+  }, [])
+
+  return (
+    <form onSubmit={handleSubmit(onSubmit)} className='space-y-5'>
+      <fieldset disabled={submitting} className='space-y-5'>
+        <section className='space-y-4 rounded-xl border p-4 sm:p-5'>
+          <div className='flex items-center gap-3'>
+            <div className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+              <UserRound className='size-5' />
+            </div>
+
+            <div>
+              <h3 className='text-sm font-semibold'>
+                Identitas Pelaksana
+              </h3>
+              <p className='mt-1 text-xs text-muted-foreground'>
+                Pilih pegawai aktif yang melaksanakan perjalanan dinas.
+              </p>
+            </div>
+          </div>
+
+          <Field
+            label='Nama Pegawai'
+            required
+            error={errors.pegawaiId?.message ?? pegawaiError ?? undefined}
+          >
+            <select
+              {...register('pegawaiId')}
+              className={inputClassName}
+              disabled={loadingPegawai || submitting}
+            >
+              <option value=''>
+                {loadingPegawai ? 'Memuat pegawai...' : 'Pilih pegawai'}
+              </option>
+
+              {pegawai.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.nama} — {item.nipBaru}
+                </option>
+              ))}
+            </select>
+          </Field>
+
+          {!loadingPegawai && pegawai.length === 0 && !pegawaiError && (
+            <p className='text-xs text-muted-foreground'>
+              Tidak ada pegawai aktif yang tersedia.
+            </p>
+          )}
+        </section>
+
+        <section className='space-y-4 rounded-xl border p-4 sm:p-5'>
+          <div className='flex items-center gap-3'>
+            <div className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+              <FileText className='size-5' />
+            </div>
+
+            <div>
+              <h3 className='text-sm font-semibold'>
+                Informasi Surat Pernyataan
+              </h3>
+              <p className='mt-1 text-xs text-muted-foreground'>
+                Lengkapi nomor dan informasi perjalanan dinas.
+              </p>
+            </div>
+          </div>
+
+          <Field
+            label='Nomor Surat Pernyataan'
+            required
+            error={errors.nomorSurat?.message}
+          >
+            <input
+              {...register('nomorSurat')}
+              type='text'
+              placeholder='Masukkan nomor surat'
+              className={inputClassName}
+            />
+          </Field>
+
+          <Field
+            label='Jenis Perjalanan Dinas'
+            required
+            error={errors.jenisPerjalanan?.message}
+          >
+            <select
+              {...register('jenisPerjalanan')}
+              className={inputClassName}
+            >
+              <option value='DALAM_KOTA'>Dalam Kota</option>
+              <option value='LUAR_KOTA'>Luar Kota</option>
+            </select>
+          </Field>
+
+          <div className='grid gap-4 sm:grid-cols-2'>
+            <Field
+              label='Tanggal Pelaksanaan'
+              required
+              error={errors.tanggalPelaksanaan?.message}
+            >
+              <div className='relative'>
+                <CalendarDays className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+                <input
+                  {...register('tanggalPelaksanaan')}
+                  type='date'
+                  className={`${inputClassName} pl-9`}
+                />
+              </div>
+            </Field>
+
+            <Field
+              label='Tanggal Surat'
+              required
+              error={errors.tanggalSurat?.message}
+            >
+              <div className='relative'>
+                <MapPin className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+                <input
+                  {...register('tanggalSurat')}
+                  type='date'
+                  className={`${inputClassName} pl-9`}
+                />
+              </div>
+            </Field>
+          </div>
+        </section>
+      </fieldset>
+
+      <div className='flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end'>
+        <Button
+          type='button'
+          variant='outline'
+          className='cursor-pointer'
+          onClick={onCancel}
+          disabled={submitting}
+        >
+          Batal
+        </Button>
+
+        <Button
+          type='submit'
+          className='cursor-pointer'
+          disabled={submitting || loadingPegawai}
+        >
+          {submitting ? (
+            <LoaderCircle className='mr-2 size-4 animate-spin' />
+          ) : (
+            <Save className='mr-2 size-4' />
+          )}
+          {submitting ? 'Menyimpan...' : 'Simpan Surat Pernyataan'}
+        </Button>
+      </div>
+    </form>
+  )
+}
+
+===== src/modules/surat-pernyataan/components/surat-pernyataan-form-dialog.tsx =====
+'use client'
+
+import { FilePlus2, Pencil } from 'lucide-react'
+
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog'
+
+import { SuratPernyataanForm } from './surat-pernyataan-form'
+import type { SuratPernyataanFormValues } from '../schemas/surat-pernyataan.schema'
+import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
+
+type SuratPernyataanFormDialogProps = {
+  open: boolean
+  mode: 'create' | 'edit'
+  item?: SuratPernyataanListItem | null
+  submitting?: boolean
+  error?: string | null
+  onOpenChange: (open: boolean) => void
+  onSubmit: (values: SuratPernyataanFormValues) => Promise<void> | void
+}
+
+function toDateInput(value: string | Date) {
+  if (typeof value === 'string') return value.slice(0, 10)
+
+  return value.toISOString().slice(0, 10)
+}
+
+export function SuratPernyataanFormDialog({
+  open,
+  mode,
+  item,
+  submitting = false,
+  error,
+  onOpenChange,
+  onSubmit,
+}: SuratPernyataanFormDialogProps) {
+  const isEdit = mode === 'edit'
+
+  const defaultValues = item
+    ? {
+        pegawaiId: item.pegawaiId,
+        nomorSurat: item.nomorSurat,
+        jenisPerjalanan: item.jenisPerjalanan,
+        tanggalPelaksanaan: toDateInput(item.tanggalPelaksanaan),
+        tanggalSurat: toDateInput(item.tanggalSurat),
+      }
+    : undefined
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={(nextOpen) => {
+        if (!submitting) onOpenChange(nextOpen)
+      }}
+    >
+      <DialogContent className='max-h-[92vh] overflow-y-auto sm:max-w-2xl'>
+        <DialogHeader className='pr-8'>
+          <div className='flex items-center gap-3'>
+            <div className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+              {isEdit ? (
+                <Pencil className='size-5' />
+              ) : (
+                <FilePlus2 className='size-5' />
+              )}
+            </div>
+
+            <div className='min-w-0 space-y-1'>
+              <DialogTitle>
+                {isEdit ? 'Edit Surat Pernyataan' : 'Buat Surat Pernyataan'}
+              </DialogTitle>
+
+              <DialogDescription>
+                {isEdit
+                  ? 'Perbarui informasi surat pernyataan perjalanan dinas.'
+                  : 'Lengkapi informasi untuk membuat surat pernyataan perjalanan dinas.'}
+              </DialogDescription>
+            </div>
+          </div>
+        </DialogHeader>
+
+        {error && (
+          <div
+            role='alert'
+            className='rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive'
+          >
+            {error}
+          </div>
+        )}
+
+        {open && (!isEdit || item) && (
+          <SuratPernyataanForm
+            key={`${mode}-${item?.id ?? 'new'}`}
+            defaultValues={defaultValues}
+            submitting={submitting}
+            onSubmit={onSubmit}
+            onCancel={() => onOpenChange(false)}
+          />
+        )}
+      </DialogContent>
+    </Dialog>
+  )
+}
+
+===== src/modules/surat-pernyataan/components/surat-pernyataan-table.tsx =====
+'use client'
+
+import { DataTable } from '@/components/shared/data-table/data-table'
+
+import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
+import { getSuratPernyataanColumns } from './surat-pernyataan-columns'
+
+type SuratPernyataanTableProps = {
+  data: SuratPernyataanListItem[]
+  loading: boolean
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+  onPageChange: (page: number) => void
+  onLimitChange: (limit: number) => void
+  onEdit: (item: SuratPernyataanListItem) => void
+  onDownload: (item: SuratPernyataanListItem) => void
+  onDelete: (item: SuratPernyataanListItem) => void
+}
+
+export function SuratPernyataanTable({
+  data,
+  loading,
+  page,
+  limit,
+  total,
+  totalPages,
+  onPageChange,
+  onLimitChange,
+  onEdit,
+  onDownload,
+  onDelete,
+}: SuratPernyataanTableProps) {
+  const columns = getSuratPernyataanColumns({
+    page,
+    limit,
+    onEdit,
+    onDownload,
+    onDelete,
+  })
+
+  return (
+    <DataTable
+      columns={columns}
+      data={data}
+      loading={loading}
+      emptyMessage='Belum ada surat pernyataan'
+      loadingMessage='Memuat data surat pernyataan...'
+      page={page}
+      limit={limit}
+      total={total}
+      totalPages={totalPages}
+      onPageChange={onPageChange}
+      onLimitChange={onLimitChange}
+    />
+  )
+}
+
+===== src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts =====
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+
+import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
+
+export function useSuratPernyataan() {
+  const [data, setData] = useState<SuratPernyataanListItem[]>([])
+  const [total, setTotal] = useState(0)
+  const [totalPages, setTotalPages] = useState(1)
+  const [page, setPage] = useState(1)
+  const [limit, setLimit] = useState(10)
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const fetchSuratPernyataan = useCallback(async () => {
+    setLoading(true)
+    setError(null)
+
+    try {
+      const queryParams = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+        ...(search ? { search } : {}),
+      })
+
+      const response = await fetch(`/api/surat-pernyataan?${queryParams.toString()}`, {
+        credentials: 'include',
+      })
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result?.error?.message ?? 'Gagal memuat data surat pernyataan.')
+      }
+
+      setData(result.data?.data ?? [])
+      setTotal(result.data?.meta?.total ?? 0)
+      setTotalPages(result.data?.meta?.totalPages ?? 1)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
+    } finally {
+      setLoading(false)
+    }
+  }, [page, limit, search])
+
+  useEffect(() => {
+    void fetchSuratPernyataan()
+  }, [fetchSuratPernyataan])
+
+  return {
+    data,
+    total,
+    totalPages,
+    page,
+    limit,
+    search,
+    loading,
+    error,
+    setPage,
+    setLimit,
+    setSearch,
+    mutate: fetchSuratPernyataan,
+  }
+}
+
+===== src/modules/surat-pernyataan/schemas/surat-pernyataan.schema.ts =====
+import { z } from 'zod'
+
+export const suratPernyataanSchema = z.object({
+  pegawaiId: z.string().trim().min(1, 'Pegawai wajib dipilih'),
+  nomorSurat: z
+    .string()
+    .trim()
+    .min(1, 'Nomor surat wajib diisi')
+    .max(100, 'Nomor surat maksimal 100 karakter'),
+  jenisPerjalanan: z.enum(
+    ['DALAM_KOTA', 'LUAR_KOTA'],
+    {
+      message: 'Jenis perjalanan dinas wajib dipilih',
+    },
+  ),
+  tanggalPelaksanaan: z
+    .string()
+    .min(1, 'Tanggal pelaksanaan wajib diisi')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal pelaksanaan tidak valid'),
+  tanggalSurat: z
+    .string()
+    .min(1, 'Tanggal surat wajib diisi')
+    .regex(/^\d{4}-\d{2}-\d{2}$/, 'Format tanggal surat tidak valid'),
+})
+
+export type SuratPernyataanFormValues = z.infer<
+  typeof suratPernyataanSchema
+>
+
+===== src/modules/surat-pernyataan/services/surat-pernyataan.server.ts =====
+import { Prisma } from '@/generated/prisma/client'
+import { ApiError } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+
+export function parseTanggalSuratPernyataan(value: string, label = 'Tanggal') {
+  const date = new Date(`${value}T00:00:00.000Z`)
+
+  if (
+    !/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+    Number.isNaN(date.getTime()) ||
+    date.toISOString().slice(0, 10) !== value
+  ) {
+    throw new ApiError(
+      400,
+      'INVALID_DATE',
+      `${label} tidak valid.`, 
+    )
+  }
+
+  return date
+}
+
+export async function getSuratPernyataanList(params: {
+  search?: string
+  page: number
+  limit: number
+}) {
+  const { search, page, limit } = params
+
+  const where: Prisma.SuratPernyataanWhereInput = {
+    ...(search && {
+      OR: [
+        {
+          pegawai: {
+            is: {
+              OR: [
+                {
+                  nama: {
+                    contains: search,
+                    mode: 'insensitive',
+                  },
+                },
+                {
+                  nipBaru: {
+                    contains: search,
+                    mode: 'insensitive',
+                  },
+                },
+              ],
+            },
+          },
+        },
+        {
+          nomorSurat: {
+            contains: search,
+            mode: 'insensitive',
+          },
+        },
+      ],
+    }),
+  }
+
+  const [suratPernyataan, total] = await prisma.$transaction([
+    prisma.suratPernyataan.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: [
+        { tanggalPelaksanaan: 'desc' },
+        { createdAt: 'desc' },
+      ],
+      include: {
+        pegawai: {
+          select: {
+            nama: true,
+            nipBaru: true,
+          },
+        },
+      },
+    }),
+    prisma.suratPernyataan.count({ where }),
+  ])
+
+  const data = suratPernyataan.map((item) => ({
+    id: item.id,
+    pegawaiId: item.pegawaiId,
+    nama: item.pegawai.nama,
+    nip: item.pegawai.nipBaru,
+    nomorSurat: item.nomorSurat,
+    tanggalPelaksanaan: item.tanggalPelaksanaan,
+    jenisPerjalanan: item.jenisPerjalanan,
+    tanggalSurat: item.tanggalSurat,
+  }))
+
+  return {
+    data,
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.ceil(total / limit),
+    },
+  }
+}
+
+===== src/modules/surat-pernyataan/services/surat-pernyataan.service.ts =====
+import type {
+  SuratPernyataanFormInput,
+  SuratPernyataanListItem,
+} from '../types/surat-pernyataan.type'
+
+export type Pagination = {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export type SuratPernyataan = {
+  id: string
+  pegawaiId: string
+  nomorSurat: string
+  jenisPerjalanan: 'DALAM_KOTA' | 'LUAR_KOTA'
+  tanggalPelaksanaan: string
+  tanggalSurat: string
+  pegawai: {
+    nama: string
+    nipBaru: string
+    jabatan: string
+  }
+  createdAt: string
+  updatedAt: string
+}
+
+type ApiResponse<T> = {
+  data: T
+}
+
+type PaginatedResponse<T> = {
+  data: T[]
+  pagination: Pagination
+}
+
+async function request<T>(
+  endpoint: string,
+  options: RequestInit = {},
+): Promise<T> {
+  const response = await fetch(endpoint, {
+    ...options,
+    credentials: 'include',
+    headers: {
+      Accept: 'application/json',
+      ...options.headers,
+    },
+  })
+
+  const result = await response.json().catch(() => null)
+
+  if (!response.ok) {
+    const message =
+      result?.error?.message ??
+      result?.message ??
+      `Request gagal (${response.status})`
+
+    throw new Error(message)
+  }
+
+  return result as T
+}
+
+export async function getSuratPernyataanList(params?: {
+  search?: string
+  page?: number
+  limit?: number
+}) {
+  const searchParams = new URLSearchParams()
+
+  if (params?.search) {
+    searchParams.set('search', params.search)
+  }
+
+  searchParams.set('page', String(params?.page ?? 1))
+  searchParams.set('limit', String(params?.limit ?? 10))
+
+  const response = await request<
+    ApiResponse<PaginatedResponse<SuratPernyataanListItem>>
+  >(`/api/surat-pernyataan?${searchParams.toString()}`)
+
+  return response.data
+}
+
+export async function getSuratPernyataanById(id: string) {
+  const response = await request<ApiResponse<SuratPernyataan>>(
+    `/api/surat-pernyataan/${id}`,
+  )
+
+  return response.data
+}
+
+export async function createSuratPernyataan(
+  payload: SuratPernyataanFormInput,
+) {
+  const response = await request<ApiResponse<SuratPernyataan>>(
+    '/api/surat-pernyataan',
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    },
+  )
+
+  return response.data
+}
+
+export async function updateSuratPernyataan(
+  id: string,
+  payload: SuratPernyataanFormInput,
+) {
+  const response = await request<ApiResponse<SuratPernyataan>>(
+    `/api/surat-pernyataan/${id}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(payload),
+    },
+  )
+
+  return response.data
+}
+
+===== src/modules/surat-pernyataan/services/surat-pernyataan-document.server.ts =====
+import Docxtemplater from 'docxtemplater'
+import PizZip from 'pizzip'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
+import { ApiError } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+
+function formatTanggal(date: Date) {
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
+}
+
+export async function generateSuratPernyataanDocument(id: string) {
+  const suratPernyataan = await prisma.suratPernyataan.findUnique({
+    where: { id },
+    include: {
+      pegawai: {
+        select: {
+          nama: true,
+          nipBaru: true,
+        },
+      },
+    },
+  })
+
+  if (!suratPernyataan) {
+    throw new ApiError(
+      404,
+      'SURAT_PERNYATAAN_NOT_FOUND',
+      'Surat pernyataan tidak ditemukan.',
+    )
+  }
+
+  if (!suratPernyataan.pegawai.nipBaru) {
+    throw new ApiError(
+      422,
+      'EMPLOYEE_NIP_NOT_FOUND',
+      'Data NIP pegawai tidak ditemukan.',
+    )
+  }
+
+  const templatePath = path.join(
+    process.cwd(),
+    'src/modules/surat-pernyataan/templates/surat-pernyataan-template.docx',
+  )
+
+  const templateBuffer = await readFile(templatePath)
+  const zip = new PizZip(templateBuffer)
+
+  const doc = new Docxtemplater(zip, {
+    delimiters: {
+      start: '{{',
+      end: '}}',
+    },
+    paragraphLoop: true,
+    linebreaks: true,
+  })
+
+  doc.render({
+    nama: suratPernyataan.pegawai.nama,
+    nip: suratPernyataan.pegawai.nipBaru,
+    jenis_perjalanan: suratPernyataan.jenisPerjalanan === 'DALAM_KOTA'
+      ? 'Dalam Kota'
+      : 'Luar Kota',
+    nomor_surat_pernyataan: suratPernyataan.nomorSurat,
+    tanggal_pelaksanaan: formatTanggal(
+      suratPernyataan.tanggalPelaksanaan,
+    ),
+    tanggal_surat: formatTanggal(suratPernyataan.tanggalSurat),
+  })
+
+  return doc.toBuffer()
+}
+
+===== src/modules/surat-pernyataan/surat-pernyataan-page.tsx =====
+'use client'
+
+import { useState } from 'react'
+import { Plus } from 'lucide-react'
+
+import { Button } from '@/components/ui/button'
+import { useSuratPernyataan } from './hooks/use-surat-pernyataan'
+import { SuratPernyataanTable } from './components/surat-pernyataan-table'
+import { SuratPernyataanFormDialog } from './components/surat-pernyataan-form-dialog'
+import type { SuratPernyataanListItem } from './types/surat-pernyataan.type'
+
+export function SuratPernyataanPage() {
+  const {
+    data,
+    loading,
+    page,
+    limit,
+    total,
+    totalPages,
+    setPage,
+    setLimit,
+    search,
+    setSearch,
+    mutate,
+  } = useSuratPernyataan()
+
+  const [dialogOpen, setDialogOpen] = useState(false)
+  const [dialogMode, setDialogMode] = useState<'create' | 'edit'>('create')
+  const [selectedItem, setSelectedItem] = useState<SuratPernyataanListItem | null>(null)
+  const [submitting, setSubmitting] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  function handleOpenCreate() {
+    setDialogMode('create')
+    setSelectedItem(null)
+    setError(null)
+    setDialogOpen(true)
+  }
+
+  function handleOpenEdit(item: SuratPernyataanListItem) {
+    setDialogMode('edit')
+    setSelectedItem(item)
+    setError(null)
+    setDialogOpen(true)
+  }
+
+  function handleDownload(item: SuratPernyataanListItem) {
+    window.open(`/api/surat-pernyataan/${item.id}/document`, '_blank')
+  }
+
+  async function handleDelete(item: SuratPernyataanListItem) {
+    if (!confirm(`Apakah Anda yakin ingin menghapus Surat Pernyataan untuk ${item.nama}?`)) {
+      return
+    }
+
+    try {
+      const response = await fetch(`/api/surat-pernyataan/${item.id}`, {
+        method: 'DELETE',
+        credentials: 'include',
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result?.error?.message ?? 'Gagal menghapus surat pernyataan.')
+      }
+
+      mutate()
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Terjadi kesalahan saat menghapus.')
+    }
+  }
+
+  async function handleSubmitForm(values: any) {
+    setSubmitting(true)
+    setError(null)
+
+    try {
+      const url =
+        dialogMode === 'edit' && selectedItem
+          ? `/api/surat-pernyataan/${selectedItem.id}`
+          : '/api/surat-pernyataan'
+
+      const method = dialogMode === 'edit' ? 'PATCH' : 'POST'
+
+      const response = await fetch(url, {
+        method,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(values),
+        credentials: 'include',
+      })
+
+      const result = await response.json()
+
+      if (!response.ok) {
+        throw new Error(result?.error?.message ?? 'Gagal menyimpan data.')
+      }
+
+      setDialogOpen(false)
+      mutate()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
+    } finally {
+      setSubmitting(false)
+    }
+  }
+
+  return (
+    <div className='space-y-6'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <div>
+          <h1 className='text-2xl font-bold tracking-tight'>Surat Pernyataan</h1>
+          <p className='text-sm text-muted-foreground'>
+            Kelola dan arsipkan surat pernyataan perjalanan dinas pegawai.
+          </p>
+        </div>
+
+        <Button onClick={handleOpenCreate} className='gap-2'>
+          <Plus className='size-4' />
+          Buat Surat Pernyataan
+        </Button>
+      </div>
+
+      <div className='flex items-center gap-2'>
+        <input
+          type='text'
+          placeholder='Cari nomor surat atau nama pegawai...'
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          className='flex h-9 w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
+        />
+      </div>
+
+      <SuratPernyataanTable
+        data={data}
+        loading={loading}
+        page={page}
+        limit={limit}
+        total={total}
+        totalPages={totalPages}
+        onPageChange={setPage}
+        onLimitChange={setLimit}
+        onEdit={handleOpenEdit}
+        onDownload={handleDownload}
+        onDelete={handleDelete}
+      />
+
+      <SuratPernyataanFormDialog
+        open={dialogOpen}
+        mode={dialogMode}
+        arsip={selectedItem as any}
+        submitting={submitting}
+        error={error}
+        onOpenChange={setDialogOpen}
+        onSubmit={handleSubmitForm}
+      />
+    </div>
+  )
+}
+
+===== src/modules/surat-pernyataan/types/surat-pernyataan.type.ts =====
+import type { SuratPernyataanFormValues } from '../schemas/surat-pernyataan.schema'
+
+export type SuratPernyataanFormInput = SuratPernyataanFormValues
+
+export type JenisPerjalanan = SuratPernyataanFormValues['jenisPerjalanan']
+
+export type SuratPernyataanListItem = {
+  id: string
+  pegawaiId: string
+  nama: string
+  nip: string
+  nomorSurat: string
+  tanggalPelaksanaan: Date | string
+  jenisPerjalanan: JenisPerjalanan
+  tanggalSurat: Date | string
+}
+
+===== src/app/api/surat-pernyataan/[id]/document/route.ts =====
+import { NextRequest, NextResponse } from 'next/server'
+
+import { withApi } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+import { generateSuratPernyataanDocument } from '@/modules/surat-pernyataan/services/surat-pernyataan-document.server'
+
+type RouteContext = {
+  params: Promise<{
+    id: string
+  }>
+}
+
+export const GET = withApi(async (
+  _request: NextRequest,
+  context: RouteContext,
+) => {
+  const { id } = await context.params
+
+  const buffer = await generateSuratPernyataanDocument(id)
+
+  const suratPernyataan = await prisma.suratPernyataan.findUniqueOrThrow({
+    where: { id },
+    select: {
+      pegawai: {
+        select: {
+          nama: true,
+        },
+      },
+    },
+  })
+
+  const safeName = suratPernyataan.pegawai.nama
+    .replace(/[\\/:*?"<>|]/g, '-')
+    .trim()
+
+  const filename = `Surat-Pernyataan-${safeName}.docx`
+
+  return new NextResponse(new Uint8Array(buffer), {
+    headers: {
+      'Content-Type': 'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+      'Content-Disposition': `attachment; filename*=UTF-8''${encodeURIComponent(filename)}`,
+      'Cache-Control': 'no-store',
+    },
+  })
+})
+
+===== src/app/api/surat-pernyataan/[id]/route.ts =====
+import { NextRequest } from 'next/server'
+
+import { ApiError, ok, withApi } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+import { getGoogleDriveClient } from '@/lib/google/drive'
+import { suratPernyataanSchema } from '@/modules/surat-pernyataan/schemas/surat-pernyataan.schema'
+import { parseTanggalSuratPernyataan } from '@/modules/surat-pernyataan/services/surat-pernyataan.server'
+
+type RouteContext = {
+  params: Promise<{
+    id: string
+  }>
+}
+
+export const GET = withApi(async (
+  _request: NextRequest,
+  context: RouteContext,
+) => {
+  const { id } = await context.params
+
+  const suratPernyataan = await prisma.suratPernyataan.findUnique({
+    where: { id },
+    include: {
+      pegawai: {
+        select: {
+          id: true,
+          nama: true,
+          jabatan: true,
+          nipBaru: true,
+        },
+      },
+    },
+  })
+
+  if (!suratPernyataan) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Surat pernyataan tidak ditemukan.',
+    )
+  }
+
+  return ok(suratPernyataan)
+})
+
+export const PATCH = withApi(async (
+  request: NextRequest,
+  context: RouteContext,
+) => {
+  const { id } = await context.params
+  const body: unknown = await request.json()
+  const validation = suratPernyataanSchema.safeParse(body)
+
+  if (!validation.success) {
+    throw new ApiError(
+      400,
+      'VALIDATION_ERROR',
+      validation.error.issues[0]?.message ?? 'Data surat pernyataan tidak valid.',
+    )
+  }
+
+  const data = validation.data
+
+  const existing = await prisma.suratPernyataan.findUnique({
+    where: { id },
+    select: { id: true },
+  })
+
+  if (!existing) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Surat pernyataan tidak ditemukan.',
+    )
+  }
+
+  const pegawai = await prisma.pegawai.findFirst({
+    where: {
+      id: data.pegawaiId,
+      aktif: true,
+    },
+    select: { id: true },
+  })
+
+  if (!pegawai) {
+    throw new ApiError(
+      404,
+      'EMPLOYEE_NOT_FOUND',
+      'Pegawai tidak ditemukan atau sudah tidak aktif.',
+    )
+  }
+
+  try {
+    const suratPernyataan = await prisma.suratPernyataan.update({
+      where: { id },
+      data: {
+        pegawaiId: pegawai.id,
+        nomorSurat: data.nomorSurat,
+        jenisPerjalanan: data.jenisPerjalanan,
+        tanggalPelaksanaan: parseTanggalSuratPernyataan(
+          data.tanggalPelaksanaan,
+          'Tanggal pelaksanaan',
+        ),
+        tanggalSurat: parseTanggalSuratPernyataan(
+          data.tanggalSurat,
+          'Tanggal surat',
+        ),
+      },
+      include: {
+        pegawai: {
+          select: {
+            id: true,
+            nama: true,
+            jabatan: true,
+            nipBaru: true,
+          },
+        },
+      },
+    })
+
+    return ok(suratPernyataan)
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2002'
+    ) {
+      throw new ApiError(
+        409,
+        'DUPLICATE_LETTER_NUMBER',
+        'Nomor Surat Pernyataan sudah digunakan.',
+      )
+    }
+
+    throw error
+  }
+})
+
+export const DELETE = withApi(async (
+  _request: NextRequest,
+  context: RouteContext,
+) => {
+  const { id } = await context.params
+
+  const existing = await prisma.suratPernyataan.findUnique({
+    where: { id },
+    select: { id: true },
+  })
+
+  if (!existing) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Surat pernyataan tidak ditemukan.',
+    )
+  }
+
+  // Cari data arsip dokumen yang terhubung berdasarkan sumberDokumenId
+  const arsip = await prisma.arsipDokumen.findFirst({
+    where: {
+      sumberModul: 'SURAT_PERNYATAAN',
+      sumberDokumenId: id,
+    },
+    select: {
+      id: true,
+      googleDriveFileId: true,
+    },
+  })
+
+  // Hapus file di Google Drive jika ada
+  if (arsip?.googleDriveFileId) {
+    try {
+      const drive = await getGoogleDriveClient()
+      await drive.files.delete({
+        fileId: arsip.googleDriveFileId,
+      })
+    } catch (driveError) {
+      console.error('Gagal menghapus file di Google Drive:', driveError)
+    }
+  }
+
+  // Hapus data ArsipDokumen dan SuratPernyataan secara transaksional
+  await prisma.$transaction(async (tx) => {
+    if (arsip) {
+      await tx.arsipDokumen.delete({
+        where: { id: arsip.id },
+      })
+    }
+
+    await tx.suratPernyataan.delete({
+      where: { id },
+    })
+  })
+
+  return ok({ id, message: 'Surat pernyataan dan arsip terkait berhasil dihapus.' })
+})
+
+===== src/app/api/surat-pernyataan/route.ts =====
+import { NextRequest } from 'next/server'
+import { Readable } from 'node:stream'
+import { ApiError, ok, withApi, requireApiUser } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+import {
+  ensureGoogleDriveFolders,
+  getGoogleDriveClient,
+} from '@/lib/google/drive'
+import { suratPernyataanSchema } from '@/modules/surat-pernyataan/schemas/surat-pernyataan.schema'
+import { generateSuratPernyataanDocument } from '@/modules/surat-pernyataan/services/surat-pernyataan-document.server'
+import {
+  getSuratPernyataanList,
+  parseTanggalSuratPernyataan,
+} from '@/modules/surat-pernyataan/services/surat-pernyataan.server'
+
+const DOCX_MIME_TYPE =
+  'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+const GOOGLE_DOC_MIME_TYPE = 'application/vnd.google-apps.document'
+
+export const GET = withApi(async (request: NextRequest) => {
+  const params = request.nextUrl.searchParams
+
+  const page = Math.max(1, Number(params.get('page')) || 1)
+  const limit = Math.min(100, Math.max(1, Number(params.get('limit')) || 10))
+  const search = params.get('search')?.trim()
+
+  if (search && search.length > 100) {
+    throw new ApiError(
+      400,
+      'INVALID_SEARCH',
+      'Pencarian maksimal 100 karakter.',
+    )
+  }
+
+  const result = await getSuratPernyataanList({
+    search,
+    page,
+    limit,
+  })
+
+  return ok(result)
+})
+
+export const POST = withApi(async (request: NextRequest) => {
+  const user = await requireApiUser()
+  const body: unknown = await request.json()
+  const validation = suratPernyataanSchema.safeParse(body)
+
+  if (!validation.success) {
+    throw new ApiError(
+      400,
+      'VALIDATION_ERROR',
+      validation.error.issues[0]?.message ?? 'Data surat pernyataan tidak valid.',
+    )
+  }
+
+  const data = validation.data
+
+  try {
+    const pegawai = await prisma.pegawai.findFirst({
+      where: {
+        id: data.pegawaiId,
+        aktif: true,
+      },
+      select: {
+        id: true,
+        nama: true,
+      },
+    })
+
+    if (!pegawai) {
+      throw new ApiError(
+        404,
+        'EMPLOYEE_NOT_FOUND',
+        'Pegawai tidak ditemukan atau sudah tidak aktif.',
+      )
+    }
+
+    // 1. Simpan Surat Pernyataan ke database
+    const suratPernyataan = await prisma.suratPernyataan.create({
+      data: {
+        pegawaiId: pegawai.id,
+        nomorSurat: data.nomorSurat,
+        jenisPerjalanan: data.jenisPerjalanan,
+        tanggalPelaksanaan: parseTanggalSuratPernyataan(
+          data.tanggalPelaksanaan,
+          'Tanggal pelaksanaan',
+        ),
+        tanggalSurat: parseTanggalSuratPernyataan(
+          data.tanggalSurat,
+          'Tanggal surat',
+        ),
+      },
+      include: {
+        pegawai: {
+          select: {
+            nama: true,
+            jabatan: true,
+            nipBaru: true,
+          },
+        },
+      },
+    })
+
+    // 2. Generate file .docx dan upload ke Google Drive
+    const drive = await getGoogleDriveClient()
+    const folders = await ensureGoogleDriveFolders()
+    const buffer = await generateSuratPernyataanDocument(suratPernyataan.id)
+    const filename = `Surat-Pernyataan-${pegawai.nama.replace(/[\\/:*?"<>|]/g, '-').trim()}.docx`
+
+    const driveResult = await drive.files.create({
+      requestBody: {
+        name: filename,
+        mimeType: GOOGLE_DOC_MIME_TYPE,
+        parents: [folders.surat_tugas],
+      },
+      media: {
+        mimeType: DOCX_MIME_TYPE,
+        body: Readable.from(buffer),
+      },
+      fields: 'id, webViewLink',
+    })
+
+    const googleDriveFileId = driveResult.data.id
+
+    if (!googleDriveFileId) {
+      throw new Error('Gagal mengunggah dokumen ke Google Drive')
+    }
+
+    // 3. Pastikan master JenisDokumen untuk Surat Pernyataan ada
+    let jenisDokumen = await prisma.jenisDokumen.findFirst({
+      where: { kode: 'SURAT_PERNYATAAN' },
+    })
+
+    if (!jenisDokumen) {
+      jenisDokumen = await prisma.jenisDokumen.create({
+        data: {
+          kode: 'SURAT_PERNYATAAN',
+          nama: 'Surat Pernyataan',
+        },
+      })
+    }
+
+    // 4. Masukkan ke tabel ArsipDokumen agar otomatis muncul di halaman Arsip
+    await prisma.arsipDokumen.create({
+      data: {
+        nomorDokumen: suratPernyataan.nomorSurat,
+        judul: `Surat Pernyataan - ${pegawai.nama}`,
+        tanggalDokumen: suratPernyataan.tanggalSurat,
+        sumber: 'MODUL_SIMARLIN',
+        sumberModul: 'SURAT_PERNYATAAN',
+        sumberDokumenId: suratPernyataan.id,
+        jenisDokumenId: jenisDokumen.id,
+        googleDriveFileId,
+        googleDriveFileName: filename,
+        googleDriveMimeType: GOOGLE_DOC_MIME_TYPE,
+        googleDriveFileSize: BigInt(buffer.length),
+        googleDriveFolderId: folders.surat_tugas,
+        createdById: user.id,
+      },
+    })
+
+    return ok(suratPernyataan, 201)
+  } catch (error) {
+    if (
+      typeof error === 'object' &&
+      error !== null &&
+      'code' in error &&
+      error.code === 'P2002'
+    ) {
+      throw new ApiError(
+        409,
+        'DUPLICATE_LETTER_NUMBER',
+        'Nomor Surat Pernyataan sudah digunakan.',
+      )
+    }
+
+    throw error
+  }
+})

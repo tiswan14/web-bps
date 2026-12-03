@@ -2,6 +2,14 @@
 
 import { useCallback, useEffect, useState } from 'react'
 
+import {
+  createSuratPernyataan as createSuratPernyataanRequest,
+  deleteSuratPernyataan as deleteSuratPernyataanRequest,
+  getSuratPernyataanList,
+  updateSuratPernyataan as updateSuratPernyataanRequest,
+} from '../services/surat-pernyataan.service'
+
+import type { SuratPernyataanFormInput } from '../types/surat-pernyataan.type'
 import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
 
 export function useSuratPernyataan() {
@@ -11,42 +19,97 @@ export function useSuratPernyataan() {
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(10)
   const [search, setSearch] = useState('')
-  const [loading, setLoading] = useState(false)
+  const [loading, setLoading] = useState(true)
+  const [saving, setSaving] = useState(false)
+  const [deleting, setDeleting] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const [refreshKey, setRefreshKey] = useState(0)
 
-  const fetchSuratPernyataan = useCallback(async () => {
-    setLoading(true)
-    setError(null)
-
-    try {
-      const queryParams = new URLSearchParams({
-        page: String(page),
-        limit: String(limit),
-        ...(search ? { search } : {}),
-      })
-
-      const response = await fetch(`/api/surat-pernyataan?${queryParams.toString()}`, {
-        credentials: 'include',
-      })
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result?.error?.message ?? 'Gagal memuat data surat pernyataan.')
-      }
-
-      setData(result.data?.data ?? [])
-      setTotal(result.data?.meta?.total ?? 0)
-      setTotalPages(result.data?.meta?.totalPages ?? 1)
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
-    } finally {
-      setLoading(false)
-    }
-  }, [page, limit, search])
+  const mutate = useCallback(() => {
+    setRefreshKey((current) => current + 1)
+  }, [])
 
   useEffect(() => {
-    void fetchSuratPernyataan()
-  }, [fetchSuratPernyataan])
+    let active = true
+
+    async function loadData() {
+      setLoading(true)
+      setError(null)
+
+      try {
+        const response = await getSuratPernyataanList({
+          page,
+          limit,
+          search,
+        })
+
+        if (!active) return
+
+        setData(response.data)
+        setTotal(response.pagination.total)
+        setTotalPages(response.pagination.totalPages)
+      } catch (err) {
+        if (!active) return
+
+        setError(
+          err instanceof Error ? err.message : 'Gagal memuat data surat pernyataan.',
+        )
+      } finally {
+        if (active) {
+          setLoading(false)
+        }
+      }
+    }
+
+    void loadData()
+
+    return () => {
+      active = false
+    }
+  }, [page, limit, search, refreshKey])
+
+  const handleSetLimit = useCallback((value: number) => {
+    setLimit(value)
+    setPage(1)
+  }, [])
+
+  const createItem = useCallback(async (payload: SuratPernyataanFormInput) => {
+    setSaving(true)
+
+    try {
+      const result = await createSuratPernyataanRequest(payload)
+      mutate()
+      return result
+    } finally {
+      setSaving(false)
+    }
+  }, [mutate])
+
+  const updateItem = useCallback(async (
+    id: string,
+    payload: SuratPernyataanFormInput,
+  ) => {
+    setSaving(true)
+
+    try {
+      const result = await updateSuratPernyataanRequest(id, payload)
+      mutate()
+      return result
+    } finally {
+      setSaving(false)
+    }
+  }, [mutate])
+
+  const deleteItem = useCallback(async (id: string) => {
+    setDeleting(true)
+
+    try {
+      await deleteSuratPernyataanRequest(id)
+      mutate()
+    } finally {
+      setDeleting(false)
+    }
+  }, [mutate])
 
   return {
     data,
@@ -56,10 +119,15 @@ export function useSuratPernyataan() {
     limit,
     search,
     loading,
+    saving,
+    deleting,
     error,
     setPage,
-    setLimit,
+    setLimit: handleSetLimit,
     setSearch,
-    mutate: fetchSuratPernyataan,
+    mutate,
+    createItem,
+    updateItem,
+    deleteItem,
   }
 }

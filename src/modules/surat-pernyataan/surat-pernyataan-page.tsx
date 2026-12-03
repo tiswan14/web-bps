@@ -1,18 +1,44 @@
 'use client'
 
-import { useState } from 'react'
-import { Plus } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import {
+  FileText,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Search,
+  Trash2,
+} from 'lucide-react'
+import { toast } from 'sonner'
 
 import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog'
+
 import { useSuratPernyataan } from './hooks/use-surat-pernyataan'
 import { SuratPernyataanTable } from './components/surat-pernyataan-table'
 import { SuratPernyataanFormDialog } from './components/surat-pernyataan-form-dialog'
+import { SuratPernyataanArsipDialog } from './components/surat-pernyataan-arsip-dialog'
+
 import type { SuratPernyataanListItem } from './types/surat-pernyataan.type'
+import type { SuratPernyataanFormValues } from './schemas/surat-pernyataan.schema'
 
 export function SuratPernyataanPage() {
   const {
     data,
     loading,
+    error: fetchError,
+    saving,
+    deleting,
     page,
     limit,
     total,
@@ -22,97 +48,111 @@ export function SuratPernyataanPage() {
     search,
     setSearch,
     mutate,
+    createItem,
+    updateItem,
+    deleteItem,
   } = useSuratPernyataan()
 
   const [dialogOpen, setDialogOpen] = useState(false)
   const [dialogMode, setDialogMode] = useState<'create' | 'edit'>('create')
   const [selectedItem, setSelectedItem] = useState<SuratPernyataanListItem | null>(null)
-  const [submitting, setSubmitting] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [formError, setFormError] = useState<string | null>(null)
+
+  const [arsipDialogOpen, setArsipDialogOpen] = useState(false)
+  const [selectedArsipItem, setSelectedArsipItem] = useState<SuratPernyataanListItem | null>(null)
+
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
+  const [selectedDeleteItem, setSelectedDeleteItem] = useState<SuratPernyataanListItem | null>(null)
+
+  useEffect(() => {
+    if (fetchError) {
+      toast.error(fetchError)
+    }
+  }, [fetchError])
 
   function handleOpenCreate() {
     setDialogMode('create')
     setSelectedItem(null)
-    setError(null)
+    setFormError(null)
     setDialogOpen(true)
   }
 
   function handleOpenEdit(item: SuratPernyataanListItem) {
     setDialogMode('edit')
     setSelectedItem(item)
-    setError(null)
+    setFormError(null)
     setDialogOpen(true)
+  }
+
+  function handleOpenArsip(item: SuratPernyataanListItem) {
+    setSelectedArsipItem(item)
+    setArsipDialogOpen(true)
+  }
+
+  function handleOpenDelete(item: SuratPernyataanListItem) {
+    setSelectedDeleteItem(item)
+    setDeleteDialogOpen(true)
   }
 
   function handleDownload(item: SuratPernyataanListItem) {
     window.open(`/api/surat-pernyataan/${item.id}/document`, '_blank')
   }
 
-  async function handleDelete(item: SuratPernyataanListItem) {
-    if (!confirm(`Apakah Anda yakin ingin menghapus Surat Pernyataan untuk ${item.nama}?`)) {
-      return
-    }
+  async function handleConfirmDelete() {
+    if (!selectedDeleteItem) return
 
     try {
-      const response = await fetch(`/api/surat-pernyataan/${item.id}`, {
-        method: 'DELETE',
-        credentials: 'include',
-      })
+      await deleteItem(selectedDeleteItem.id)
 
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result?.error?.message ?? 'Gagal menghapus surat pernyataan.')
-      }
-
-      mutate()
-    } catch (err) {
-      alert(err instanceof Error ? err.message : 'Terjadi kesalahan saat menghapus.')
+      toast.success('Surat pernyataan berhasil dihapus.')
+      setDeleteDialogOpen(false)
+      setSelectedDeleteItem(null)
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Terjadi kesalahan saat menghapus surat pernyataan.',
+      )
     }
   }
 
-  async function handleSubmitForm(values: any) {
-    setSubmitting(true)
-    setError(null)
+  async function handleSubmitForm(values: SuratPernyataanFormValues) {
+    setFormError(null)
 
     try {
-      const url =
-        dialogMode === 'edit' && selectedItem
-          ? `/api/surat-pernyataan/${selectedItem.id}`
-          : '/api/surat-pernyataan'
-
-      const method = dialogMode === 'edit' ? 'PATCH' : 'POST'
-
-      const response = await fetch(url, {
-        method,
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(values),
-        credentials: 'include',
-      })
-
-      const result = await response.json()
-
-      if (!response.ok) {
-        throw new Error(result?.error?.message ?? 'Gagal menyimpan data.')
+      if (dialogMode === 'edit' && selectedItem) {
+        await updateItem(selectedItem.id, values)
+        toast.success('Surat pernyataan berhasil diperbarui.')
+      } else {
+        await createItem(values)
+        toast.success('Surat pernyataan berhasil dibuat.')
       }
 
       setDialogOpen(false)
-      mutate()
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Terjadi kesalahan.')
-    } finally {
-      setSubmitting(false)
+      setSelectedItem(null)
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : 'Terjadi kesalahan.',
+      )
     }
   }
 
   return (
     <div className='space-y-6'>
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-        <div>
-          <h1 className='text-2xl font-bold tracking-tight'>Surat Pernyataan</h1>
-          <p className='text-sm text-muted-foreground'>
-            Kelola dan arsipkan surat pernyataan perjalanan dinas pegawai.
-          </p>
+        <div className='flex items-start gap-3'>
+          <div className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+            <FileText className='size-5' />
+          </div>
+
+          <div>
+            <h1 className='text-2xl font-semibold tracking-tight'>
+              Surat Pernyataan
+            </h1>
+            <p className='text-sm text-muted-foreground'>
+              Kelola dan arsipkan surat pernyataan perjalanan dinas pegawai.
+            </p>
+          </div>
         </div>
 
         <Button onClick={handleOpenCreate} className='gap-2'>
@@ -121,39 +161,119 @@ export function SuratPernyataanPage() {
         </Button>
       </div>
 
-      <div className='flex items-center gap-2'>
-        <input
-          type='text'
-          placeholder='Cari nomor surat atau nama pegawai...'
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className='flex h-9 w-full max-w-sm rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50'
-        />
-      </div>
+      <div className='rounded-xl border bg-card p-4'>
+        <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
+          <div className='relative w-full lg:max-w-sm'>
+            <Search className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+            <Input
+              placeholder='Cari nomor surat atau nama pegawai...'
+              value={search}
+              onChange={(event) => setSearch(event.target.value)}
+              className='pl-9'
+            />
+          </div>
 
-      <SuratPernyataanTable
-        data={data}
-        loading={loading}
-        page={page}
-        limit={limit}
-        total={total}
-        totalPages={totalPages}
-        onPageChange={setPage}
-        onLimitChange={setLimit}
-        onEdit={handleOpenEdit}
-        onDownload={handleDownload}
-        onDelete={handleDelete}
-      />
+          <Button
+            type='button'
+            variant='outline'
+            className='gap-2'
+            onClick={mutate}
+            disabled={loading}
+          >
+            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+            Muat ulang
+          </Button>
+        </div>
+
+        <div className='mt-4'>
+          <SuratPernyataanTable
+            data={data}
+            loading={loading}
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            onEdit={handleOpenEdit}
+            onArsip={handleOpenArsip}
+            onDownload={handleDownload}
+            onDelete={handleOpenDelete}
+          />
+        </div>
+      </div>
 
       <SuratPernyataanFormDialog
         open={dialogOpen}
         mode={dialogMode}
-        arsip={selectedItem as any}
-        submitting={submitting}
-        error={error}
+        item={selectedItem}
+        submitting={saving}
+        error={formError}
         onOpenChange={setDialogOpen}
         onSubmit={handleSubmitForm}
       />
+
+      <SuratPernyataanArsipDialog
+        open={arsipDialogOpen}
+        item={selectedArsipItem}
+        onOpenChange={setArsipDialogOpen}
+        onSuccess={() => {
+          void mutate()
+        }}
+      />
+
+      <AlertDialog
+        open={deleteDialogOpen}
+        onOpenChange={(open) => {
+          if (!deleting) {
+            setDeleteDialogOpen(open)
+          }
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle className='flex items-center gap-2'>
+              <Trash2 className='size-5 text-destructive' />
+              Hapus Surat Pernyataan?
+            </AlertDialogTitle>
+
+            <AlertDialogDescription>
+              Surat Pernyataan atas nama{' '}
+              <span className='font-semibold text-foreground'>
+                {selectedDeleteItem?.nama}
+              </span>{' '}
+              dengan nomor surat{' '}
+              <span className='font-semibold text-foreground'>
+                {selectedDeleteItem?.nomorSurat}
+              </span>{' '}
+              akan dihapus beserta arsip dokumen terkait. Tindakan ini tidak
+              dapat dibatalkan.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>
+              Batal
+            </AlertDialogCancel>
+
+            <AlertDialogAction
+              onClick={(event) => {
+                event.preventDefault()
+                void handleConfirmDelete()
+              }}
+              disabled={deleting}
+              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+            >
+              {deleting ? (
+                <Loader2 className='mr-2 size-4 animate-spin' />
+              ) : (
+                <Trash2 className='mr-2 size-4' />
+              )}
+              {deleting ? 'Menghapus...' : 'Hapus'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   )
 }

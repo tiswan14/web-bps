@@ -15,8 +15,22 @@ function formatTanggal(date: Date) {
   }).format(date)
 }
 
-export async function generateSuratPernyataanDocument(id: string) {
-  const suratPernyataan = await prisma.suratPernyataan.findUnique({
+type SuratPernyataanDocumentData = {
+  pegawai: {
+    nama: string
+    nipBaru: string | null
+  }
+  nomorSurat: string
+  jenisPerjalanan: 'DALAM_KOTA' | 'LUAR_KOTA'
+  tanggalPelaksanaan: Date
+  tanggalSurat: Date
+}
+
+export async function generateSuratPernyataanDocument(
+  id: string,
+  data?: SuratPernyataanDocumentData,
+) {
+  const suratPernyataan = data ?? await prisma.suratPernyataan.findUnique({
     where: { id },
     include: {
       pegawai: {

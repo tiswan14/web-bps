@@ -1,6 +1,6 @@
 'use client'
 
-import { FilePlus2, Pencil } from 'lucide-react'
+import { AlertCircle, FilePlus2, Pencil } from 'lucide-react'
 
 import {
   Dialog,
@@ -48,6 +48,7 @@ export function SuratPernyataanFormDialog({
         jenisPerjalanan: item.jenisPerjalanan,
         tanggalPelaksanaan: toDateInput(item.tanggalPelaksanaan),
         tanggalSurat: toDateInput(item.tanggalSurat),
+        keterangan: item.keterangan ?? '',
       }
     : undefined
 
@@ -58,10 +59,10 @@ export function SuratPernyataanFormDialog({
         if (!submitting) onOpenChange(nextOpen)
       }}
     >
-      <DialogContent className='max-h-[92vh] overflow-y-auto sm:max-w-2xl'>
+      <DialogContent className='max-h-[90dvh] gap-6 overflow-y-auto rounded-2xl border bg-background p-5 shadow-xl sm:max-w-2xl sm:p-6'>
         <DialogHeader className='pr-8'>
-          <div className='flex items-center gap-3'>
-            <div className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+          <div className='flex items-start gap-4'>
+            <div className='flex size-12 shrink-0 items-center justify-center rounded-xl border bg-muted/50 text-primary'>
               {isEdit ? (
                 <Pencil className='size-5' />
               ) : (
@@ -69,15 +70,15 @@ export function SuratPernyataanFormDialog({
               )}
             </div>
 
-            <div className='min-w-0 space-y-1'>
-              <DialogTitle>
+            <div className='min-w-0 space-y-1.5 pt-0.5'>
+              <DialogTitle className='text-lg font-semibold tracking-tight'>
                 {isEdit ? 'Edit Surat Pernyataan' : 'Buat Surat Pernyataan'}
               </DialogTitle>
 
-              <DialogDescription>
+              <DialogDescription className='text-sm leading-relaxed'>
                 {isEdit
-                  ? 'Perbarui informasi surat pernyataan perjalanan dinas.'
-                  : 'Lengkapi informasi untuk membuat surat pernyataan perjalanan dinas.'}
+                  ? 'Perbarui identitas pelaksana dan informasi surat pernyataan perjalanan dinas.'
+                  : 'Lengkapi identitas pelaksana dan informasi surat pernyataan perjalanan dinas.'}
               </DialogDescription>
             </div>
           </div>
@@ -86,9 +87,10 @@ export function SuratPernyataanFormDialog({
         {error && (
           <div
             role='alert'
-            className='rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive'
+            className='flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive'
           >
-            {error}
+            <AlertCircle className='mt-0.5 size-4 shrink-0' />
+            <p className='min-w-0'>{error}</p>
           </div>
         )}
 

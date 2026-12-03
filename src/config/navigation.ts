@@ -1,8 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  Archive,
   ContactRound,
-  FileCheck,
+  FileCheck2, // <--- Icon baru untuk Surat Pernyataan
   FileText,
   Handshake,
   LayoutDashboard,
@@ -64,13 +63,8 @@ export const navigationGroups: NavigationGroup[] = [
       },
       {
         title: 'Surat Pernyataan',
-        href: '/administrasi/surat-pernyataan',
-        icon: FileCheck,
-      },
-      {
-        title: 'Arsip Dokumen',
-        href: '/administrasi/arsip-dokumen',
-        icon: Archive,
+        href: '/administrasi/surat-pernyataan', // Sesuaikan path jika direktori Anda berbeda
+        icon: FileCheck2,
       },
     ],
   },

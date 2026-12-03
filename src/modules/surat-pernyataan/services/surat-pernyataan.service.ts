@@ -125,3 +125,9 @@ export async function updateSuratPernyataan(
 
   return response.data
 }
+
+export async function deleteSuratPernyataan(id: string) {
+  await request<ApiResponse<null>>(`/api/surat-pernyataan/${id}`, {
+    method: 'DELETE',
+  })
+}
