@@ -1,25 +1,20 @@
 'use client'
 
-import { useState, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import {
-  Archive,
   BadgeCheck,
   BookOpen,
   CalendarDays,
   ClipboardList,
-  Download,
   FileText,
   Hash,
-  LoaderCircle,
   MapPin,
   Scale,
-  Trash2,
   UserRound,
   UsersRound,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
 import {
   Dialog,
   DialogContent,
@@ -28,16 +23,11 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog'
 
-import {
-  getSuratTugasArsipUrl,
-  type SuratTugas,
-} from '../services/surat-tugas.service'
+import type { SuratTugas } from '../services/surat-tugas.service'
 
 type Props = {
   open: boolean
   suratTugas: SuratTugas | null
-  arsipBusy?: boolean
-  onDeleteArsip?: () => Promise<void> | void
   onOpenChange: (open: boolean) => void
 }
 
@@ -138,133 +128,9 @@ function ListContent({ items }: { items: string[] }) {
   )
 }
 
-function formatUkuran(bytes: number) {
-  if (bytes < 1024 * 1024) {
-    return `${Math.max(1, Math.round(bytes / 1024))} KB`
-  }
-
-  return `${(bytes / (1024 * 1024)).toFixed(1)} MB`
-}
-
-type ArsipSectionProps = {
-  suratTugas: SuratTugas
-  busy: boolean
-  onDelete?: () => Promise<void> | void
-}
-
-function ArsipSection({
-  suratTugas,
-  busy,
-  onDelete,
-}: ArsipSectionProps) {
-  const [confirmDelete, setConfirmDelete] = useState(false)
-  const arsip = suratTugas.fileArsip
-
-  return (
-    <section className='rounded-xl border bg-card p-5'>
-      <SectionHeading
-        icon={Archive}
-        title='Arsip Dokumen'
-        description='Scan surat tugas yang sudah ditandatangani'
-      />
-
-      {arsip ? (
-        <div className='space-y-4'>
-          <div className='flex items-center gap-3 rounded-lg border bg-muted/30 p-3'>
-            <div className='flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-              <FileText className='size-5' />
-            </div>
-
-            <div className='min-w-0 flex-1'>
-              <p className='truncate text-sm font-medium'>{arsip.namaFile}</p>
-              <p className='text-xs text-muted-foreground'>
-                {formatUkuran(arsip.ukuran)} · Diunggah{' '}
-                {formatTanggal(arsip.uploadedAt)}
-              </p>
-            </div>
-          </div>
-
-          <div className='flex flex-wrap gap-2'>
-            <Button
-              type='button'
-              variant='outline'
-              size='sm'
-              onClick={() => {
-                window.location.href = getSuratTugasArsipUrl(
-                  suratTugas.id,
-                  true,
-                )
-              }}
-            >
-              <Download className='size-4' />
-              Unduh
-            </Button>
-
-            {!confirmDelete && (
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                className='text-destructive'
-                disabled={busy}
-                onClick={() => setConfirmDelete(true)}
-              >
-                <Trash2 className='size-4' />
-                Hapus Arsip
-              </Button>
-            )}
-          </div>
-
-          {confirmDelete && (
-            <div className='flex flex-wrap items-center gap-2 rounded-lg border border-destructive/30 bg-destructive/5 p-3'>
-              <p className='text-xs text-destructive'>
-                Hapus arsip? Surat tugas akan kembali menjadi draft.
-              </p>
-
-              <Button
-                type='button'
-                variant='destructive'
-                size='sm'
-                disabled={busy}
-                onClick={async () => {
-                  await onDelete?.()
-                  setConfirmDelete(false)
-                }}
-              >
-                {busy ? (
-                  <LoaderCircle className='size-4 animate-spin' />
-                ) : (
-                  <Trash2 className='size-4' />
-                )}
-                Ya, hapus
-              </Button>
-
-              <Button
-                type='button'
-                variant='outline'
-                size='sm'
-                disabled={busy}
-                onClick={() => setConfirmDelete(false)}
-              >
-                Batal
-              </Button>
-            </div>
-          )}
-        </div>
-      ) : (
-        <p className='text-sm text-muted-foreground'>
-          Belum ada arsip dokumen untuk surat tugas ini.
-        </p>
-      )}
-    </section>
-  )
-}
-
 export function SuratTugasDetailDialog({
   open,
   suratTugas,
-  arsipBusy = false,
-  onDeleteArsip,
   onOpenChange,
 }: Props) {
   if (!suratTugas) return null
@@ -276,7 +142,7 @@ export function SuratTugasDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[90vh] gap-0 overflow-hidden p-0 sm:max-w-5xl'>
+      <DialogContent className='max-h-[90vh] gap-0 overflow-hidden p-0 sm:max-w-4xl'>
         <DialogHeader className='border-b bg-muted/20 px-6 py-5 pr-12'>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
             <div className='flex min-w-0 items-start gap-3'>
@@ -476,12 +342,6 @@ export function SuratTugasDetailDialog({
               </span>
             </div>
           </section>
-
-          <ArsipSection
-            suratTugas={suratTugas}
-            busy={arsipBusy}
-            onDelete={onDeleteArsip}
-          />
 
           <div className='flex items-center gap-2 border-t pt-4 text-xs text-muted-foreground'>
             <FileText className='size-3.5 shrink-0' />

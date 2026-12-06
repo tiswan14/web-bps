@@ -3,13 +3,14 @@
 
 import type { ColumnDef } from '@tanstack/react-table'
 import {
-  Archive,
   Download,
   Eye,
+  FileText,
   MapPin,
   MoreHorizontal,
   Pencil,
   Trash2,
+  Upload,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -185,7 +186,7 @@ export function getSuratTugasColumns({
                 className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
               >
                 <Download className='size-4 text-muted-foreground' />
-                <span>Download DOCX</span>
+                <span>Unduh DOCX</span>
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className='my-1' />
@@ -194,11 +195,15 @@ export function getSuratTugasColumns({
                 onClick={() => onArsip(suratTugas)}
                 className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
               >
-                <Archive className='size-4 text-muted-foreground' />
+                {suratTugas.status === 'DIARSIPKAN' ? (
+                  <FileText className='size-4 text-muted-foreground' />
+                ) : (
+                  <Upload className='size-4 text-muted-foreground' />
+                )}
                 <span>
                   {suratTugas.status === 'DIARSIPKAN'
-                    ? 'Edit Arsip'
-                    : 'Arsipkan Surat'}
+                    ? 'Detail Arsip'
+                    : 'Unggah Arsip'}
                 </span>
               </DropdownMenuItem>
 

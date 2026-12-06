@@ -201,13 +201,14 @@ export default function SuratTugasPage() {
   }
 
   async function handleDeleteArsip() {
-    if (!detailSurat) return
+    if (!arsipSurat) return
 
     setArsipBusy(true)
 
     try {
-      await deleteSuratTugasArsip(detailSurat.id)
-      await reloadDetail(detailSurat.id)
+      await deleteSuratTugasArsip(arsipSurat.id)
+      setArsipOpen(false)
+      await reloadDetail(arsipSurat.id)
       toast.success('Arsip surat tugas berhasil dihapus.')
     } catch (requestError) {
       toast.error(
@@ -343,8 +344,6 @@ export default function SuratTugasPage() {
       <SuratTugasDetailDialog
         open={detailOpen}
         suratTugas={detailSurat}
-        arsipBusy={arsipBusy}
-        onDeleteArsip={handleDeleteArsip}
         onOpenChange={setDetailOpen}
       />
 
@@ -353,6 +352,7 @@ export default function SuratTugasPage() {
         suratTugas={arsipSurat}
         busy={arsipBusy}
         onUpload={handleUploadArsip}
+        onDelete={handleDeleteArsip}
         onOpenChange={setArsipOpen}
       />
 

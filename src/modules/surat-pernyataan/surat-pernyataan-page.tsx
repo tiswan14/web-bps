@@ -21,6 +21,7 @@ import {
   AlertDialogDescription,
   AlertDialogFooter,
   AlertDialogHeader,
+  AlertDialogMedia,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 
@@ -140,23 +141,20 @@ export function SuratPernyataanPage() {
   return (
     <div className='space-y-6'>
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
-        <div className='flex items-start gap-3'>
-          <div className='flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
-            <FileText className='size-5' />
-          </div>
-
-          <div>
+        <div className='space-y-1'>
+          <div className='flex items-center gap-2'>
+            <FileText className='size-5 text-primary' />
             <h1 className='text-2xl font-semibold tracking-tight'>
               Surat Pernyataan
             </h1>
-            <p className='text-sm text-muted-foreground'>
-              Kelola dan arsipkan surat pernyataan perjalanan dinas pegawai.
-            </p>
           </div>
+          <p className='text-sm text-muted-foreground'>
+            Kelola dan arsipkan surat pernyataan perjalanan dinas pegawai.
+          </p>
         </div>
 
-        <Button onClick={handleOpenCreate} className='gap-2'>
-          <Plus className='size-4' />
+        <Button onClick={handleOpenCreate}>
+          <Plus className='mr-2 size-4' />
           Buat Surat Pernyataan
         </Button>
       </div>
@@ -176,11 +174,10 @@ export function SuratPernyataanPage() {
           <Button
             type='button'
             variant='outline'
-            className='gap-2'
             onClick={mutate}
-            disabled={loading}
+            disabled={loading || deleting}
           >
-            <RefreshCw className={`size-4 ${loading ? 'animate-spin' : ''}`} />
+            <RefreshCw className='mr-2 size-4' />
             Muat ulang
           </Button>
         </div>
@@ -230,46 +227,81 @@ export function SuratPernyataanPage() {
           }
         }}
       >
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle className='flex items-center gap-2'>
-              <Trash2 className='size-5 text-destructive' />
-              Hapus Surat Pernyataan?
-            </AlertDialogTitle>
+        <AlertDialogContent size='default' className='gap-5'>
+          <AlertDialogHeader className='gap-3'>
+            <AlertDialogMedia className='size-12 rounded-xl bg-destructive/10 text-destructive'>
+              <Trash2 className='size-6' />
+            </AlertDialogMedia>
 
-            <AlertDialogDescription>
-              Surat Pernyataan atas nama{' '}
-              <span className='font-semibold text-foreground'>
-                {selectedDeleteItem?.nama}
-              </span>{' '}
-              dengan nomor surat{' '}
-              <span className='font-semibold text-foreground'>
-                {selectedDeleteItem?.nomorSurat}
-              </span>{' '}
-              akan dihapus beserta arsip dokumen terkait. Tindakan ini tidak
-              dapat dibatalkan.
-            </AlertDialogDescription>
+            <div className='space-y-1.5'>
+              <AlertDialogTitle className='text-lg font-semibold'>
+                Hapus Surat Pernyataan?
+              </AlertDialogTitle>
+
+              <AlertDialogDescription className='text-sm leading-relaxed'>
+                Apakah kamu yakin ingin menghapus surat pernyataan ini? Data
+                yang dihapus beserta arsip dokumennya tidak dapat
+                dikembalikan.
+              </AlertDialogDescription>
+            </div>
           </AlertDialogHeader>
 
-          <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>
+          {selectedDeleteItem && (
+            <div className='space-y-3 rounded-xl border bg-muted/30 p-4'>
+              <div className='flex items-start gap-3'>
+                <div className='flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background'>
+                  <FileText className='size-4 text-muted-foreground' />
+                </div>
+
+                <div className='min-w-0 flex-1 space-y-1'>
+                  <p className='text-xs text-muted-foreground'>
+                    Nomor Surat Pernyataan
+                  </p>
+                  <p className='break-all text-sm font-semibold'>
+                    {selectedDeleteItem.nomorSurat}
+                  </p>
+                </div>
+              </div>
+
+              <div className='space-y-1 border-t pt-3'>
+                <p className='text-xs text-muted-foreground'>
+                  Pelaksana Perjalanan Dinas
+                </p>
+                <p className='text-sm font-medium'>
+                  {selectedDeleteItem.nama}
+                </p>
+              </div>
+            </div>
+          )}
+
+          <AlertDialogFooter className='gap-2'>
+            <AlertDialogCancel
+              disabled={deleting}
+              className='mt-0 w-full sm:w-auto'
+            >
               Batal
             </AlertDialogCancel>
 
             <AlertDialogAction
+              variant='destructive'
+              disabled={deleting}
               onClick={(event) => {
                 event.preventDefault()
                 void handleConfirmDelete()
               }}
-              disabled={deleting}
-              className='bg-destructive text-destructive-foreground hover:bg-destructive/90'
+              className='w-full gap-2 sm:w-auto'
             >
               {deleting ? (
-                <Loader2 className='mr-2 size-4 animate-spin' />
+                <>
+                  <Loader2 className='size-4 animate-spin' />
+                  Menghapus...
+                </>
               ) : (
-                <Trash2 className='mr-2 size-4' />
+                <>
+                  <Trash2 className='size-4' />
+                  Hapus Surat Pernyataan
+                </>
               )}
-              {deleting ? 'Menghapus...' : 'Hapus'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
