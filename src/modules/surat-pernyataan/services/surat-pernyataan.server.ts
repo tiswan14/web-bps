@@ -85,6 +85,15 @@ export async function getSuratPernyataanList(params: {
             nipBaru: true,
           },
         },
+        fileArsip: {
+          select: {
+            id: true,
+            namaFile: true,
+            mimeType: true,
+            ukuran: true,
+            uploadedAt: true,
+          },
+        },
       },
     }),
     prisma.suratPernyataan.count({ where }),
@@ -99,6 +108,16 @@ export async function getSuratPernyataanList(params: {
     tanggalPelaksanaan: item.tanggalPelaksanaan,
     jenisPerjalanan: item.jenisPerjalanan,
     tanggalSurat: item.tanggalSurat,
+    keterangan: item.keterangan,
+    fileArsip: item.fileArsip
+      ? {
+        id: item.fileArsip.id,
+        namaFile: item.fileArsip.namaFile,
+        mimeType: item.fileArsip.mimeType,
+        ukuran: Number(item.fileArsip.ukuran),
+        uploadedAt: item.fileArsip.uploadedAt,
+      }
+      : null,
   }))
 
   return {

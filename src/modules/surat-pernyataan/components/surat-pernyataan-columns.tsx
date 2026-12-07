@@ -2,19 +2,20 @@
 
 import type { ColumnDef } from '@tanstack/react-table'
 import {
-  CalendarDays,
-  CheckCircle2,
-  Clock,
+  Archive,
   Download,
-  FileUp,
+  FileEdit,
+  FileText,
   MapPin,
+  MapPinned,
   MoreHorizontal,
   Pencil,
   Trash2,
-  UserRound,
+  Upload,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -68,7 +69,7 @@ export function getSuratPernyataanColumns({
       header: 'No.',
       cell: ({ row }) => (page - 1) * limit + row.index + 1,
       meta: {
-        headerClassName: 'w-14 text-center',
+        headerClassName: 'w-14 min-w-14 text-center',
         cellClassName: 'text-center tabular-nums',
       },
     },
@@ -76,19 +77,11 @@ export function getSuratPernyataanColumns({
       accessorKey: 'nama',
       header: 'Pelaksana Perjalanan Dinas',
       cell: ({ row }) => (
-        <div className='flex min-w-52 items-start gap-3'>
-          <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
-            <UserRound className='size-4' />
-          </div>
-
-          <div className='min-w-0'>
-            <p className='font-medium leading-5'>
-              {row.original.nama}
-            </p>
-            <p className='mt-1 font-mono text-xs text-muted-foreground'>
-              {row.original.nip || 'NIP tidak tersedia'}
-            </p>
-          </div>
+        <div className='min-w-52'>
+          <p className='font-medium'>{row.original.nama}</p>
+          <p className='mt-1 text-xs text-muted-foreground'>
+            {row.original.nip || 'NIP tidak tersedia'}
+          </p>
         </div>
       ),
     },
@@ -108,51 +101,55 @@ export function getSuratPernyataanColumns({
     },
     {
       accessorKey: 'tanggalPelaksanaan',
-      header: 'Tanggal Pelaksanaan',
+      header: 'Pelaksanaan',
       cell: ({ row }) => (
-        <span className='flex items-center gap-1.5 whitespace-nowrap text-sm'>
-          <CalendarDays className='size-3.5 text-muted-foreground' />
-          {formatDate(row.original.tanggalPelaksanaan)}
-        </span>
+        <div className='min-w-52 max-w-xs'>
+          <p className='whitespace-nowrap font-medium'>
+            {formatDate(row.original.tanggalPelaksanaan)}
+          </p>
+          <p className='mt-1 line-clamp-2 text-xs text-muted-foreground'>
+            Keterangan: {row.original.keterangan || '-'}
+          </p>
+        </div>
       ),
     },
     {
       accessorKey: 'jenisPerjalanan',
       header: 'Jenis Perjalanan',
-      cell: ({ row }) => (
-        <Badge
-          variant='outline'
-          className='gap-1.5 whitespace-nowrap font-medium'
-        >
-          <MapPin className='size-3' />
-          {row.original.jenisPerjalanan === 'DALAM_KOTA'
-            ? 'Dalam Kota'
-            : 'Luar Kota'}
-        </Badge>
-      ),
+      cell: ({ row }) => {
+        const isDalamKota = row.original.jenisPerjalanan === 'DALAM_KOTA'
+
+        const Icon = isDalamKota ? MapPin : MapPinned
+
+        return (
+          <Badge
+            variant='outline'
+            className={
+              isDalamKota
+                ? 'gap-1.5 whitespace-nowrap border-blue-200 bg-blue-50 font-medium text-blue-700 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300'
+                : 'gap-1.5 whitespace-nowrap border-violet-200 bg-violet-50 font-medium text-violet-700 dark:border-violet-900 dark:bg-violet-950/40 dark:text-violet-300'
+            }
+          >
+            <Icon className='size-3.5' />
+            {isDalamKota ? 'Dalam Kota' : 'Luar Kota'}
+          </Badge>
+        )
+      },
     },
     {
       id: 'statusArsip',
       header: 'Status Arsip',
       cell: ({ row }) => {
-        const item = row.original
-        const isArchived = Boolean(item.arsip)
+        const isArchived = Boolean(row.original.fileArsip)
+        const Icon = isArchived ? Archive : FileEdit
 
-        return isArchived ? (
+        return (
           <Badge
-            variant='default'
-            className='gap-1 bg-emerald-500/10 text-emerald-600 hover:bg-emerald-500/20 border-emerald-500/20 shadow-none'
+            variant={isArchived ? 'default' : 'secondary'}
+            className='gap-1.5 whitespace-nowrap'
           >
-            <CheckCircle2 className='size-3' />
-            Diarsipkan
-          </Badge>
-        ) : (
-          <Badge
-            variant='secondary'
-            className='gap-1 text-muted-foreground bg-muted'
-          >
-            <Clock className='size-3' />
-            Draft
+            <Icon className='size-3.5' />
+            {isArchived ? 'Diarsipkan' : 'Draft'}
           </Badge>
         )
       },
@@ -162,62 +159,72 @@ export function getSuratPernyataanColumns({
       header: 'Aksi',
       cell: ({ row }) => {
         const item = row.original
+        const isArchived = Boolean(item.fileArsip)
 
         return (
-          <div className='flex items-center justify-end'>
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button
-                  type='button'
-                  className='inline-flex size-8 items-center justify-center rounded-md border border-input bg-background text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 cursor-pointer'
-                  aria-label='Buka menu aksi'
-                >
-                  <MoreHorizontal className='size-4' />
-                </button>
-              </DropdownMenuTrigger>
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  aria-label='Buka menu surat pernyataan'
+                  className='cursor-pointer rounded-lg'
+                />
+              }
+            >
+              <MoreHorizontal className='size-4' />
+            </DropdownMenuTrigger>
 
-              <DropdownMenuContent align='end' className='w-48'>
-                <DropdownMenuItem
-                  onClick={() => onEdit(item)}
-                  className='cursor-pointer gap-2'
-                >
-                  <Pencil className='size-4 text-muted-foreground' />
-                  Edit Surat
-                </DropdownMenuItem>
+            <DropdownMenuContent
+              align='end'
+              sideOffset={6}
+              className='w-52 rounded-xl p-1.5 shadow-lg'
+            >
+              <DropdownMenuItem
+                onClick={() => onDownload(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Download className='size-4 text-muted-foreground' />
+                <span>Unduh DOCX</span>
+              </DropdownMenuItem>
 
-                <DropdownMenuItem
-                  onClick={() => onArsip(item)}
-                  className='cursor-pointer gap-2'
-                >
-                  <FileUp className='size-4 text-muted-foreground' />
-                  Arsip Dokumen
-                </DropdownMenuItem>
+              <DropdownMenuSeparator className='my-1' />
 
-                <DropdownMenuItem
-                  onClick={() => onDownload(item)}
-                  className='cursor-pointer gap-2'
-                >
-                  <Download className='size-4 text-muted-foreground' />
-                  Unduh Dokumen
-                </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => onArsip(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                {isArchived ? (
+                  <FileText className='size-4 text-muted-foreground' />
+                ) : (
+                  <Upload className='size-4 text-muted-foreground' />
+                )}
+                <span>{isArchived ? 'Detail Arsip' : 'Unggah Arsip'}</span>
+              </DropdownMenuItem>
 
-                <DropdownMenuSeparator />
+              <DropdownMenuSeparator className='my-1' />
 
-                <DropdownMenuItem
-                  onClick={() => onDelete(item)}
-                  className='cursor-pointer gap-2 text-destructive focus:text-destructive'
-                >
-                  <Trash2 className='size-4' />
-                  Hapus Surat
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-          </div>
+              <DropdownMenuItem
+                disabled={isArchived}
+                onClick={() => onEdit(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Pencil className='size-4 text-muted-foreground' />
+                <span>Edit</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                disabled={isArchived}
+                onClick={() => onDelete(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-destructive focus:text-destructive'
+              >
+                <Trash2 className='size-4' />
+                <span>Hapus</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         )
-      },
-      meta: {
-        headerClassName: 'text-right',
-        cellClassName: 'text-right',
       },
     },
   ]

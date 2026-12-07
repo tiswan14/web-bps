@@ -77,7 +77,7 @@ function DetailItem({
   return (
     <div className='space-y-1'>
       <p className='text-xs text-muted-foreground'>{label}</p>
-      <p className='text-sm font-medium break-words'>{value}</p>
+      <p className='text-sm font-medium wrap-break-word'>{value}</p>
     </div>
   )
 }
@@ -91,7 +91,7 @@ export function ArsipDokumenDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-2xl'>
+      <DialogContent className='max-h-[85vh] overflow-y-auto sm:max-w-3xl'>
         <DialogHeader>
           <div className='mb-2 flex size-11 items-center justify-center rounded-xl bg-primary/10 text-primary'>
             <FileText className='size-5' />

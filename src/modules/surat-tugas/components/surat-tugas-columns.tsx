@@ -3,8 +3,10 @@
 
 import type { ColumnDef } from '@tanstack/react-table'
 import {
+  Archive,
   Download,
   Eye,
+  FileEdit,
   FileText,
   MapPin,
   MoreHorizontal,
@@ -105,10 +107,6 @@ export function getSuratTugasColumns({
           <p className='line-clamp-3 font-medium leading-snug'>
             {row.original.tujuan}
           </p>
-          <p className='mt-1 flex items-center gap-1 text-xs text-muted-foreground'>
-            <MapPin className='size-3 shrink-0' />
-            <span>{row.original.lokasiPelaksanaan}</span>
-          </p>
         </div>
       ),
     },
@@ -120,6 +118,24 @@ export function getSuratTugasColumns({
           {formatDate(row.original.tanggalPelaksanaan)}
         </span>
       ),
+    },
+    {
+      accessorKey: 'lokasiPelaksanaan',
+      header: 'Lokasi',
+      cell: ({ row }) => {
+        const lokasi = row.original.lokasiPelaksanaan
+
+        return lokasi ? (
+          <div className='flex max-w-48 items-start gap-1.5 whitespace-normal'>
+            <MapPin className='mt-0.5 size-3.5 shrink-0 text-muted-foreground' />
+            <span className='line-clamp-2 text-sm'>{lokasi}</span>
+          </div>
+        ) : (
+          <Badge variant='outline' className='text-muted-foreground'>
+            Belum ditentukan
+          </Badge>
+        )
+      },
     },
     {
       id: 'peserta',
@@ -139,9 +155,16 @@ export function getSuratTugasColumns({
       header: 'Status',
       cell: ({ row }) => {
         const status = row.original.status
+        const Icon =
+          status === 'DIARSIPKAN'
+            ? Archive
+            : status === 'DRAFT'
+              ? FileEdit
+              : null
 
         return (
-          <Badge variant={STATUS_VARIANT[status]}>
+          <Badge variant={STATUS_VARIANT[status]} className='gap-1.5'>
+            {Icon && <Icon className='size-3.5' />}
             {STATUS_LABEL[status]}
           </Badge>
         )

@@ -5,6 +5,14 @@ export type SuratPernyataanFormInput = SuratPernyataanFormValues
 
 export type JenisPerjalanan = SuratPernyataanFormValues['jenisPerjalanan']
 
+export type SuratPernyataanArsip = {
+  id: string
+  namaFile: string
+  mimeType: string
+  ukuran: number | string
+  uploadedAt: string
+}
+
 export type SuratPernyataanListItem = {
   id: string
   pegawaiId: string
@@ -15,4 +23,5 @@ export type SuratPernyataanListItem = {
   jenisPerjalanan: JenisPerjalanan
   tanggalSurat: Date | string
   keterangan?: string | null
+  fileArsip?: SuratPernyataanArsip | null
 }
