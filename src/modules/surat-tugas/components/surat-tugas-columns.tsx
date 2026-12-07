@@ -3,12 +3,16 @@
 
 import type { ColumnDef } from '@tanstack/react-table'
 import {
+  Archive,
   Download,
   Eye,
+  FileEdit,
+  FileText,
   MapPin,
   MoreHorizontal,
   Pencil,
   Trash2,
+  Upload,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
@@ -27,8 +31,7 @@ import type { SuratTugasListItem } from '../services/surat-tugas.service'
 type SuratTugasColumnsProps = {
   onDetail: (item: SuratTugasListItem) => void
   onDownload: (item: SuratTugasListItem) => void
-  onGoogleDocs: (item: SuratTugasListItem) => void
-  onPrint: (item: SuratTugasListItem) => void
+  onArsip: (item: SuratTugasListItem) => void
   onEdit: (item: SuratTugasListItem) => void
   onDelete: (item: SuratTugasListItem) => void
   page: number
@@ -68,6 +71,7 @@ function formatDate(value: string) {
 export function getSuratTugasColumns({
   onDetail,
   onDownload,
+  onArsip,
   onEdit,
   onDelete,
   page,
@@ -103,10 +107,6 @@ export function getSuratTugasColumns({
           <p className='line-clamp-3 font-medium leading-snug'>
             {row.original.tujuan}
           </p>
-          <p className='mt-1 flex items-center gap-1 text-xs text-muted-foreground'>
-            <MapPin className='size-3 shrink-0' />
-            <span>{row.original.lokasiPelaksanaan}</span>
-          </p>
         </div>
       ),
     },
@@ -118,6 +118,24 @@ export function getSuratTugasColumns({
           {formatDate(row.original.tanggalPelaksanaan)}
         </span>
       ),
+    },
+    {
+      accessorKey: 'lokasiPelaksanaan',
+      header: 'Lokasi',
+      cell: ({ row }) => {
+        const lokasi = row.original.lokasiPelaksanaan
+
+        return lokasi ? (
+          <div className='flex max-w-48 items-start gap-1.5 whitespace-normal'>
+            <MapPin className='mt-0.5 size-3.5 shrink-0 text-muted-foreground' />
+            <span className='line-clamp-2 text-sm'>{lokasi}</span>
+          </div>
+        ) : (
+          <Badge variant='outline' className='text-muted-foreground'>
+            Belum ditentukan
+          </Badge>
+        )
+      },
     },
     {
       id: 'peserta',
@@ -137,9 +155,16 @@ export function getSuratTugasColumns({
       header: 'Status',
       cell: ({ row }) => {
         const status = row.original.status
+        const Icon =
+          status === 'DIARSIPKAN'
+            ? Archive
+            : status === 'DRAFT'
+              ? FileEdit
+              : null
 
         return (
-          <Badge variant={STATUS_VARIANT[status]}>
+          <Badge variant={STATUS_VARIANT[status]} className='gap-1.5'>
+            {Icon && <Icon className='size-3.5' />}
             {STATUS_LABEL[status]}
           </Badge>
         )
@@ -184,7 +209,25 @@ export function getSuratTugasColumns({
                 className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
               >
                 <Download className='size-4 text-muted-foreground' />
-                <span>Download DOCX</span>
+                <span>Unduh DOCX</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator className='my-1' />
+
+              <DropdownMenuItem
+                onClick={() => onArsip(suratTugas)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                {suratTugas.status === 'DIARSIPKAN' ? (
+                  <FileText className='size-4 text-muted-foreground' />
+                ) : (
+                  <Upload className='size-4 text-muted-foreground' />
+                )}
+                <span>
+                  {suratTugas.status === 'DIARSIPKAN'
+                    ? 'Detail Arsip'
+                    : 'Unggah Arsip'}
+                </span>
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className='my-1' />

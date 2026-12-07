@@ -1,5 +1,3 @@
-'use client'
-
 import { useEffect, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
@@ -9,6 +7,7 @@ import { Label } from '@/components/ui/label'
 
 export type ArsipDokumenFormValues = {
   sumber: 'MODUL_SIMARLIN' | 'UNGGAH_MANUAL'
+  sumberModul?: string // Menandakan modul sumber: 'SURAT_TUGAS', 'SURAT_PERNYATAAN', dll.
   sumberDokumenId: string
   jenisDokumenId: string
   nomorDokumen: string
@@ -19,11 +18,13 @@ export type ArsipDokumenFormValues = {
   file: File | null
 }
 
-type SuratTugasOption = {
+type DokumenModulOption = {
   id: string
   nomorSurat: string
-  tanggalSurat: string
-  tujuan: string
+  tanggalSurat?: string
+  tanggalPelaksanaan?: string
+  tujuan?: string
+  judul?: string
 }
 
 type JenisDokumenOption = {
@@ -42,6 +43,7 @@ type ArsipDokumenFormProps = {
 
 const EMPTY_VALUES: ArsipDokumenFormValues = {
   sumber: 'MODUL_SIMARLIN',
+  sumberModul: 'SURAT_TUGAS',
   sumberDokumenId: '',
   jenisDokumenId: '',
   nomorDokumen: '',
@@ -73,7 +75,7 @@ export function ArsipDokumenForm({
   const [values, setValues] = useState<ArsipDokumenFormValues>(
     defaultValues ?? EMPTY_VALUES,
   )
-  const [suratTugas, setSuratTugas] = useState<SuratTugasOption[]>([])
+  const [modulOptions, setModulOptions] = useState<DokumenModulOption[]>([])
   const [jenisDokumen, setJenisDokumen] = useState<JenisDokumenOption[]>([])
   const [loadingJenisDokumen, setLoadingJenisDokumen] = useState(false)
   const [jenisDokumenError, setJenisDokumenError] = useState<string | null>(null)
@@ -81,6 +83,7 @@ export function ArsipDokumenForm({
   const [sourceError, setSourceError] = useState<string | null>(null)
   const [fileError, setFileError] = useState<string | null>(null)
 
+  // Load daftar Jenis Dokumen master
   useEffect(() => {
     let cancelled = false
 
@@ -123,47 +126,56 @@ export function ArsipDokumenForm({
     }
   }, [])
 
+  // Auto-set jenisDokumenId berdasarkan sumberModul yang dipilih
   useEffect(() => {
     if (mode !== 'create' || values.sumber !== 'MODUL_SIMARLIN') return
 
-    const suratTugasType = jenisDokumen.find((item) => item.kode === 'ST')
-
-    if (suratTugasType && values.jenisDokumenId !== suratTugasType.id) {
-      updateValue('jenisDokumenId', suratTugasType.id)
+    let targetKode = 'ST' // Default Surat Tugas
+    if (values.sumberModul === 'SURAT_PERNYATAAN') {
+      targetKode = 'SURAT_PERNYATAAN'
     }
-  }, [mode, values.sumber, values.jenisDokumenId, jenisDokumen])
 
+    const matchedType = jenisDokumen.find((item) => item.kode === targetKode)
+    if (matchedType && values.jenisDokumenId !== matchedType.id) {
+      updateValue('jenisDokumenId', matchedType.id)
+    }
+  }, [mode, values.sumber, values.sumberModul, jenisDokumen, values.jenisDokumenId])
+
+  // Fetch data dokumen berdasarkan modul yang dipilih (Surat Tugas atau Surat Pernyataan)
   useEffect(() => {
     if (mode !== 'create' || values.sumber !== 'MODUL_SIMARLIN') return
 
     let cancelled = false
+    const endpoint =
+      values.sumberModul === 'SURAT_PERNYATAAN'
+        ? '/api/surat-pernyataan?limit=100'
+        : '/api/surat-tugas?status=DRAFT&limit=100'
 
-    async function loadSuratTugas() {
+    async function loadModulData() {
       setLoadingSources(true)
       setSourceError(null)
+      setModulOptions([])
 
       try {
-        const response = await fetch(
-          '/api/surat-tugas?status=DRAFT&limit=100',
-          { credentials: 'include' },
-        )
+        const response = await fetch(endpoint, { credentials: 'include' })
         const result = await response.json()
 
         if (!response.ok) {
           throw new Error(
-            result?.error?.message ?? 'Gagal memuat daftar Surat Tugas.',
+            result?.error?.message ?? 'Gagal memuat data modul.',
           )
         }
 
         if (!cancelled) {
-          setSuratTugas(result.data?.data ?? [])
+          const rawData = result.data?.data ?? result.data ?? []
+          setModulOptions(rawData)
         }
       } catch (error) {
         if (!cancelled) {
           setSourceError(
             error instanceof Error
               ? error.message
-              : 'Gagal memuat daftar Surat Tugas.',
+              : 'Gagal memuat data sumber.',
           )
         }
       } finally {
@@ -171,12 +183,12 @@ export function ArsipDokumenForm({
       }
     }
 
-    loadSuratTugas()
+    loadModulData()
 
     return () => {
       cancelled = true
     }
-  }, [mode, values.sumber])
+  }, [mode, values.sumber, values.sumberModul])
 
   function updateValue<K extends keyof ArsipDokumenFormValues>(
     key: K,
@@ -189,15 +201,15 @@ export function ArsipDokumenForm({
   }
 
   function handleSourceChange(sourceId: string) {
-    const selected = suratTugas.find((item) => item.id === sourceId)
+    const selected = modulOptions.find((item) => item.id === sourceId)
 
     setValues((current) => ({
       ...current,
       sumberDokumenId: sourceId,
       nomorDokumen: selected?.nomorSurat ?? '',
-      judul: selected?.tujuan ?? '',
+      judul: selected?.tujuan ?? selected?.judul ?? 'Surat Pernyataan',
       tanggalDokumen: selected
-        ? toDateInput(selected.tanggalSurat)
+        ? toDateInput(selected.tanggalSurat ?? selected.tanggalPelaksanaan ?? '')
         : '',
     }))
   }
@@ -238,7 +250,7 @@ export function ArsipDokumenForm({
         if (mode === 'create' && !values.file) {
           setFileError(
             isModuleSource
-              ? 'File Surat Tugas bertanda tangan wajib diunggah.'
+              ? 'File dokumen bertanda tangan wajib diunggah.'
               : 'File dokumen wajib diunggah.',
           )
           return
@@ -247,38 +259,68 @@ export function ArsipDokumenForm({
       }}
     >
       {mode === 'create' && (
-        <div className='space-y-2'>
-          <Label htmlFor='sumber'>Sumber Dokumen</Label>
-          <select
-            id='sumber'
-            value={values.sumber}
-            disabled={submitting}
-            onChange={(event) => {
-              const sumber = event.target.value as ArsipDokumenFormValues['sumber']
+        <div className='grid gap-4 sm:grid-cols-2'>
+          <div className='space-y-2'>
+            <Label htmlFor='sumber'>Sumber Dokumen</Label>
+            <select
+              id='sumber'
+              value={values.sumber}
+              disabled={submitting}
+              onChange={(event) => {
+                const sumber = event.target.value as ArsipDokumenFormValues['sumber']
 
-              setValues((current) => ({
-                ...current,
-                sumber,
-                sumberDokumenId: '',
-                jenisDokumenId: '',
-                nomorDokumen: '',
-                judul: '',
-                tanggalDokumen: '',
-                file: null,
-              }))
-              setFileError(null)
-            }}
-            className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
-          >
-            <option value='MODUL_SIMARLIN'>Dari Modul SIMARLIN</option>
-            <option value='UNGGAH_MANUAL'>Upload Manual</option>
-          </select>
+                setValues((current) => ({
+                  ...current,
+                  sumber,
+                  sumberModul: 'SURAT_TUGAS',
+                  sumberDokumenId: '',
+                  jenisDokumenId: '',
+                  nomorDokumen: '',
+                  judul: '',
+                  tanggalDokumen: '',
+                  file: null,
+                }))
+                setFileError(null)
+              }}
+              className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
+            >
+              <option value='MODUL_SIMARLIN'>Dari Modul SIMARLIN</option>
+              <option value='UNGGAH_MANUAL'>Upload Manual</option>
+            </select>
+          </div>
+
+          {values.sumber === 'MODUL_SIMARLIN' && (
+            <div className='space-y-2'>
+              <Label htmlFor='sumberModul'>Pilih Modul</Label>
+              <select
+                id='sumberModul'
+                value={values.sumberModul}
+                disabled={submitting}
+                onChange={(event) => {
+                  setValues((current) => ({
+                    ...current,
+                    sumberModul: event.target.value,
+                    sumberDokumenId: '',
+                    nomorDokumen: '',
+                    judul: '',
+                    tanggalDokumen: '',
+                  }))
+                }}
+                className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:opacity-50'
+              >
+                <option value='SURAT_TUGAS'>Surat Tugas</option>
+                <option value='SURAT_PERNYATAAN'>Surat Pernyataan</option>
+              </select>
+            </div>
+          )}
         </div>
       )}
 
       {isModuleSource && (
         <div className='space-y-2'>
-          <Label htmlFor='sumberDokumenId'>Surat Tugas</Label>
+          <Label htmlFor='sumberDokumenId'>
+            {values.sumberModul === 'SURAT_PERNYATAAN' ? 'Surat Pernyataan' : 'Surat Tugas'}
+          </Label>
           <select
             id='sumberDokumenId'
             required
@@ -288,11 +330,13 @@ export function ArsipDokumenForm({
             className='flex h-9 w-full rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-xs outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-not-allowed disabled:opacity-50'
           >
             <option value=''>
-              {loadingSources ? 'Memuat Surat Tugas...' : 'Pilih Surat Tugas'}
+              {loadingSources
+                ? 'Memuat data...'
+                : `Pilih ${values.sumberModul === 'SURAT_PERNYATAAN' ? 'Surat Pernyataan' : 'Surat Tugas'}`}
             </option>
-            {suratTugas.map((item) => (
+            {modulOptions.map((item) => (
               <option key={item.id} value={item.id}>
-                {item.nomorSurat} — {item.tujuan}
+                {item.nomorSurat} {item.tujuan ? `— ${item.tujuan}` : ''}
               </option>
             ))}
           </select>
@@ -301,9 +345,9 @@ export function ArsipDokumenForm({
             <p className='text-sm text-destructive'>{sourceError}</p>
           )}
 
-          {!loadingSources && !sourceError && suratTugas.length === 0 && (
+          {!loadingSources && !sourceError && modulOptions.length === 0 && (
             <p className='text-sm text-muted-foreground'>
-              Tidak ada Surat Tugas berstatus DRAFT yang tersedia.
+              Tidak ada data yang tersedia untuk modul ini.
             </p>
           )}
         </div>
@@ -344,7 +388,7 @@ export function ArsipDokumenForm({
         <div className='space-y-2'>
           <Label htmlFor='file'>
             {isModuleSource
-              ? 'File Surat Tugas Bertanda Tangan'
+              ? 'File Dokumen Bertanda Tangan'
               : 'File Dokumen'}
           </Label>
           <Input
@@ -359,7 +403,7 @@ export function ArsipDokumenForm({
           />
           <p className='text-xs text-muted-foreground'>
             {isModuleSource
-              ? 'Unggah hasil surat yang sudah ditandatangani (PDF, DOC, atau DOCX, maks. 10 MB). Draf SIMARLIN tidak dipakai langsung.'
+              ? 'Unggah hasil surat yang sudah ditandatangani (PDF, DOC, atau DOCX, maks. 10 MB).'
               : 'Format PDF, DOC, atau DOCX. Ukuran maksimal 10 MB.'}
           </p>
           {values.file && (

@@ -142,7 +142,7 @@ export function SuratTugasDetailDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className='max-h-[90vh] gap-0 overflow-hidden p-0 sm:max-w-5xl'>
+      <DialogContent className='max-h-[90vh] gap-0 overflow-hidden p-0 sm:max-w-4xl'>
         <DialogHeader className='border-b bg-muted/20 px-6 py-5 pr-12'>
           <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
             <div className='flex min-w-0 items-start gap-3'>

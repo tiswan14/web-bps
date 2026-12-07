@@ -18,6 +18,14 @@ export type SuratTugasPeserta = {
   updatedAt: string
 }
 
+export type SuratTugasArsip = {
+  id: string
+  namaFile: string
+  mimeType: string
+  ukuran: number
+  uploadedAt: string
+}
+
 export type SuratTugas = {
   id: string
   nomorSurat: string
@@ -31,11 +39,12 @@ export type SuratTugas = {
   jabatanPenandatangan: string
   status: StatusSuratTugas
   peserta: SuratTugasPeserta[]
+  fileArsip: SuratTugasArsip | null
   createdAt: string
   updatedAt: string
 }
 
-export type SuratTugasListItem = Omit<SuratTugas, 'peserta'> & {
+export type SuratTugasListItem = Omit<SuratTugas, 'peserta' | 'fileArsip'> & {
   _count: {
     peserta: number
   }
@@ -216,6 +225,36 @@ export async function searchMitraSuratTugas(params?: {
   const response = await request<
     ApiResponse<PaginatedResponse<MitraSuratTugasOption>>
   >(`/api/surat-tugas/peserta/mitra?${searchParams.toString()}`)
+
+  return response.data
+}
+
+export function getSuratTugasArsipUrl(id: string, download = false) {
+  return `/api/surat-tugas/${id}/arsip${download ? '?download=1' : ''}`
+}
+
+export async function uploadSuratTugasArsip(id: string, file: File) {
+  const formData = new FormData()
+
+  formData.set('file', file)
+
+  const response = await request<ApiResponse<SuratTugasArsip>>(
+    `/api/surat-tugas/${id}/arsip`,
+    {
+      method: 'POST',
+      body: formData,
+    },
+  )
+
+  return response.data
+}
+
+export async function deleteSuratTugasArsip(id: string) {
+  const response = await request<
+    ApiResponse<{ id: string; message: string }>
+  >(`/api/surat-tugas/${id}/arsip`, {
+    method: 'DELETE',
+  })
 
   return response.data
 }

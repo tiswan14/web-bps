@@ -1,0 +1,19 @@
+]633;E;{   echo '===== ROUTE SURAT TUGAS ====='\x3b   find src/app -path '*surat-tugas*' -type f | sort\x3b    echo\x3b   echo '===== FILE NAVIGASI ====='\x3b   find src -iname '*navigation*' -o -iname '*sidebar*' | sort\x3b } > surat-pernyataan-routing-reference.txt;dbfc379d-848c-4110-9dc2-0dadd74bbe39]633;C===== ROUTE SURAT TUGAS =====
+src/app/(dashboard)/administrasi/surat-tugas/page.tsx
+src/app/api/surat-tugas/[id]/document/route.ts
+src/app/api/surat-tugas/[id]/google-doc/pdf/route.ts
+src/app/api/surat-tugas/[id]/google-doc/route.ts
+src/app/api/surat-tugas/[id]/route.ts
+src/app/api/surat-tugas/peserta/mitra/route.ts
+src/app/api/surat-tugas/peserta/pegawai/route.ts
+src/app/api/surat-tugas/route.ts
+
+===== FILE NAVIGASI =====
+src/components/layout/app-sidebar.tsx
+src/components/layout/sidebar
+src/components/layout/sidebar/sidebar-brand.tsx
+src/components/layout/sidebar/sidebar-footer.tsx
+src/components/layout/sidebar/sidebar-main-menu.tsx
+src/components/layout/sidebar/sidebar-navigation-group.tsx
+src/components/ui/sidebar.tsx
+src/config/navigation.ts

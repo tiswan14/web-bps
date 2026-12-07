@@ -77,6 +77,7 @@ model Pegawai {
   pengelolaAnggaran   PengelolaAnggaran? @relation(fields: [pengelolaAnggaranId], references: [id])
 
   suratTugasPeserta SuratTugasPeserta[]
+  suratPernyataan   SuratPernyataan[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -139,6 +140,8 @@ enum JenisPesertaSuratTugas {
   MITRA
 }
 
+
+
 model SuratTugas {
   id String @id @default(cuid())
 
@@ -157,10 +160,8 @@ model SuratTugas {
 
   status StatusSuratTugas @default(DRAFT)
 
-  googleDocId        String?   @unique
-  googleDocUpdatedAt DateTime?
-
-  peserta SuratTugasPeserta[]
+  peserta   SuratTugasPeserta[]
+  fileArsip SuratTugasArsip?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -199,6 +200,79 @@ model SuratTugasPeserta {
   @@index([pegawaiId])
   @@index([mitraId])
 }
+
+
+
+model SuratTugasArsip {
+  id           String     @id @default(cuid())
+  suratTugasId String     @unique
+  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
+
+  pathname   String   @unique @db.Text
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
+  uploadedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+// ==========================================
+// SURAT PERNYATAAN
+// ==========================================
+enum StatusSuratPernyataan {
+  DRAFT
+  DIARSIPKAN
+}
+
+enum JenisPerjalanan {
+  DALAM_KOTA
+  LUAR_KOTA
+}
+
+model SuratPernyataan {
+  id String @id @default(cuid())
+
+  pegawaiId String
+  pegawai   Pegawai @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
+
+  nomorSurat String @db.VarChar(100)
+  jenisPerjalanan    JenisPerjalanan
+  tanggalPelaksanaan DateTime       @db.Date
+  tanggalSurat       DateTime       @db.Date
+
+  keterangan String? @db.Text
+
+  status StatusSuratPernyataan @default(DRAFT)
+
+  fileArsip SuratPernyataanArsip?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pegawaiId])
+  @@index([tanggalSurat])
+  @@index([tanggalPelaksanaan])
+  @@index([status])
+}
+
+model SuratPernyataanArsip {
+  id String @id @default(cuid())
+
+  suratPernyataanId String           @unique
+  suratPernyataan   SuratPernyataan @relation(fields: [suratPernyataanId], references: [id], onDelete: Cascade)
+
+  pathname   String   @unique @db.Text
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
+  uploadedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
 
 // ==========================================
 // GOOGLE DRIVE INTEGRATION
