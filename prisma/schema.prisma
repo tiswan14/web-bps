@@ -34,8 +34,6 @@ model User {
 
   pegawai Pegawai?
 
-  arsipDokumenDibuat ArsipDokumen[]
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -274,97 +272,4 @@ model SuratPernyataanArsip {
 }
 
 
-// ==========================================
-// GOOGLE DRIVE INTEGRATION
-// ==========================================
 
-model GoogleDriveConfig {
-  id String @id @default(cuid())
-
-  email        String? @unique
-  refreshToken String? @db.Text
-  rootFolderId String?
-
-  isConnected Boolean @default(false)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-enum SumberArsip {
-  MODUL_SIMARLIN
-  UNGGAH_MANUAL
-}
-
-enum MetodeTandaTangan {
-  MANUAL
-  ELEKTRONIK
-  TIDAK_DICANTUMKAN
-}
-
-// ==========================================
-// MASTER JENIS DOKUMEN
-// ==========================================
-
-model JenisDokumen {
-  id        String  @id @default(cuid())
-  kode      String  @unique @db.VarChar(50)
-  nama      String  @unique @db.VarChar(150)
-  deskripsi String? @db.Text
-  aktif     Boolean @default(true)
-
-  arsipDokumen ArsipDokumen[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nama])
-  @@index([aktif])
-}
-
-// ==========================================
-// ARSIP DOKUMEN
-// ==========================================
-
-model ArsipDokumen {
-  id String @id @default(cuid())
-
-  nomorDokumen   String?  @db.VarChar(150)
-  judul          String   @db.VarChar(255)
-  tanggalDokumen DateTime @db.Date
-  tanggalArsip   DateTime @default(now())
-
-  keterangan String? @db.Text
-
-  sumber SumberArsip
-
-  metodeTandaTangan MetodeTandaTangan @default(TIDAK_DICANTUMKAN)
-
-  jenisDokumenId String
-  jenisDokumen   JenisDokumen @relation(fields: [jenisDokumenId], references: [id], onDelete: Restrict)
-
-  // Referensi dokumen sumber
-  sumberModul         String? @db.VarChar(100)
-  sumberDokumenId     String?
-  // Identitas file Google Drive
-  googleDriveFileId   String  @unique
-  googleDriveFileName String  @db.VarChar(255)
-  googleDriveMimeType String  @db.VarChar(100)
-  googleDriveFileSize BigInt
-  googleDriveFolderId String?
-
-  // Pengguna yang melakukan pengarsipan
-  createdById String
-  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nomorDokumen])
-  @@index([judul])
-  @@index([tanggalDokumen])
-  @@index([tanggalArsip])
-  @@index([jenisDokumenId])
-  @@index([createdById])
-  @@index([sumber])
-}

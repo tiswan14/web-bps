@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { toast } from 'sonner'
-import { FileText, Loader2, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
+import { Archive, FileEdit, FileText, ListFilter, Loader2, Plus, RefreshCw, Search, Trash2 } from 'lucide-react'
 
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
@@ -292,23 +292,35 @@ export default function SuratTugasPage() {
           </div>
 
           <div className='flex flex-col gap-2 sm:flex-row sm:items-center'>
-            <select
-              value={params.status ?? 'SEMUA'}
-              onChange={(event) => {
-                setStatus(
-                  event.target.value as
-                  | 'SEMUA'
-                  | 'DRAFT'
-                  | 'DIARSIPKAN',
-                )
-              }}
-              className='h-9 rounded-md border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
-              aria-label='Filter status surat'
-            >
-              <option value='SEMUA'>Semua status</option>
-              <option value='DRAFT'>Draft</option>
-              <option value='DIARSIPKAN'>Diarsipkan</option>
-            </select>
+            <div className='relative'>
+              <select
+                value={params.status ?? 'SEMUA'}
+                onChange={(event) => {
+                  setStatus(
+                    event.target.value as
+                    | 'SEMUA'
+                    | 'DRAFT'
+                    | 'DIARSIPKAN',
+                  )
+                }}
+                className='h-9 rounded-md border border-input bg-background py-1 pl-9 pr-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring'
+                aria-label='Filter status surat'
+              >
+                <option value='SEMUA'>Semua status</option>
+                <option value='DRAFT'>Draft</option>
+                <option value='DIARSIPKAN'>Diarsipkan</option>
+              </select>
+
+              <div className='pointer-events-none absolute inset-y-0 left-3 flex items-center'>
+                {params.status === 'DRAFT' ? (
+                  <FileEdit className='size-4 text-amber-600' />
+                ) : params.status === 'DIARSIPKAN' ? (
+                  <Archive className='size-4 text-emerald-600' />
+                ) : (
+                  <ListFilter className='size-4 text-muted-foreground' />
+                )}
+              </div>
+            </div>
 
             <Button
               type='button'

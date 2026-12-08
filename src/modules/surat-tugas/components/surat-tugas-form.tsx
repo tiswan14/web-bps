@@ -24,6 +24,16 @@ import type { z } from 'zod'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 
+import { Input } from '@/components/ui/input'
+import { Textarea } from '@/components/ui/textarea'
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select'
+
 import { suratTugasSchema } from '../schemas/surat-tugas.schema'
 import type { SuratTugasFormValues } from '../schemas/surat-tugas.schema'
 import type {
@@ -53,11 +63,7 @@ type SuratTugasFormProps = {
   onCancel: () => void
 }
 
-const controlClassName =
-  'w-full rounded-lg border border-input bg-background px-3 text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50'
 
-const inputClassName = `${controlClassName} h-10`
-const textareaClassName = `${controlClassName} min-h-24 resize-y py-2`
 
 const STEPS = [
   {
@@ -240,6 +246,11 @@ export function SuratTugasForm({
     control,
     name: 'mengingat',
   }) ?? ['']
+
+  const namaPenandatangan = useWatch({
+    control,
+    name: 'namaPenandatangan',
+  }) ?? ''
 
   useEffect(() => {
     const timeout = window.setTimeout(() => {
@@ -602,9 +613,8 @@ export function SuratTugasForm({
                 required
                 error={errors.nomorSurat?.message}
               >
-                <input
+                <Input
                   {...register('nomorSurat')}
-                  className={inputClassName}
                   placeholder='Contoh: 123/32xx/KP.100/2026'
                 />
               </Field>
@@ -614,10 +624,9 @@ export function SuratTugasForm({
                 required
                 error={errors.tanggalSurat?.message}
               >
-                <input
+                <Input
                   {...register('tanggalSurat')}
                   type='date'
-                  className={inputClassName}
                 />
               </Field>
 
@@ -633,12 +642,12 @@ export function SuratTugasForm({
                         <span className='flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-sm font-medium'>
                           {String.fromCharCode(97 + index)}.
                         </span>
-                        <textarea
+                        <Textarea
                           value={value}
                           onChange={(event) =>
                             updatePoint('menimbang', index, event.target.value)
                           }
-                          className={textareaClassName}
+                          className='min-h-24 resize-y'
                           placeholder='Dasar pertimbangan penerbitan surat...'
                         />
                         <Button
@@ -678,12 +687,12 @@ export function SuratTugasForm({
                         <span className='flex size-10 shrink-0 items-center justify-center rounded-md border bg-muted text-sm font-medium'>
                           {String.fromCharCode(97 + index)}.
                         </span>
-                        <textarea
+                        <Textarea
                           value={value}
                           onChange={(event) =>
                             updatePoint('mengingat', index, event.target.value)
                           }
-                          className={textareaClassName}
+                          className='min-h-24 resize-y'
                           placeholder='Dasar hukum atau peraturan yang menjadi acuan...'
                         />
                         <Button
@@ -725,9 +734,9 @@ export function SuratTugasForm({
                 required
                 error={errors.tujuan?.message}
               >
-                <textarea
+                <Textarea
                   {...register('tujuan')}
-                  className={textareaClassName}
+                  className='min-h-24 resize-y'
                   placeholder='Uraikan tugas yang diberikan...'
                 />
               </Field>
@@ -739,9 +748,9 @@ export function SuratTugasForm({
                 <p className='mb-1 text-xs text-muted-foreground'>
                   Opsional
                 </p>
-                <textarea
+                <Textarea
                   {...register('lokasiPelaksanaan')}
-                  className={textareaClassName}
+                  className='min-h-24 resize-y'
                   placeholder='Contoh: Aula Kantor BPS Kabupaten Pangandaran'
                 />
               </Field>
@@ -751,10 +760,9 @@ export function SuratTugasForm({
                 required
                 error={errors.tanggalPelaksanaan?.message}
               >
-                <input
+                <Input
                   {...register('tanggalPelaksanaan')}
                   type='date'
-                  className={inputClassName}
                 />
               </Field>
             </div>
@@ -797,10 +805,9 @@ export function SuratTugasForm({
             </div>
 
             <Field label='Cari Peserta'>
-              <input
+              <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
-                className={inputClassName}
                 placeholder={
                   activeTab === 'PEGAWAI'
                     ? 'Cari nama atau NIP pegawai...'
@@ -904,31 +911,37 @@ export function SuratTugasForm({
                 </div>
 
                 <Field label='Jabatan Penugasan' required>
-                  <select
+                  <Select
                     value={pendingJabatan}
-                    onChange={(event) => setPendingJabatan(event.target.value)}
-                    className={inputClassName}
+                    onValueChange={(value) => setPendingJabatan(value ?? '')}
                   >
-                    <option value=''>Pilih jabatan</option>
-                    <option value='PML'>PML</option>
-                    <option value='PPL'>PPL</option>
-                    <option value='Pengolahan'>Pengolahan</option>
-                  </select>
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Pilih jabatan' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value='PML'>PML</SelectItem>
+                      <SelectItem value='PPL'>PPL</SelectItem>
+                      <SelectItem value='Pengolahan'>Pengolahan</SelectItem>
+                    </SelectContent>
+                  </Select>
                 </Field>
 
                 <Field label='Kecamatan Wilayah Tugas' required>
-                  <select
+                  <Select
                     value={pendingWilayahTugas}
-                    onChange={(event) => setPendingWilayahTugas(event.target.value)}
-                    className={inputClassName}
+                    onValueChange={(value) => setPendingWilayahTugas(value ?? '')}
                   >
-                    <option value=''>Pilih kecamatan</option>
-                    {KECAMATAN_PANGANDARAN.map((kecamatan) => (
-                      <option key={kecamatan} value={kecamatan}>
-                        {kecamatan}
-                      </option>
-                    ))}
-                  </select>
+                    <SelectTrigger className='w-full'>
+                      <SelectValue placeholder='Pilih kecamatan' />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {KECAMATAN_PANGANDARAN.map((kecamatan) => (
+                        <SelectItem key={kecamatan} value={kecamatan}>
+                          {kecamatan}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </Field>
 
                 <Button
@@ -1014,20 +1027,31 @@ export function SuratTugasForm({
                 required
                 error={errors.namaPenandatangan?.message}
               >
-                <select
-                  {...register('namaPenandatangan')}
-                  className={inputClassName}
+                <Select
+                  value={namaPenandatangan}
+                  onValueChange={(value) => {
+                    setValue('namaPenandatangan', value ?? '', {
+                      shouldDirty: true,
+                      shouldValidate: true,
+                    })
+                  }}
                   disabled={loadingPenandatangan}
                 >
-                  <option value=''>
-                    {loadingPenandatangan ? 'Memuat pegawai...' : 'Pilih pegawai'}
-                  </option>
-                  {penandatanganOptions.map((item) => (
-                    <option key={item.id} value={item.nama}>
-                      {item.nama} - {item.nipBaru}
-                    </option>
-                  ))}
-                </select>
+                  <SelectTrigger className='w-full'>
+                    <SelectValue
+                      placeholder={
+                        loadingPenandatangan ? 'Memuat pegawai...' : 'Pilih pegawai'
+                      }
+                    />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {penandatanganOptions.map((item) => (
+                      <SelectItem key={item.id} value={item.nama}>
+                        {item.nama} - {item.nipBaru}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
                 {penandatanganError && (
                   <p className='text-xs text-destructive'>
                     {penandatanganError}
@@ -1040,9 +1064,8 @@ export function SuratTugasForm({
                 required
                 error={errors.jabatanPenandatangan?.message}
               >
-                <input
+                <Input
                   {...register('jabatanPenandatangan')}
-                  className={inputClassName}
                 />
               </Field>
             </div>
