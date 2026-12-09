@@ -5,6 +5,7 @@ import {
   FileText,
   Handshake,
   LayoutDashboard,
+  ReceiptText,
   UserRound,
   Wallet,
 } from 'lucide-react'
@@ -63,9 +64,16 @@ export const navigationGroups: NavigationGroup[] = [
       },
       {
         title: 'Surat Pernyataan',
-        href: '/administrasi/surat-pernyataan', // Sesuaikan path jika direktori Anda berbeda
+        href: '/administrasi/surat-pernyataan', 
         icon: FileCheck2,
       },
+
+      {
+        title: 'DPR',
+        href: '/administrasi/daftar-pengeluaran-riil',
+        icon: ReceiptText,
+      },
+
     ],
   },
 ]

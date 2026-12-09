@@ -3,6 +3,7 @@ import { ApiError } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import { suratPernyataanSchema } from '@/modules/surat-pernyataan/schemas/surat-pernyataan.schema'
 import { z } from 'zod'
+import type { SuratPernyataanFilters } from '@/modules/surat-pernyataan/types/surat-pernyataan.type'
 
 export function parseTanggalSuratPernyataan(
   value: string,
@@ -29,12 +30,15 @@ type CreateSuratPernyataanInput = z.infer<
   typeof suratPernyataanSchema
 >
 
-export async function getSuratPernyataanList(params: {
-  search?: string
-  page: number
-  limit: number
-}) {
-  const { search, page, limit } = params
+export async function getSuratPernyataanList(
+  params: {
+    search?: string
+    page: number
+    limit: number
+  } & SuratPernyataanFilters,
+) {
+  const { search, page, limit, jenisPerjalanan, statusArsip, pegawaiId } =
+    params
 
   const where: Prisma.SuratPernyataanWhereInput = {
     ...(search && {
@@ -67,6 +71,10 @@ export async function getSuratPernyataanList(params: {
         },
       ],
     }),
+    ...(jenisPerjalanan && { jenisPerjalanan }),
+    ...(pegawaiId && { pegawaiId }),
+    ...(statusArsip === 'DIARSIPKAN' && { fileArsip: { isNot: null } }),
+    ...(statusArsip === 'DRAFT' && { fileArsip: { is: null } }),
   }
 
   const [suratPernyataan, total] = await prisma.$transaction([
@@ -157,6 +165,7 @@ export async function createSuratPernyataan(
       pegawaiId: pegawai.id,
       nomorSurat: data.nomorSurat,
       jenisPerjalanan: data.jenisPerjalanan,
+      keterangan: data.keterangan,
       tanggalPelaksanaan: parseTanggalSuratPernyataan(
         data.tanggalPelaksanaan,
         'Tanggal pelaksanaan',
@@ -219,6 +228,7 @@ export async function updateSuratPernyataan(
       pegawaiId: pegawai.id,
       nomorSurat: data.nomorSurat,
       jenisPerjalanan: data.jenisPerjalanan,
+      keterangan: data.keterangan,
       tanggalPelaksanaan: parseTanggalSuratPernyataan(
         data.tanggalPelaksanaan,
         'Tanggal pelaksanaan',

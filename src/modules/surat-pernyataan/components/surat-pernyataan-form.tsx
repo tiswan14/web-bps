@@ -6,6 +6,8 @@ import {
   CalendarDays,
   FileText,
   LoaderCircle,
+  MapPinned,
+  MessageSquareText,
   Save,
   UserRound,
 } from 'lucide-react'
@@ -134,6 +136,7 @@ export function SuratPernyataanForm({
   return (
     <form onSubmit={handleSubmit(onSubmit)} className='space-y-5'>
       <fieldset disabled={submitting} className='space-y-5'>
+        {/* Identitas Pelaksana */}
         <section className='space-y-4 rounded-xl border p-4 sm:p-5'>
           <div className='flex items-center gap-3'>
             <div className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
@@ -141,9 +144,7 @@ export function SuratPernyataanForm({
             </div>
 
             <div>
-              <h3 className='text-sm font-semibold'>
-                Identitas Pelaksana
-              </h3>
+              <h3 className='text-sm font-semibold'>Identitas Pelaksana</h3>
               <p className='mt-1 text-xs text-muted-foreground'>
                 Pilih pegawai aktif yang melaksanakan perjalanan dinas.
               </p>
@@ -155,21 +156,24 @@ export function SuratPernyataanForm({
             required
             error={errors.pegawaiId?.message ?? pegawaiError ?? undefined}
           >
-            <select
-              {...register('pegawaiId')}
-              className={inputClassName}
-              disabled={loadingPegawai || submitting}
-            >
-              <option value=''>
-                {loadingPegawai ? 'Memuat pegawai...' : 'Pilih pegawai'}
-              </option>
-
-              {pegawai.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.nama} — {item.nipBaru}
+            <div className='relative'>
+              <UserRound className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+              <select
+                {...register('pegawaiId')}
+                className={`${inputClassName} pl-9`}
+                disabled={loadingPegawai || submitting}
+              >
+                <option value=''>
+                  {loadingPegawai ? 'Memuat pegawai...' : 'Pilih pegawai'}
                 </option>
-              ))}
-            </select>
+
+                {pegawai.map((item) => (
+                  <option key={item.id} value={item.id}>
+                    {item.nama} — {item.nipBaru}
+                  </option>
+                ))}
+              </select>
+            </div>
           </Field>
 
           {!loadingPegawai && pegawai.length === 0 && !pegawaiError && (
@@ -179,6 +183,7 @@ export function SuratPernyataanForm({
           )}
         </section>
 
+        {/* Informasi Surat Pernyataan */}
         <section className='space-y-4 rounded-xl border p-4 sm:p-5'>
           <div className='flex items-center gap-3'>
             <div className='flex size-10 items-center justify-center rounded-xl bg-primary/10 text-primary'>
@@ -200,12 +205,15 @@ export function SuratPernyataanForm({
             required
             error={errors.nomorSurat?.message}
           >
-            <input
-              {...register('nomorSurat')}
-              type='text'
-              placeholder='Masukkan nomor surat'
-              className={inputClassName}
-            />
+            <div className='relative'>
+              <FileText className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+              <input
+                {...register('nomorSurat')}
+                type='text'
+                placeholder='Masukkan nomor surat'
+                className={`${inputClassName} pl-9`}
+              />
+            </div>
           </Field>
 
           <Field
@@ -213,13 +221,16 @@ export function SuratPernyataanForm({
             required
             error={errors.jenisPerjalanan?.message}
           >
-            <select
-              {...register('jenisPerjalanan')}
-              className={inputClassName}
-            >
-              <option value='DALAM_KOTA'>Dalam Kota</option>
-              <option value='LUAR_KOTA'>Luar Kota</option>
-            </select>
+            <div className='relative'>
+              <MapPinned className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+              <select
+                {...register('jenisPerjalanan')}
+                className={`${inputClassName} pl-9`}
+              >
+                <option value='DALAM_KOTA'>Dalam Kota</option>
+                <option value='LUAR_KOTA'>Luar Kota</option>
+              </select>
+            </div>
           </Field>
 
           <div className='grid gap-4 sm:grid-cols-2'>
@@ -258,16 +269,20 @@ export function SuratPernyataanForm({
             label='Keterangan'
             error={errors.keterangan?.message}
           >
-            <textarea
-              {...register('keterangan')}
-              rows={3}
-              placeholder='Tambahkan keterangan jika diperlukan'
-              className='w-full resize-y rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring'
-            />
+            <div className='relative'>
+              <MessageSquareText className='absolute left-3 top-3 size-4 text-muted-foreground' />
+              <textarea
+                {...register('keterangan')}
+                rows={3}
+                placeholder='Tambahkan keterangan jika diperlukan'
+                className='w-full resize-y rounded-lg border border-input bg-background py-2 pl-9 pr-3 text-sm outline-none transition focus-visible:ring-2 focus-visible:ring-ring'
+              />
+            </div>
           </Field>
         </section>
       </fieldset>
 
+      {/* Actions */}
       <div className='flex flex-col-reverse gap-2 border-t pt-4 sm:flex-row sm:justify-end'>
         <Button
           type='button'

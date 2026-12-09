@@ -9,8 +9,12 @@ import {
   updateSuratPernyataan as updateSuratPernyataanRequest,
 } from '../services/surat-pernyataan.service'
 
-import type { SuratPernyataanFormInput } from '../types/surat-pernyataan.type'
-import type { SuratPernyataanListItem } from '../types/surat-pernyataan.type'
+import type {
+  JenisPerjalanan,
+  StatusArsipFilter,
+  SuratPernyataanFormInput,
+  SuratPernyataanListItem,
+} from '../types/surat-pernyataan.type'
 
 export function useSuratPernyataan() {
   const [data, setData] = useState<SuratPernyataanListItem[]>([])
@@ -18,7 +22,14 @@ export function useSuratPernyataan() {
   const [totalPages, setTotalPages] = useState(1)
   const [page, setPage] = useState(1)
   const [limit, setLimit] = useState(10)
-  const [search, setSearch] = useState('')
+  const [search, setSearchState] = useState('')
+  const [jenisPerjalanan, setJenisPerjalananState] = useState<
+    JenisPerjalanan | undefined
+  >()
+  const [statusArsip, setStatusArsipState] = useState<
+    StatusArsipFilter | undefined
+  >()
+  const [pegawaiId, setPegawaiIdState] = useState<string | undefined>()
   const [loading, setLoading] = useState(true)
   const [saving, setSaving] = useState(false)
   const [deleting, setDeleting] = useState(false)
@@ -41,6 +52,9 @@ export function useSuratPernyataan() {
           page,
           limit,
           search,
+          jenisPerjalanan,
+          statusArsip,
+          pegawaiId,
         })
 
         if (!active) return
@@ -66,10 +80,38 @@ export function useSuratPernyataan() {
     return () => {
       active = false
     }
-  }, [page, limit, search, refreshKey])
+  }, [page, limit, search, jenisPerjalanan, statusArsip, pegawaiId, refreshKey])
 
   const handleSetLimit = useCallback((value: number) => {
     setLimit(value)
+    setPage(1)
+  }, [])
+
+  const setSearch = useCallback((value: string) => {
+    setSearchState(value)
+    setPage(1)
+  }, [])
+
+  const setJenisPerjalanan = useCallback((value: JenisPerjalanan | undefined) => {
+    setJenisPerjalananState(value)
+    setPage(1)
+  }, [])
+
+  const setStatusArsip = useCallback((value: StatusArsipFilter | undefined) => {
+    setStatusArsipState(value)
+    setPage(1)
+  }, [])
+
+  const setPegawaiId = useCallback((value: string | undefined) => {
+    setPegawaiIdState(value)
+    setPage(1)
+  }, [])
+
+  const resetFilters = useCallback(() => {
+    setSearchState('')
+    setJenisPerjalananState(undefined)
+    setStatusArsipState(undefined)
+    setPegawaiIdState(undefined)
     setPage(1)
   }, [])
 
@@ -118,6 +160,9 @@ export function useSuratPernyataan() {
     page,
     limit,
     search,
+    jenisPerjalanan,
+    statusArsip,
+    pegawaiId,
     loading,
     saving,
     deleting,
@@ -125,6 +170,10 @@ export function useSuratPernyataan() {
     setPage,
     setLimit: handleSetLimit,
     setSearch,
+    setJenisPerjalanan,
+    setStatusArsip,
+    setPegawaiId,
+    resetFilters,
     mutate,
     createItem,
     updateItem,

@@ -1,0 +1,61 @@
+[1mdiff --git a/src/modules/surat-pernyataan/services/surat-pernyataan.server.ts b/src/modules/surat-pernyataan/services/surat-pernyataan.server.ts[m
+[1mindex a8532df..d37c654 100644[m
+[1m--- a/src/modules/surat-pernyataan/services/surat-pernyataan.server.ts[m
+[1m+++ b/src/modules/surat-pernyataan/services/surat-pernyataan.server.ts[m
+[36m@@ -3,6 +3,7 @@[m [mimport { ApiError } from '@/lib/api'[m
+ import { prisma } from '@/lib/prisma'[m
+ import { suratPernyataanSchema } from '@/modules/surat-pernyataan/schemas/surat-pernyataan.schema'[m
+ import { z } from 'zod'[m
+[32m+[m[32mimport type { SuratPernyataanFilters } from '@/modules/surat-pernyataan/types/surat-pernyataan.type'[m
+ [m
+ export function parseTanggalSuratPernyataan([m
+   value: string,[m
+[36m@@ -29,12 +30,15 @@[m [mtype CreateSuratPernyataanInput = z.infer<[m
+   typeof suratPernyataanSchema[m
+ >[m
+ [m
+[31m-export async function getSuratPernyataanList(params: {[m
+[31m-  search?: string[m
+[31m-  page: number[m
+[31m-  limit: number[m
+[31m-}) {[m
+[31m-  const { search, page, limit } = params[m
+[32m+[m[32mexport async function getSuratPernyataanList([m
+[32m+[m[32m  params: {[m
+[32m+[m[32m    search?: string[m
+[32m+[m[32m    page: number[m
+[32m+[m[32m    limit: number[m
+[32m+[m[32m  } & SuratPernyataanFilters,[m
+[32m+[m[32m) {[m
+[32m+[m[32m  const { search, page, limit, jenisPerjalanan, statusArsip, pegawaiId } =[m
+[32m+[m[32m    params[m
+ [m
+   const where: Prisma.SuratPernyataanWhereInput = {[m
+     ...(search && {[m
+[36m@@ -67,6 +71,10 @@[m [mexport async function getSuratPernyataanList(params: {[m
+         },[m
+       ],[m
+     }),[m
+[32m+[m[32m    ...(jenisPerjalanan && { jenisPerjalanan }),[m
+[32m+[m[32m    ...(pegawaiId && { pegawaiId }),[m
+[32m+[m[32m    ...(statusArsip === 'DIARSIPKAN' && { fileArsip: { isNot: null } }),[m
+[32m+[m[32m    ...(statusArsip === 'DRAFT' && { fileArsip: { is: null } }),[m
+   }[m
+ [m
+   const [suratPernyataan, total] = await prisma.$transaction([[m
+[36m@@ -157,6 +165,7 @@[m [mexport async function createSuratPernyataan([m
+       pegawaiId: pegawai.id,[m
+       nomorSurat: data.nomorSurat,[m
+       jenisPerjalanan: data.jenisPerjalanan,[m
+[32m+[m[32m      keterangan: data.keterangan,[m
+       tanggalPelaksanaan: parseTanggalSuratPernyataan([m
+         data.tanggalPelaksanaan,[m
+         'Tanggal pelaksanaan',[m
+[36m@@ -219,6 +228,7 @@[m [mexport async function updateSuratPernyataan([m
+       pegawaiId: pegawai.id,[m
+       nomorSurat: data.nomorSurat,[m
+       jenisPerjalanan: data.jenisPerjalanan,[m
+[32m+[m[32m      keterangan: data.keterangan,[m
+       tanggalPelaksanaan: parseTanggalSuratPernyataan([m
+         data.tanggalPelaksanaan,[m
+         'Tanggal pelaksanaan',[m

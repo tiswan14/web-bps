@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react'
 import {
+  ChevronDown,
   FileText,
   Loader2,
   Plus,
   RefreshCw,
   Search,
+  SlidersHorizontal,
   Trash2,
 } from 'lucide-react'
 import { toast } from 'sonner'
@@ -29,9 +31,11 @@ import { useSuratPernyataan } from './hooks/use-surat-pernyataan'
 import { SuratPernyataanTable } from './components/surat-pernyataan-table'
 import { SuratPernyataanFormDialog } from './components/surat-pernyataan-form-dialog'
 import { SuratPernyataanArsipDialog } from './components/surat-pernyataan-arsip-dialog'
+import { SuratPernyataanFilters } from './components/surat-pernyataan-filters'
 
 import type { SuratPernyataanListItem } from './types/surat-pernyataan.type'
 import type { SuratPernyataanFormValues } from './schemas/surat-pernyataan.schema'
+import { cn } from 'cn'
 
 export function SuratPernyataanPage() {
   const {
@@ -48,6 +52,13 @@ export function SuratPernyataanPage() {
     setLimit,
     search,
     setSearch,
+    jenisPerjalanan,
+    statusArsip,
+    pegawaiId,
+    setJenisPerjalanan,
+    setStatusArsip,
+    setPegawaiId,
+    resetFilters,
     mutate,
     createItem,
     updateItem,
@@ -65,6 +76,7 @@ export function SuratPernyataanPage() {
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false)
   const [selectedDeleteItem, setSelectedDeleteItem] = useState<SuratPernyataanListItem | null>(null)
 
+  const [showFilters, setShowFilters] = useState(false)
   useEffect(() => {
     if (fetchError) {
       toast.error(fetchError)
@@ -138,6 +150,10 @@ export function SuratPernyataanPage() {
     }
   }
 
+  const hasActiveFilter = Boolean(
+    search || jenisPerjalanan || statusArsip || pegawaiId,
+  )
+
   return (
     <div className='space-y-6'>
       <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
@@ -159,30 +175,76 @@ export function SuratPernyataanPage() {
         </Button>
       </div>
 
-      <div className='rounded-xl border bg-card p-4'>
-        <div className='flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between'>
-          <div className='relative w-full lg:max-w-sm'>
-            <Search className='absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
-            <Input
-              placeholder='Cari nomor surat atau nama pegawai...'
-              value={search}
-              onChange={(event) => setSearch(event.target.value)}
-              className='pl-9'
-            />
+
+      <div className='rounded-xl border bg-card shadow-sm'>
+        <div className='space-y-3 p-4'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
+            {/* Search */}
+            <div className='relative min-w-0 flex-1'>
+              <Search className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground' />
+              <Input
+                placeholder='Cari nomor surat atau nama pegawai...'
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className='h-10 pl-9'
+              />
+            </div>
+
+            {/* Actions */}
+            <div className='flex shrink-0 items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                onClick={() => setShowFilters((prev) => !prev)}
+                className='h-9 gap-2'
+              >
+                <SlidersHorizontal className='size-4' />
+                Filter
+                {hasActiveFilter && (
+                  <span className='size-2 rounded-full bg-primary' />
+                )}
+                <ChevronDown
+                  className={cn(
+                    'size-4 transition-transform',
+                    showFilters && 'rotate-180',
+                  )}
+                />
+              </Button>
+
+              <Button
+                type='button'
+                variant='outline'
+                onClick={mutate}
+                disabled={loading || deleting}
+                className='h-9 gap-2'
+              >
+                <RefreshCw
+                  className={cn('size-4', loading && 'animate-spin')}
+                />
+                <span className='hidden sm:inline'>Muat ulang</span>
+              </Button>
+            </div>
           </div>
 
-          <Button
-            type='button'
-            variant='outline'
-            onClick={mutate}
-            disabled={loading || deleting}
-          >
-            <RefreshCw className='mr-2 size-4' />
-            Muat ulang
-          </Button>
+          {/* Filter Dropdown */}
+          {showFilters && (
+            <div className='border-t pt-3'>
+              <SuratPernyataanFilters
+                jenisPerjalanan={jenisPerjalanan}
+                statusArsip={statusArsip}
+                pegawaiId={pegawaiId}
+                hasActiveFilter={hasActiveFilter}
+                onJenisPerjalananChange={setJenisPerjalanan}
+                onStatusArsipChange={setStatusArsip}
+                onPegawaiIdChange={setPegawaiId}
+                onReset={resetFilters}
+              />
+            </div>
+          )}
         </div>
 
-        <div className='mt-4'>
+        {/* Table */}
+        <div className='border-t'>
           <SuratPernyataanTable
             data={data}
             loading={loading}
@@ -199,6 +261,7 @@ export function SuratPernyataanPage() {
           />
         </div>
       </div>
+
 
       <SuratPernyataanFormDialog
         open={dialogOpen}

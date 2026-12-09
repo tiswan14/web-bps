@@ -43,13 +43,13 @@ export function SuratPernyataanFormDialog({
 
   const defaultValues = item
     ? {
-        pegawaiId: item.pegawaiId,
-        nomorSurat: item.nomorSurat,
-        jenisPerjalanan: item.jenisPerjalanan,
-        tanggalPelaksanaan: toDateInput(item.tanggalPelaksanaan),
-        tanggalSurat: toDateInput(item.tanggalSurat),
-        keterangan: item.keterangan ?? '',
-      }
+      pegawaiId: item.pegawaiId,
+      nomorSurat: item.nomorSurat,
+      jenisPerjalanan: item.jenisPerjalanan,
+      tanggalPelaksanaan: toDateInput(item.tanggalPelaksanaan),
+      tanggalSurat: toDateInput(item.tanggalSurat),
+      keterangan: item.keterangan ?? '',
+    }
     : undefined
 
   return (
@@ -59,50 +59,63 @@ export function SuratPernyataanFormDialog({
         if (!submitting) onOpenChange(nextOpen)
       }}
     >
-      <DialogContent className='max-h-[90dvh] gap-6 overflow-y-auto rounded-2xl border bg-background p-5 shadow-xl sm:max-w-2xl sm:p-6'>
-        <DialogHeader className='pr-8'>
-          <div className='flex items-start gap-4'>
-            <div className='flex size-12 shrink-0 items-center justify-center rounded-xl border bg-muted/50 text-primary'>
-              {isEdit ? (
-                <Pencil className='size-5' />
-              ) : (
-                <FilePlus2 className='size-5' />
-              )}
+      <DialogContent className='max-h-[90dvh] gap-0 overflow-y-auto rounded-2xl border bg-background p-0 shadow-xl sm:max-w-3xl'>
+        <div className='border-b px-6 py-5'>
+          <DialogHeader>
+            <div className='flex items-start gap-4'>
+              <div className='flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary'>
+                {isEdit ? (
+                  <Pencil className='size-5' />
+                ) : (
+                  <FilePlus2 className='size-5' />
+                )}
+              </div>
+
+              <div className='min-w-0 flex-1 space-y-2'>
+                <div className='flex flex-wrap items-center gap-2'>
+                  <DialogTitle className='text-lg font-semibold tracking-tight'>
+                    {isEdit ? 'Edit Surat Pernyataan' : 'Buat Surat Pernyataan'}
+                  </DialogTitle>
+
+                  <span className='rounded-md bg-primary/10 px-2 py-1 text-[11px] font-medium text-primary'>
+                    {isEdit ? 'Mode Edit' : 'Dokumen Baru'}
+                  </span>
+                </div>
+
+                <DialogDescription className='text-sm leading-relaxed'>
+                  {isEdit
+                    ? 'Perbarui identitas pelaksana dan informasi surat pernyataan perjalanan dinas.'
+                    : 'Lengkapi identitas pelaksana dan informasi surat pernyataan perjalanan dinas.'}
+                </DialogDescription>
+              </div>
             </div>
+          </DialogHeader>
+        </div>
 
-            <div className='min-w-0 space-y-1.5 pt-0.5'>
-              <DialogTitle className='text-lg font-semibold tracking-tight'>
-                {isEdit ? 'Edit Surat Pernyataan' : 'Buat Surat Pernyataan'}
-              </DialogTitle>
-
-              <DialogDescription className='text-sm leading-relaxed'>
-                {isEdit
-                  ? 'Perbarui identitas pelaksana dan informasi surat pernyataan perjalanan dinas.'
-                  : 'Lengkapi identitas pelaksana dan informasi surat pernyataan perjalanan dinas.'}
-              </DialogDescription>
+        <div className='space-y-5 px-6 py-6'>
+          {error && (
+            <div
+              role='alert'
+              className='flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive'
+            >
+              <AlertCircle className='mt-0.5 size-4 shrink-0' />
+              <div className='min-w-0 space-y-0.5'>
+                <p className='font-medium'>Terjadi kesalahan</p>
+                <p>{error}</p>
+              </div>
             </div>
-          </div>
-        </DialogHeader>
+          )}
 
-        {error && (
-          <div
-            role='alert'
-            className='flex items-start gap-3 rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive'
-          >
-            <AlertCircle className='mt-0.5 size-4 shrink-0' />
-            <p className='min-w-0'>{error}</p>
-          </div>
-        )}
-
-        {open && (!isEdit || item) && (
-          <SuratPernyataanForm
-            key={`${mode}-${item?.id ?? 'new'}`}
-            defaultValues={defaultValues}
-            submitting={submitting}
-            onSubmit={onSubmit}
-            onCancel={() => onOpenChange(false)}
-          />
-        )}
+          {open && (!isEdit || item) && (
+            <SuratPernyataanForm
+              key={`${mode}-${item?.id ?? 'new'}`}
+              defaultValues={defaultValues}
+              submitting={submitting}
+              onSubmit={onSubmit}
+              onCancel={() => onOpenChange(false)}
+            />
+          )}
+        </div>
       </DialogContent>
     </Dialog>
   )

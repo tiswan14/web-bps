@@ -1,4 +1,5 @@
 import type {
+  SuratPernyataanFilters,
   SuratPernyataanFormInput,
   SuratPernyataanListItem,
 } from '../types/surat-pernyataan.type'
@@ -62,15 +63,29 @@ async function request<T>(
   return result as T
 }
 
-export async function getSuratPernyataanList(params?: {
-  search?: string
-  page?: number
-  limit?: number
-}) {
+export async function getSuratPernyataanList(
+  params?: {
+    search?: string
+    page?: number
+    limit?: number
+  } & SuratPernyataanFilters,
+) {
   const searchParams = new URLSearchParams()
 
   if (params?.search) {
     searchParams.set('search', params.search)
+  }
+
+  if (params?.jenisPerjalanan) {
+    searchParams.set('jenisPerjalanan', params.jenisPerjalanan)
+  }
+
+  if (params?.statusArsip) {
+    searchParams.set('statusArsip', params.statusArsip)
+  }
+
+  if (params?.pegawaiId) {
+    searchParams.set('pegawaiId', params.pegawaiId)
   }
 
   searchParams.set('page', String(params?.page ?? 1))

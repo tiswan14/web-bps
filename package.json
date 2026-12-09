@@ -27,7 +27,6 @@
     "docx": "^9.16.2",
     "docxtemplater": "^3.71.1",
     "file-saver": "^2.0.5",
-    "googleapis": "^190.0.0",
     "jose": "^6.2.18",
     "lucide-react": "^1.77.0",
     "next": "16.4.6",
