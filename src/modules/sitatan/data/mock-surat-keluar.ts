@@ -6,26 +6,28 @@ export interface SuratKeluarItem {
   nomor: string
   tanggal: string
   tanggalSort: string
-  tahun: string
+  tahun: '2026' | '2027'
   penginput: string
   kepada: string
   badgeKanan?: string
   hasHistory?: boolean
   status: 'aktif' | 'batal'
+  alasanBatal?: string
 }
 
 export const JENIS_SURAT_OPTIONS: string[] = [
   'Semua jenis surat',
-  'Formulir Permintaan',
   'Surat Keputusan',
+  'Surat Perintah/Surat Tugas',
   'Surat Dinas',
-  'Serah Terima BMN / Persediaan',
-  'Laporan',
-  'Surat Pengantar',
-  'Surat Undangan Ekstern',
+  'Nota Dinas/Memorandum',
   'Surat Undangan Intern',
-  'Surat Tugas',
-  'Nota Dinas',
+  'Surat Undangan Ekstern',
+  'Surat Keterangan',
+  'Surat Pengantar',
+  'Laporan',
+  'Formulir Permintaan',
+  'Serah Terima BMN / Persediaan',
 ]
 
 export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
@@ -46,6 +48,21 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     id: 2,
     jenisSurat: 'Surat Keputusan',
     subJenis: 'Penetapan',
+    naskahDinas: 'Petugas lapangan sensus (Buat cadangan)',
+    nomor: '018',
+    tanggal: '8 Desember 2026',
+    tanggalSort: '2026-12-08',
+    tahun: '2026',
+    penginput: 'ppk3210',
+    kepada: '—',
+    hasHistory: true,
+    status: 'batal',
+    alasanBatal: 'cadangan',
+  },
+  {
+    id: 3,
+    jenisSurat: 'Surat Keputusan',
+    subJenis: 'Penetapan',
     naskahDinas: 'Petugas pendataan lapangan SPDT NTP dan Petugas pemeriksaan lapangan SPDT NTP',
     nomor: '017',
     tanggal: '6 Oktober 2026',
@@ -57,7 +74,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 3,
+    id: 4,
     jenisSurat: 'Surat Dinas',
     naskahDinas: 'test doang',
     nomor: 'B-021/32100/PK.240/2026',
@@ -69,7 +86,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 4,
+    id: 5,
     jenisSurat: 'Surat Dinas',
     naskahDinas: 'Tes jadi 3200000 ?',
     nomor: 'B-020/3210/SS.021/2026',
@@ -81,7 +98,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 5,
+    id: 6,
     jenisSurat: 'Surat Keputusan',
     subJenis: 'Penetapan',
     naskahDinas: 'Petugas Pendataan Lapangan Passenger Exit Survey (PES)',
@@ -95,7 +112,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 6,
+    id: 7,
     jenisSurat: 'Serah Terima BMN / Persediaan',
     naskahDinas: 'Serah Terima BMN Alat Bantu Uji Tumbuh / 3040103009',
     nomor: '019/3210/PL.613/2026',
@@ -107,7 +124,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 7,
+    id: 8,
     jenisSurat: 'Laporan',
     naskahDinas: 'test doang',
     nomor: '002',
@@ -119,7 +136,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 8,
+    id: 9,
     jenisSurat: 'Surat Pengantar',
     naskahDinas: 'test doang',
     nomor: '018/3210/DL.430/2026',
@@ -131,7 +148,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 9,
+    id: 10,
     jenisSurat: 'Surat Undangan Ekstern',
     naskahDinas: 'test doang',
     nomor: 'B-017/3210/KS.200/2026',
@@ -143,7 +160,7 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     status: 'aktif',
   },
   {
-    id: 10,
+    id: 11,
     jenisSurat: 'Surat Undangan Intern',
     naskahDinas: 'test doang',
     nomor: 'B-016/3210/DL.410/2026',
@@ -154,20 +171,41 @@ export const INITIAL_SURAT_KELUAR: SuratKeluarItem[] = [
     kepada: 'BPS Jabar',
     status: 'aktif',
   },
-  ...Array.from({ length: 22 }, (_, idx) => {
-    const num = 11 + idx
-    const jenisList = ['Surat Dinas', 'Surat Tugas', 'Nota Dinas', 'Surat Pengantar', 'Surat Undangan Intern']
-    return {
-      id: num,
-      jenisSurat: jenisList[idx % jenisList.length],
-      naskahDinas: `Arsip Naskah Dinas Kegiatan Statistik #${num}`,
-      nomor: `B-0${Math.max(1, 15 - idx)}/3218/KS.100/2026`,
-      tanggal: '1 Desember 2026',
-      tanggalSort: '2026-12-01',
-      tahun: '2026',
-      penginput: 'admin3218',
-      kepada: 'BPS Provinsi Jawa Barat',
-      status: num === 15 || num === 24 ? ('batal' as const) : ('aktif' as const),
-    }
-  }),
+  {
+    id: 12,
+    jenisSurat: 'Nota Dinas/Memorandum',
+    naskahDinas: 'Penyampaian Usulan Kebutuhan Belanja Operasional',
+    nomor: 'B-015/3218/UM.010/2026',
+    tanggal: '2 Desember 2026',
+    tanggalSort: '2026-12-02',
+    tahun: '2026',
+    penginput: 'umum3218',
+    kepada: 'Kepala BPS Kabupaten Pangandaran',
+    status: 'aktif',
+  },
+  {
+    id: 13,
+    jenisSurat: 'Surat Keterangan',
+    naskahDinas: 'Keterangan Pelaksanaan Kegiatan Pendataan Lapangan',
+    nomor: 'B-014/3218/KS.020/2026',
+    tanggal: '1 Desember 2026',
+    tanggalSort: '2026-12-01',
+    tahun: '2026',
+    penginput: 'admin3218',
+    kepada: '—',
+    status: 'batal',
+    alasanBatal: 'perubahan nomor agenda',
+  },
+  {
+    id: 14,
+    jenisSurat: 'Surat Perintah/Surat Tugas',
+    naskahDinas: 'Surat Tugas Supervisi Lapangan Susenas Maret 2027',
+    nomor: 'B-001/3218/SS.010/2027',
+    tanggal: '5 Januari 2027',
+    tanggalSort: '2027-01-05',
+    tahun: '2027',
+    penginput: 'sosial3218',
+    kepada: 'Tim Statistik Sosial',
+    status: 'aktif',
+  },
 ]
