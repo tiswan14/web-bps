@@ -1,10 +1,16 @@
 import { NextRequest } from 'next/server'
 import { ApiError, ok, withApi, requireApiUser } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
+import { z } from 'zod'
 import { suratPernyataanSchema } from '@/modules/surat-pernyataan/schemas/surat-pernyataan.schema'
 import {
   getSuratPernyataanList,
 } from '@/modules/surat-pernyataan/services/surat-pernyataan.server'
+const filterSchema = z.object({
+  jenisPerjalanan: z.enum(['DALAM_KOTA', 'LUAR_KOTA']).optional(),
+  statusArsip: z.enum(['DRAFT', 'DIARSIPKAN']).optional(),
+  pegawaiId: z.string().trim().min(1).max(100).optional(),
+})
 
 export const GET = withApi(async (request: NextRequest) => {
   const params = request.nextUrl.searchParams
@@ -21,10 +27,25 @@ export const GET = withApi(async (request: NextRequest) => {
     )
   }
 
+  const filters = filterSchema.safeParse({
+    jenisPerjalanan: params.get('jenisPerjalanan') || undefined,
+    statusArsip: params.get('statusArsip') || undefined,
+    pegawaiId: params.get('pegawaiId') || undefined,
+  })
+
+  if (!filters.success) {
+    throw new ApiError(
+      400,
+      'INVALID_FILTER',
+      'Parameter filter tidak valid.',
+    )
+  }
+
   const result = await getSuratPernyataanList({
     search,
     page,
     limit,
+    ...filters.data,
   })
 
   return ok(result)

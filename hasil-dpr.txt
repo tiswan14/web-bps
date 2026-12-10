@@ -1,0 +1,885 @@
+]633;E;{ echo "===== GREP ARSIP SURAT PERNYATAAN ====="\x3b grep -rn -i "arsip" src/modules/surat-pernyataan src/app/api/surat-pernyataan "src/app/(dashboard)/administrasi/surat-pernyataan" --include=*.ts --include=*.tsx --exclude="*arsip*" --exclude-dir=arsip\x3b for f in   src/modules/daftar-pengeluaran-riil/types/daftar-pengeluaran-riil.type.ts   src/modules/daftar-pengeluaran-riil/components/daftar-pengeluaran-riil-columns.tsx   src/modules/daftar-pengeluaran-riil/daftar-pengeluaran-riil-page.tsx   src/modules/daftar-pengeluaran-riil/services/daftar-pengeluaran-riil.server.ts\x3b do   echo ""\x3b   echo "===== $f ====="\x3b   cat "$f"\x3b done\x3b } > hasil-dpr.txt;99178d70-2f15-4a83-ae94-e98530006ffd]633;C===== GREP ARSIP SURAT PERNYATAAN =====
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:33:  onArsip: (item: SuratPernyataanListItem) => void
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:59:  onArsip,
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:140:      id: 'statusArsip',
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:141:      header: 'Status Arsip',
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:143:        const isArchived = Boolean(row.original.fileArsip)
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:152:            {isArchived ? 'Diarsipkan' : 'Draft'}
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:162:        const isArchived = Boolean(item.fileArsip)
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:195:                onClick={() => onArsip(item)}
+src/modules/surat-pernyataan/components/surat-pernyataan-columns.tsx:203:                <span>{isArchived ? 'Detail Arsip' : 'Unggah Arsip'}</span>
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:28:  StatusArsipFilter,
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:38:const STATUS_LABEL: Record<StatusArsipFilter, string> = {
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:40:  DIARSIPKAN: 'Diarsipkan',
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:45:  statusArsip?: StatusArsipFilter
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:49:  onStatusArsipChange: (value: StatusArsipFilter | undefined) => void
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:56:  statusArsip,
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:60:  onStatusArsipChange,
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:112:      {/* Status Arsip */}
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:114:        value={statusArsip ?? ALL}
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:116:          onStatusArsipChange(
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:117:            value && value !== ALL ? (value as StatusArsipFilter) : undefined,
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:124:            {statusArsip ? STATUS_LABEL[statusArsip] : 'Semua Status'}
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:143:          <SelectItem value='DIARSIPKAN'>
+src/modules/surat-pernyataan/components/surat-pernyataan-filters.tsx:147:              Diarsipkan
+src/modules/surat-pernyataan/components/surat-pernyataan-table.tsx:18:  onArsip: (item: SuratPernyataanListItem) => void
+src/modules/surat-pernyataan/components/surat-pernyataan-table.tsx:33:  onArsip,
+src/modules/surat-pernyataan/components/surat-pernyataan-table.tsx:41:    onArsip,
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:14:  StatusArsipFilter,
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:29:  const [statusArsip, setStatusArsipState] = useState<
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:30:    StatusArsipFilter | undefined
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:56:          statusArsip,
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:83:  }, [page, limit, search, jenisPerjalanan, statusArsip, pegawaiId, refreshKey])
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:100:  const setStatusArsip = useCallback((value: StatusArsipFilter | undefined) => {
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:101:    setStatusArsipState(value)
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:113:    setStatusArsipState(undefined)
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:164:    statusArsip,
+src/modules/surat-pernyataan/hooks/use-surat-pernyataan.ts:174:    setStatusArsip,
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:40:  const { search, page, limit, jenisPerjalanan, statusArsip, pegawaiId } =
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:76:    ...(statusArsip === 'DIARSIPKAN' && { fileArsip: { isNot: null } }),
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:77:    ...(statusArsip === 'DRAFT' && { fileArsip: { is: null } }),
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:96:        fileArsip: {
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:120:    fileArsip: item.fileArsip
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:122:        id: item.fileArsip.id,
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:123:        namaFile: item.fileArsip.namaFile,
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:124:        mimeType: item.fileArsip.mimeType,
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:125:        ukuran: Number(item.fileArsip.ukuran),
+src/modules/surat-pernyataan/services/surat-pernyataan.server.ts:126:        uploadedAt: item.fileArsip.uploadedAt,
+src/modules/surat-pernyataan/services/surat-pernyataan.service.ts:83:  if (params?.statusArsip) {
+src/modules/surat-pernyataan/services/surat-pernyataan.service.ts:84:    searchParams.set('statusArsip', params.statusArsip)
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:33:import { SuratPernyataanArsipDialog } from './components/surat-pernyataan-arsip-dialog'
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:56:    statusArsip,
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:59:    setStatusArsip,
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:73:  const [arsipDialogOpen, setArsipDialogOpen] = useState(false)
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:74:  const [selectedArsipItem, setSelectedArsipItem] = useState<SuratPernyataanListItem | null>(null)
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:100:  function handleOpenArsip(item: SuratPernyataanListItem) {
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:101:    setSelectedArsipItem(item)
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:102:    setArsipDialogOpen(true)
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:154:    search || jenisPerjalanan || statusArsip || pegawaiId,
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:168:            Kelola dan arsipkan surat pernyataan perjalanan dinas pegawai.
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:234:                statusArsip={statusArsip}
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:238:                onStatusArsipChange={setStatusArsip}
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:258:            onArsip={handleOpenArsip}
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:276:      <SuratPernyataanArsipDialog
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:277:        open={arsipDialogOpen}
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:278:        item={selectedArsipItem}
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:279:        onOpenChange={setArsipDialogOpen}
+src/modules/surat-pernyataan/surat-pernyataan-page.tsx:306:                yang dihapus beserta arsip dokumennya tidak dapat
+src/modules/surat-pernyataan/types/surat-pernyataan.type.ts:8:export type StatusArsipFilter = 'DRAFT' | 'DIARSIPKAN'
+src/modules/surat-pernyataan/types/surat-pernyataan.type.ts:12:  statusArsip?: StatusArsipFilter
+src/modules/surat-pernyataan/types/surat-pernyataan.type.ts:16:export type SuratPernyataanArsip = {
+src/modules/surat-pernyataan/types/surat-pernyataan.type.ts:34:  fileArsip?: SuratPernyataanArsip | null
+src/app/api/surat-pernyataan/route.ts:11:  statusArsip: z.enum(['DRAFT', 'DIARSIPKAN']).optional(),
+src/app/api/surat-pernyataan/route.ts:32:    statusArsip: params.get('statusArsip') || undefined,
+src/app/api/surat-pernyataan/route.ts:81:        fileArsip: true,
+src/app/api/surat-pernyataan/[id]/route.ts:33:      fileArsip: true,
+src/app/api/surat-pernyataan/[id]/route.ts:100:      fileArsip: {
+src/app/api/surat-pernyataan/[id]/route.ts:118:  if (existing.fileArsip?.pathname) {
+src/app/api/surat-pernyataan/[id]/route.ts:119:    await del(existing.fileArsip.pathname).catch((error: unknown) => {
+src/app/api/surat-pernyataan/[id]/route.ts:126:    if (existing.fileArsip) {
+src/app/api/surat-pernyataan/[id]/route.ts:127:      await tx.suratPernyataanArsip.delete({
+src/app/api/surat-pernyataan/[id]/route.ts:128:        where: { id: existing.fileArsip.id },
+src/app/api/surat-pernyataan/[id]/route.ts:137:  return ok({ id, message: 'Surat pernyataan dan arsip berhasil dihapus.' })
+
+===== src/modules/daftar-pengeluaran-riil/types/daftar-pengeluaran-riil.type.ts =====
+import type { DaftarPengeluaranRiilFormValues } from '../schemas/daftar-pengeluaran-riil.schema'
+
+export type DaftarPengeluaranRiilFormInput = DaftarPengeluaranRiilFormValues
+
+export type StatusDaftarPengeluaranRiil = 'DRAFT' | 'DIARSIPKAN'
+
+export type DaftarPengeluaranRiilFilters = {
+  status?: StatusDaftarPengeluaranRiil
+  pegawaiId?: string
+}
+
+export type DaftarPengeluaranRiilListParams = {
+  search?: string
+  page: number
+  limit: number
+} & DaftarPengeluaranRiilFilters
+
+export type DaftarPengeluaranRiilArsip = {
+  id: string
+  namaFile: string
+  mimeType: string
+  ukuran: number
+  uploadedAt: string
+}
+
+export type DaftarPengeluaranRiilListItem = {
+  id: string
+  pegawaiId: string
+  namaPelaksana: string
+  nipPelaksana: string
+  ppkId: string
+  namaPpk: string
+  nipPpk: string
+  nomorSpd: string
+  tanggalSpd: string
+  asal: string
+  tujuan: string
+  jumlah: number
+  dasarTarif: string
+  tanggalDokumen: string
+  status: StatusDaftarPengeluaranRiil
+  createdAt: string
+  updatedAt: string
+  fileArsip: DaftarPengeluaranRiilArsip | null
+}
+
+export type Pagination = {
+  page: number
+  limit: number
+  total: number
+  totalPages: number
+}
+
+export type DaftarPengeluaranRiilListResult = {
+  data: DaftarPengeluaranRiilListItem[]
+  pagination: Pagination
+}
+
+export type PpkOption = {
+  id: string
+  nama: string
+  nipBaru: string
+}
+
+export type PegawaiOption = {
+  id: string
+  nama: string
+  nipBaru: string
+}
+
+===== src/modules/daftar-pengeluaran-riil/components/daftar-pengeluaran-riil-columns.tsx =====
+'use client'
+
+import type { ColumnDef } from '@tanstack/react-table'
+import {
+  Archive,
+  ArrowRight,
+  CalendarDays,
+  Download,
+  FileEdit,
+  MapPin,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+  UserRound,
+  Wallet,
+} from 'lucide-react'
+
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import type { DataTableFeatures } from '@/components/shared/data-table/data-table.config'
+import { formatRupiah, formatTanggal } from '@/lib/format'
+
+import type { DaftarPengeluaranRiilListItem } from '../types/daftar-pengeluaran-riil.type'
+
+type DaftarPengeluaranRiilColumnsProps = {
+  page: number
+  limit: number
+  onEdit: (item: DaftarPengeluaranRiilListItem) => void
+  onDownload: (item: DaftarPengeluaranRiilListItem) => void
+  onDelete: (item: DaftarPengeluaranRiilListItem) => void
+}
+
+export function getDaftarPengeluaranRiilColumns({
+  page,
+  limit,
+  onEdit,
+  onDownload,
+  onDelete,
+}: DaftarPengeluaranRiilColumnsProps): ColumnDef<
+  DataTableFeatures,
+  DaftarPengeluaranRiilListItem
+>[] {
+  return [
+    {
+      id: 'no',
+      header: 'No.',
+      cell: ({ row }) => (page - 1) * limit + row.index + 1,
+      meta: {
+        headerClassName: 'w-14 min-w-14 text-center',
+        cellClassName: 'text-center tabular-nums',
+      },
+    },
+    {
+      accessorKey: 'namaPelaksana',
+      header: 'Pelaksana Perjalanan Dinas',
+      cell: ({ row }) => (
+        <div className='flex min-w-56 items-start gap-3'>
+          <div className='flex size-9 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary'>
+            <UserRound className='size-4' />
+          </div>
+
+          <div className='min-w-0'>
+            <p className='font-medium leading-5'>{row.original.namaPelaksana}</p>
+            <p className='mt-0.5 text-xs text-muted-foreground'>
+              {row.original.nipPelaksana || 'NIP tidak tersedia'}
+            </p>
+          </div>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'nomorSpd',
+      header: 'Surat Perjalanan Dinas',
+      cell: ({ row }) => (
+        <div className='min-w-48'>
+          <p className='font-medium leading-5'>{row.original.nomorSpd}</p>
+          <p className='mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground'>
+            <CalendarDays className='size-3.5 text-primary' />
+            {formatTanggal(row.original.tanggalSpd)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      id: 'rute',
+      header: 'Rute Perjalanan',
+      cell: ({ row }) => (
+        <div className='flex min-w-52 items-center gap-2 text-sm'>
+          <MapPin className='size-4 shrink-0 text-primary' />
+          <span className='font-medium'>{row.original.asal}</span>
+          <ArrowRight className='size-3.5 shrink-0 text-muted-foreground' />
+          <span className='font-medium'>{row.original.tujuan}</span>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'jumlah',
+      header: 'Jumlah',
+      cell: ({ row }) => (
+        <div className='min-w-36'>
+          <p className='flex items-center gap-1.5 whitespace-nowrap font-semibold tabular-nums text-primary'>
+            <Wallet className='size-4' />
+            {formatRupiah(row.original.jumlah)}
+          </p>
+          <p className='mt-0.5 text-xs text-muted-foreground'>
+            Dokumen: {formatTanggal(row.original.tanggalDokumen)}
+          </p>
+        </div>
+      ),
+    },
+    {
+      accessorKey: 'status',
+      header: 'Status',
+      cell: ({ row }) => {
+        const isArchived = row.original.status === 'DIARSIPKAN'
+        const Icon = isArchived ? Archive : FileEdit
+
+        return (
+          <Badge
+            variant={isArchived ? 'default' : 'secondary'}
+            className='gap-1.5 whitespace-nowrap'
+          >
+            <Icon className='size-3.5' />
+            {isArchived ? 'Diarsipkan' : 'Draft'}
+          </Badge>
+        )
+      },
+    },
+    {
+      id: 'actions',
+      header: 'Aksi',
+      cell: ({ row }) => {
+        const item = row.original
+        const isArchived = item.status === 'DIARSIPKAN'
+
+        return (
+          <DropdownMenu>
+            <DropdownMenuTrigger
+              render={
+                <Button
+                  variant='ghost'
+                  size='icon'
+                  aria-label='Buka menu daftar pengeluaran riil'
+                  className='cursor-pointer rounded-lg'
+                />
+              }
+            >
+              <MoreHorizontal className='size-4' />
+            </DropdownMenuTrigger>
+
+            <DropdownMenuContent
+              align='end'
+              sideOffset={6}
+              className='w-52 rounded-xl p-1.5 shadow-lg'
+            >
+              <DropdownMenuItem
+                onClick={() => onDownload(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Download className='size-4 text-primary' />
+                <span>Unduh DOCX</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuSeparator className='my-1' />
+
+              <DropdownMenuItem
+                disabled={isArchived}
+                onClick={() => onEdit(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Pencil className='size-4 text-primary' />
+                <span>Edit</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                disabled={isArchived}
+                onClick={() => onDelete(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5 text-destructive focus:text-destructive'
+              >
+                <Trash2 className='size-4' />
+                <span>Hapus</span>
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        )
+      },
+    },
+  ]
+}
+
+===== src/modules/daftar-pengeluaran-riil/daftar-pengeluaran-riil-page.tsx =====
+'use client'
+
+import { useCallback, useEffect, useState } from 'react'
+import {
+  ChevronDown,
+  Plus,
+  ReceiptText,
+  RefreshCw,
+  Search,
+  SlidersHorizontal,
+} from 'lucide-react'
+import { toast } from 'sonner'
+import { cn } from 'cn'
+
+import { Button } from '@/components/ui/button'
+import { Input } from '@/components/ui/input'
+
+import { DaftarPengeluaranRiilDeleteDialog } from './components/daftar-pengeluaran-riil-delete-dialog'
+import { DaftarPengeluaranRiilFilters } from './components/daftar-pengeluaran-riil-filters'
+import { DaftarPengeluaranRiilFormDialog } from './components/daftar-pengeluaran-riil-form-dialog'
+import { DaftarPengeluaranRiilTable } from './components/daftar-pengeluaran-riil-table'
+import { useDaftarPengeluaranRiil } from './hooks/use-daftar-pengeluaran-riil'
+import { useFormOptions } from './hooks/use-form-options'
+import type { DaftarPengeluaranRiilFormValues } from './schemas/daftar-pengeluaran-riil.schema'
+import { getDaftarPengeluaranRiilDocumentUrl } from './services/daftar-pengeluaran-riil.service'
+import type { DaftarPengeluaranRiilListItem } from './types/daftar-pengeluaran-riil.type'
+
+type FormDialogState =
+  | { open: false }
+  | { open: true; mode: 'create' }
+  | { open: true; mode: 'edit'; item: DaftarPengeluaranRiilListItem }
+
+export function DaftarPengeluaranRiilPage() {
+  const {
+    data,
+    loading,
+    error: fetchError,
+    saving,
+    deleting,
+    page,
+    limit,
+    total,
+    totalPages,
+    search,
+    status,
+    pegawaiId,
+    hasActiveFilter,
+    setPage,
+    setLimit,
+    setSearch,
+    setStatus,
+    setPegawaiId,
+    resetFilters,
+    mutate,
+    createItem,
+    updateItem,
+    deleteItem,
+  } = useDaftarPengeluaranRiil()
+
+  const {
+    pegawaiOptions,
+    ppkOptions,
+    loading: optionsLoading,
+    error: optionsError,
+  } = useFormOptions()
+
+  const [formDialog, setFormDialog] = useState<FormDialogState>({ open: false })
+  const [formError, setFormError] = useState<string | null>(null)
+  const [deleteTarget, setDeleteTarget] =
+    useState<DaftarPengeluaranRiilListItem | null>(null)
+  const [showFilters, setShowFilters] = useState(false)
+
+  useEffect(() => {
+    if (fetchError) toast.error(fetchError)
+  }, [fetchError])
+
+  // Handler dibuat stabil agar kolom tabel tidak dibangun ulang setiap render.
+  const handleEdit = useCallback((item: DaftarPengeluaranRiilListItem) => {
+    setFormError(null)
+    setFormDialog({ open: true, mode: 'edit', item })
+  }, [])
+
+  const handleDownload = useCallback((item: DaftarPengeluaranRiilListItem) => {
+    window.open(getDaftarPengeluaranRiilDocumentUrl(item.id), '_blank')
+  }, [])
+
+  const handleDelete = useCallback((item: DaftarPengeluaranRiilListItem) => {
+    setDeleteTarget(item)
+  }, [])
+
+  function handleOpenCreate() {
+    setFormError(null)
+    setFormDialog({ open: true, mode: 'create' })
+  }
+
+  function handleFormOpenChange(open: boolean) {
+    if (!open) setFormDialog({ open: false })
+  }
+
+  async function handleSubmitForm(values: DaftarPengeluaranRiilFormValues) {
+    if (!formDialog.open) return
+
+    setFormError(null)
+
+    try {
+      if (formDialog.mode === 'edit') {
+        await updateItem(formDialog.item.id, values)
+        toast.success('Daftar pengeluaran riil berhasil diperbarui.')
+      } else {
+        await createItem(values)
+        toast.success('Daftar pengeluaran riil berhasil dibuat.')
+      }
+
+      setFormDialog({ open: false })
+    } catch (error) {
+      setFormError(
+        error instanceof Error ? error.message : 'Terjadi kesalahan.',
+      )
+    }
+  }
+
+  async function handleConfirmDelete() {
+    if (!deleteTarget) return
+
+    try {
+      await deleteItem(deleteTarget.id)
+
+      toast.success('Daftar pengeluaran riil berhasil dihapus.')
+      setDeleteTarget(null)
+    } catch (error) {
+      toast.error(
+        error instanceof Error
+          ? error.message
+          : 'Terjadi kesalahan saat menghapus data.',
+      )
+    }
+  }
+
+  return (
+    <div className='space-y-6'>
+      <div className='flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between'>
+        <div className='space-y-1'>
+          <div className='flex items-center gap-2'>
+            <ReceiptText className='size-5 text-primary' />
+            <h1 className='text-2xl font-semibold tracking-tight'>
+              Pengeluaran Riil
+            </h1>
+          </div>
+          <p className='text-sm text-muted-foreground'>
+            Kelola daftar pengeluaran riil biaya transport perjalanan dinas
+            dalam kota.
+          </p>
+        </div>
+
+        <Button onClick={handleOpenCreate} className='cursor-pointer'>
+          <Plus className='mr-2 size-4' />
+          Buat Daftar Pengeluaran
+        </Button>
+      </div>
+
+      <div className='rounded-xl border bg-card shadow-sm'>
+        <div className='space-y-3 p-4'>
+          <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
+            <div className='relative min-w-0 flex-1'>
+              <Search className='pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-primary' />
+              <Input
+                placeholder='Cari nomor SPD, nama, atau NIP pelaksana...'
+                value={search}
+                onChange={(event) => setSearch(event.target.value)}
+                className='h-10 pl-9'
+              />
+            </div>
+
+            <div className='flex shrink-0 items-center gap-2'>
+              <Button
+                type='button'
+                variant='outline'
+                onClick={() => setShowFilters((prev) => !prev)}
+                className='h-9 cursor-pointer gap-2'
+              >
+                <SlidersHorizontal className='size-4 text-primary' />
+                Filter
+                {hasActiveFilter && (
+                  <span className='size-2 rounded-full bg-primary' />
+                )}
+                <ChevronDown
+                  className={cn(
+                    'size-4 transition-transform',
+                    showFilters && 'rotate-180',
+                  )}
+                />
+              </Button>
+
+              <Button
+                type='button'
+                variant='outline'
+                onClick={mutate}
+                disabled={loading || deleting}
+                className='h-9 cursor-pointer gap-2'
+              >
+                <RefreshCw
+                  className={cn('size-4 text-primary', loading && 'animate-spin')}
+                />
+                <span className='hidden sm:inline'>Muat ulang</span>
+              </Button>
+            </div>
+          </div>
+
+          {showFilters && (
+            <div className='border-t pt-3'>
+              <DaftarPengeluaranRiilFilters
+                status={status}
+                pegawaiId={pegawaiId}
+                pegawaiOptions={pegawaiOptions}
+                hasActiveFilter={hasActiveFilter}
+                onStatusChange={setStatus}
+                onPegawaiIdChange={setPegawaiId}
+                onReset={resetFilters}
+              />
+            </div>
+          )}
+        </div>
+
+        <div className='border-t'>
+          <DaftarPengeluaranRiilTable
+            data={data}
+            loading={loading}
+            page={page}
+            limit={limit}
+            total={total}
+            totalPages={totalPages}
+            onPageChange={setPage}
+            onLimitChange={setLimit}
+            onEdit={handleEdit}
+            onDownload={handleDownload}
+            onDelete={handleDelete}
+          />
+        </div>
+      </div>
+
+      <DaftarPengeluaranRiilFormDialog
+        open={formDialog.open}
+        mode={formDialog.open ? formDialog.mode : 'create'}
+        item={formDialog.open && formDialog.mode === 'edit' ? formDialog.item : null}
+        pegawaiOptions={pegawaiOptions}
+        ppkOptions={ppkOptions}
+        optionsLoading={optionsLoading}
+        optionsError={optionsError}
+        submitting={saving}
+        error={formError}
+        onOpenChange={handleFormOpenChange}
+        onSubmit={handleSubmitForm}
+      />
+
+      <DaftarPengeluaranRiilDeleteDialog
+        open={deleteTarget !== null}
+        item={deleteTarget}
+        deleting={deleting}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null)
+        }}
+        onConfirm={() => void handleConfirmDelete()}
+      />
+    </div>
+  )
+}
+
+===== src/modules/daftar-pengeluaran-riil/services/daftar-pengeluaran-riil.server.ts =====
+import { del } from '@vercel/blob'
+
+import type { Prisma } from '@/generated/prisma/client'
+import { ApiError } from '@/lib/api'
+import { toDateOnly } from '@/lib/date'
+import { prisma } from '@/lib/prisma'
+import { KODE_PENGELOLA_PPK } from '@/modules/daftar-pengeluaran-riil/constants/daftar-pengeluaran-riil.constant'
+import type {
+  DaftarPengeluaranRiilFormInput,
+  DaftarPengeluaranRiilListParams,
+  PpkOption,
+} from '@/modules/daftar-pengeluaran-riil/types/daftar-pengeluaran-riil.type'
+
+const daftarPengeluaranRiilSelect = {
+  id: true,
+  pegawaiId: true,
+  namaPelaksana: true,
+  nipPelaksana: true,
+  ppkId: true,
+  namaPpk: true,
+  nipPpk: true,
+  nomorSpd: true,
+  tanggalSpd: true,
+  asal: true,
+  tujuan: true,
+  jumlah: true,
+  dasarTarif: true,
+  tanggalDokumen: true,
+  status: true,
+  createdAt: true,
+  updatedAt: true,
+  fileArsip: {
+    select: {
+      id: true,
+      namaFile: true,
+      mimeType: true,
+      ukuran: true,
+      uploadedAt: true,
+    },
+  },
+} satisfies Prisma.DaftarPengeluaranRiilSelect
+
+type DaftarPengeluaranRiilRecord = Prisma.DaftarPengeluaranRiilGetPayload<{
+  select: typeof daftarPengeluaranRiilSelect
+}>
+
+function toDto(record: DaftarPengeluaranRiilRecord) {
+  return {
+    ...record,
+    fileArsip: record.fileArsip
+      ? { ...record.fileArsip, ukuran: Number(record.fileArsip.ukuran) }
+      : null,
+  }
+}
+
+function toScalarData(input: DaftarPengeluaranRiilFormInput) {
+  return {
+    nomorSpd: input.nomorSpd,
+    tanggalSpd: toDateOnly(input.tanggalSpd),
+    asal: input.asal,
+    tujuan: input.tujuan,
+    jumlah: input.jumlah,
+    tanggalDokumen: toDateOnly(input.tanggalDokumen),
+  }
+}
+
+async function findPelaksanaAktif(id: string) {
+  const pegawai = await prisma.pegawai.findFirst({
+    where: { id, aktif: true },
+    select: { id: true, nama: true, nipBaru: true },
+  })
+
+  if (!pegawai) {
+    throw new ApiError(
+      404,
+      'EMPLOYEE_NOT_FOUND',
+      'Pegawai pelaksana tidak ditemukan atau sudah tidak aktif.',
+    )
+  }
+
+  return pegawai
+}
+
+async function findPpkAktif(id: string) {
+  const ppk = await prisma.pegawai.findFirst({
+    where: {
+      id,
+      aktif: true,
+      pengelolaAnggaran: { kode: KODE_PENGELOLA_PPK },
+    },
+    select: { id: true, nama: true, nipBaru: true },
+  })
+
+  if (!ppk) {
+    throw new ApiError(
+      422,
+      'PPK_NOT_VALID',
+      'PPK tidak valid. Pilih pegawai aktif dengan kode pengelola anggaran PPK.',
+    )
+  }
+
+  return ppk
+}
+
+export function getPpkOptions(): Promise<PpkOption[]> {
+  return prisma.pegawai.findMany({
+    where: {
+      aktif: true,
+      pengelolaAnggaran: { kode: KODE_PENGELOLA_PPK },
+    },
+    select: { id: true, nama: true, nipBaru: true },
+    orderBy: { nama: 'asc' },
+  })
+}
+
+export async function getDaftarPengeluaranRiilList(
+  params: DaftarPengeluaranRiilListParams,
+) {
+  const { search, page, limit, status, pegawaiId } = params
+
+  const where: Prisma.DaftarPengeluaranRiilWhereInput = {
+    ...(search && {
+      OR: [
+        { namaPelaksana: { contains: search, mode: 'insensitive' } },
+        { nipPelaksana: { contains: search, mode: 'insensitive' } },
+        { nomorSpd: { contains: search, mode: 'insensitive' } },
+      ],
+    }),
+    ...(status && { status }),
+    ...(pegawaiId && { pegawaiId }),
+  }
+
+  const [items, total] = await prisma.$transaction([
+    prisma.daftarPengeluaranRiil.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: [{ tanggalDokumen: 'desc' }, { createdAt: 'desc' }],
+      select: daftarPengeluaranRiilSelect,
+    }),
+    prisma.daftarPengeluaranRiil.count({ where }),
+  ])
+
+  return {
+    data: items.map(toDto),
+    pagination: {
+      page,
+      limit,
+      total,
+      totalPages: Math.max(1, Math.ceil(total / limit)),
+    },
+  }
+}
+
+export async function getDaftarPengeluaranRiilById(id: string) {
+  const record = await prisma.daftarPengeluaranRiil.findUnique({
+    where: { id },
+    select: daftarPengeluaranRiilSelect,
+  })
+
+  if (!record) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Daftar pengeluaran riil tidak ditemukan.',
+    )
+  }
+
+  return toDto(record)
+}
+
+export async function createDaftarPengeluaranRiil(
+  input: DaftarPengeluaranRiilFormInput,
+) {
+  const [pelaksana, ppk] = await Promise.all([
+    findPelaksanaAktif(input.pegawaiId),
+    findPpkAktif(input.ppkId),
+  ])
+
+  const record = await prisma.daftarPengeluaranRiil.create({
+    data: {
+      ...toScalarData(input),
+      pegawaiId: pelaksana.id,
+      namaPelaksana: pelaksana.nama,
+      nipPelaksana: pelaksana.nipBaru,
+      ppkId: ppk.id,
+      namaPpk: ppk.nama,
+      nipPpk: ppk.nipBaru,
+    },
+    select: daftarPengeluaranRiilSelect,
+  })
+
+  return toDto(record)
+}
+
+export async function updateDaftarPengeluaranRiil(
+  id: string,
+  input: DaftarPengeluaranRiilFormInput,
+) {
+  const existing = await prisma.daftarPengeluaranRiil.findUnique({
+    where: { id },
+    select: { pegawaiId: true, ppkId: true },
+  })
+
+  if (!existing) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Daftar pengeluaran riil tidak ditemukan.',
+    )
+  }
+
+  // Snapshot nama dan NIP hanya diperbarui jika orangnya diganti.
+  const [pelaksana, ppk] = await Promise.all([
+    input.pegawaiId !== existing.pegawaiId
+      ? findPelaksanaAktif(input.pegawaiId)
+      : null,
+    input.ppkId !== existing.ppkId ? findPpkAktif(input.ppkId) : null,
+  ])
+
+  const record = await prisma.daftarPengeluaranRiil.update({
+    where: { id },
+    data: {
+      ...toScalarData(input),
+      pegawaiId: input.pegawaiId,
+      ppkId: input.ppkId,
+      ...(pelaksana && {
+        namaPelaksana: pelaksana.nama,
+        nipPelaksana: pelaksana.nipBaru,
+      }),
+      ...(ppk && {
+        namaPpk: ppk.nama,
+        nipPpk: ppk.nipBaru,
+      }),
+    },
+    select: daftarPengeluaranRiilSelect,
+  })
+
+  return toDto(record)
+}
+
+export async function deleteDaftarPengeluaranRiil(id: string) {
+  const existing = await prisma.daftarPengeluaranRiil.findUnique({
+    where: { id },
+    select: { fileArsip: { select: { pathname: true } } },
+  })
+
+  if (!existing) {
+    throw new ApiError(
+      404,
+      'NOT_FOUND',
+      'Daftar pengeluaran riil tidak ditemukan.',
+    )
+  }
+
+  // Database dulu. Baris arsip ikut terhapus lewat onDelete: Cascade.
+  await prisma.daftarPengeluaranRiil.delete({ where: { id } })
+
+  if (existing.fileArsip) {
+    await del(existing.fileArsip.pathname).catch((error: unknown) => {
+      console.error('Gagal menghapus file Blob saat delete DPR:', error)
+    })
+  }
+}

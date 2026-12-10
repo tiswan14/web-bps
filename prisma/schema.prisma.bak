@@ -34,8 +34,6 @@ model User {
 
   pegawai Pegawai?
 
-  arsipDokumenDibuat ArsipDokumen[]
-
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -78,6 +76,9 @@ model Pegawai {
 
   suratTugasPeserta SuratTugasPeserta[]
   suratPernyataan   SuratPernyataan[]
+
+  pengeluaranRiilPelaksana DaftarPengeluaranRiil[] @relation("PengeluaranRiilPelaksana")
+  pengeluaranRiilPpk       DaftarPengeluaranRiil[] @relation("PengeluaranRiilPpk")
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -140,15 +141,6 @@ enum JenisPesertaSuratTugas {
   MITRA
 }
 
-// ==========================================
-// JENIS PERJALANAN SURAT PERNYATAAN
-// ==========================================
-
-enum JenisPerjalanan {
-  DALAM_KOTA
-  LUAR_KOTA
-}
-
 model SuratTugas {
   id String @id @default(cuid())
 
@@ -167,10 +159,8 @@ model SuratTugas {
 
   status StatusSuratTugas @default(DRAFT)
 
-  googleDocId        String?   @unique
-  googleDocUpdatedAt DateTime?
-
-  peserta SuratTugasPeserta[]
+  peserta   SuratTugasPeserta[]
+  fileArsip SuratTugasArsip?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -210,46 +200,12 @@ model SuratTugasPeserta {
   @@index([mitraId])
 }
 
-model SuratTugas {
-  id String @id @default(cuid())
-
-  nomorSurat   String   @unique @db.VarChar(100)
-  tanggalSurat DateTime @db.Date
-
-  menimbang String[] @default([])
-  mengingat String[] @default([])
-
-  tujuan             String   @db.Text
-  tanggalPelaksanaan DateTime @db.Date
-  lokasiPelaksanaan  String   @db.Text
-
-  namaPenandatangan    String @db.VarChar(200)
-  jabatanPenandatangan String @db.VarChar(200)
-
-  status StatusSuratTugas @default(DRAFT)
-
-  peserta   SuratTugasPeserta[]
-  fileArsip SuratTugasArsip?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([tanggalSurat])
-  @@index([tanggalPelaksanaan])
-  @@index([status])
-}
-
 model SuratTugasArsip {
-  id           String  @id @default(cuid())
-  suratTugasId String  @unique
-  suratTugas   SuratTugas @relation(
-  fields: [suratTugasId],
-  references: [id],
-  onDelete     Cascade
-  )
+  id           String     @id @default(cuid())
+  suratTugasId String     @unique
+  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
 
-  url        String   @db.Text
-  pathname   String   @db.Text
+  pathname   String   @unique @db.Text
   namaFile   String   @db.VarChar(255)
   mimeType   String   @db.VarChar(100)
   ukuran     BigInt
@@ -263,115 +219,134 @@ model SuratTugasArsip {
 // SURAT PERNYATAAN
 // ==========================================
 
+enum StatusSuratPernyataan {
+  DRAFT
+  DIARSIPKAN
+}
+
+enum JenisPerjalanan {
+  DALAM_KOTA
+  LUAR_KOTA
+}
+
 model SuratPernyataan {
   id String @id @default(cuid())
 
   pegawaiId String
   pegawai   Pegawai @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
 
-  nomorSurat         String          @unique @db.VarChar(100)
+  nomorSurat         String          @db.VarChar(100)
   jenisPerjalanan    JenisPerjalanan
   tanggalPelaksanaan DateTime        @db.Date
   tanggalSurat       DateTime        @db.Date
+
+  keterangan String? @db.Text
+
+  status StatusSuratPernyataan @default(DRAFT)
+
+  fileArsip SuratPernyataanArsip?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([pegawaiId])
+  @@index([tanggalSurat])
   @@index([tanggalPelaksanaan])
+  @@index([status])
 }
 
-// ==========================================
-// GOOGLE DRIVE INTEGRATION
-// ==========================================
-
-model GoogleDriveConfig {
+model SuratPernyataanArsip {
   id String @id @default(cuid())
 
-  email        String? @unique
-  refreshToken String? @db.Text
-  rootFolderId String?
+  suratPernyataanId String          @unique
+  suratPernyataan   SuratPernyataan @relation(fields: [suratPernyataanId], references: [id], onDelete: Cascade)
 
-  isConnected Boolean @default(false)
+  pathname   String   @unique @db.Text
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
+  uploadedAt DateTime @default(now())
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
 
-enum SumberArsip {
-  MODUL_SIMARLIN
-  UNGGAH_MANUAL
+// ==========================================
+// DAFTAR PENGELUARAN RIIL
+// ==========================================
+
+enum StatusDaftarPengeluaranRiil {
+  DRAFT
+  DIARSIPKAN
 }
 
-enum MetodeTandaTangan {
-  MANUAL
-  ELEKTRONIK
-  TIDAK_DICANTUMKAN
-}
-
-// ==========================================
-// MASTER JENIS DOKUMEN
-// ==========================================
-
-model JenisDokumen {
-  id        String  @id @default(cuid())
-  kode      String  @unique @db.VarChar(50)
-  nama      String  @unique @db.VarChar(150)
-  deskripsi String? @db.Text
-  aktif     Boolean @default(true)
-
-  arsipDokumen ArsipDokumen[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nama])
-  @@index([aktif])
-}
-
-// ==========================================
-// ARSIP DOKUMEN
-// ==========================================
-
-model ArsipDokumen {
+model DaftarPengeluaranRiil {
   id String @id @default(cuid())
 
-  nomorDokumen   String?  @db.VarChar(150)
-  judul          String   @db.VarChar(255)
+  pegawaiId String
+  pegawai   Pegawai @relation("PengeluaranRiilPelaksana", fields: [pegawaiId], references: [id], onDelete: Restrict)
+
+  namaPelaksana String @db.VarChar(200)
+  nipPelaksana  String @db.VarChar(30)
+
+  ppkId String
+  ppk   Pegawai @relation("PengeluaranRiilPpk", fields: [ppkId], references: [id], onDelete: Restrict)
+
+  namaPpk String @db.VarChar(200)
+  nipPpk  String @db.VarChar(30)
+
+  nomorSpd   String   @db.VarChar(100)
+  tanggalSpd DateTime @db.Date
+
+  asal   String @db.VarChar(200)
+  tujuan String @db.VarChar(200)
+
+  dasarTarif     String   @default("SK Rate Transport Lokal TA 2026 Nomor 848 Tahun 2025 tanggal 7 Oktober 2025") @db.Text
   tanggalDokumen DateTime @db.Date
-  tanggalArsip   DateTime @default(now())
 
-  keterangan String? @db.Text
+  status StatusDaftarPengeluaranRiil @default(DRAFT)
 
-  sumber SumberArsip
-
-  metodeTandaTangan MetodeTandaTangan @default(TIDAK_DICANTUMKAN)
-
-  jenisDokumenId String
-  jenisDokumen   JenisDokumen @relation(fields: [jenisDokumenId], references: [id], onDelete: Restrict)
-
-  // Referensi dokumen sumber
-  sumberModul         String? @db.VarChar(100)
-  sumberDokumenId     String?
-  // Identitas file Google Drive
-  googleDriveFileId   String  @unique
-  googleDriveFileName String  @db.VarChar(255)
-  googleDriveMimeType String  @db.VarChar(100)
-  googleDriveFileSize BigInt
-  googleDriveFolderId String?
-
-  // Pengguna yang melakukan pengarsipan
-  createdById String
-  createdBy   User   @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  items     DaftarPengeluaranRiilItem[]
+  fileArsip DaftarPengeluaranRiilArsip?
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@index([nomorDokumen])
-  @@index([judul])
+  @@index([pegawaiId])
+  @@index([ppkId])
+  @@index([nomorSpd])
   @@index([tanggalDokumen])
-  @@index([tanggalArsip])
-  @@index([jenisDokumenId])
-  @@index([createdById])
-  @@index([sumber])
+  @@index([status])
+}
+
+model DaftarPengeluaranRiilItem {
+  id String @id @default(cuid())
+
+  daftarPengeluaranRiilId String
+  daftarPengeluaranRiil   DaftarPengeluaranRiil @relation(fields: [daftarPengeluaranRiilId], references: [id], onDelete: Cascade)
+
+  uraian String @db.VarChar(255)
+  jumlah Int
+  urutan Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([daftarPengeluaranRiilId])
+}
+
+model DaftarPengeluaranRiilArsip {
+  id String @id @default(cuid())
+
+  daftarPengeluaranRiilId String                @unique
+  daftarPengeluaranRiil   DaftarPengeluaranRiil @relation(fields: [daftarPengeluaranRiilId], references: [id], onDelete: Cascade)
+
+  pathname   String   @unique @db.Text
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
+  uploadedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

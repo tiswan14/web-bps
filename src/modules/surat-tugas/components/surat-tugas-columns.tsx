@@ -9,6 +9,7 @@ import {
   FileEdit,
   FileText,
   MapPin,
+  MapPinOff,
   MoreHorizontal,
   Pencil,
   Trash2,
@@ -132,7 +133,8 @@ export function getSuratTugasColumns({
           </div>
         ) : (
           <Badge variant='outline' className='text-muted-foreground'>
-            Belum ditentukan
+            <MapPinOff className='mr-1 h-3.5 w-3.5' />
+            Opsional
           </Badge>
         )
       },

@@ -77,6 +77,9 @@ model Pegawai {
   suratTugasPeserta SuratTugasPeserta[]
   suratPernyataan   SuratPernyataan[]
 
+  pengeluaranRiilPelaksana DaftarPengeluaranRiil[] @relation("PengeluaranRiilPelaksana")
+  pengeluaranRiilPpk       DaftarPengeluaranRiil[] @relation("PengeluaranRiilPpk")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
@@ -138,8 +141,6 @@ enum JenisPesertaSuratTugas {
   MITRA
 }
 
-
-
 model SuratTugas {
   id String @id @default(cuid())
 
@@ -199,8 +200,6 @@ model SuratTugasPeserta {
   @@index([mitraId])
 }
 
-
-
 model SuratTugasArsip {
   id           String     @id @default(cuid())
   suratTugasId String     @unique
@@ -219,6 +218,7 @@ model SuratTugasArsip {
 // ==========================================
 // SURAT PERNYATAAN
 // ==========================================
+
 enum StatusSuratPernyataan {
   DRAFT
   DIARSIPKAN
@@ -235,10 +235,10 @@ model SuratPernyataan {
   pegawaiId String
   pegawai   Pegawai @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
 
-  nomorSurat String @db.VarChar(100)
+  nomorSurat         String          @db.VarChar(100)
   jenisPerjalanan    JenisPerjalanan
-  tanggalPelaksanaan DateTime       @db.Date
-  tanggalSurat       DateTime       @db.Date
+  tanggalPelaksanaan DateTime        @db.Date
+  tanggalSurat       DateTime        @db.Date
 
   keterangan String? @db.Text
 
@@ -258,7 +258,7 @@ model SuratPernyataan {
 model SuratPernyataanArsip {
   id String @id @default(cuid())
 
-  suratPernyataanId String           @unique
+  suratPernyataanId String          @unique
   suratPernyataan   SuratPernyataan @relation(fields: [suratPernyataanId], references: [id], onDelete: Cascade)
 
   pathname   String   @unique @db.Text
@@ -271,5 +271,66 @@ model SuratPernyataanArsip {
   updatedAt DateTime @updatedAt
 }
 
+// ==========================================
+// DAFTAR PENGELUARAN RIIL
+// ==========================================
 
+enum StatusDaftarPengeluaranRiil {
+  DRAFT
+  DIARSIPKAN
+}
 
+model DaftarPengeluaranRiil {
+  id String @id @default(cuid())
+
+  pegawaiId String
+  pegawai   Pegawai @relation("PengeluaranRiilPelaksana", fields: [pegawaiId], references: [id], onDelete: Restrict)
+
+  namaPelaksana String @db.VarChar(200)
+  nipPelaksana  String @db.VarChar(30)
+
+  ppkId String
+  ppk   Pegawai @relation("PengeluaranRiilPpk", fields: [ppkId], references: [id], onDelete: Restrict)
+
+  namaPpk String @db.VarChar(200)
+  nipPpk  String @db.VarChar(30)
+
+  nomorSpd   String   @db.VarChar(100)
+  tanggalSpd DateTime @db.Date
+
+  asal   String @db.VarChar(200)
+  tujuan String @db.VarChar(200)
+  jumlah Int
+
+  dasarTarif     String   @default("SK Rate Transport Lokal TA 2026 Nomor 848 Tahun 2025 tanggal 7 Oktober 2025") @db.Text
+  tanggalDokumen DateTime @db.Date
+
+  status StatusDaftarPengeluaranRiil @default(DRAFT)
+
+  fileArsip DaftarPengeluaranRiilArsip?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([pegawaiId])
+  @@index([ppkId])
+  @@index([nomorSpd])
+  @@index([tanggalDokumen])
+  @@index([status])
+}
+
+model DaftarPengeluaranRiilArsip {
+  id String @id @default(cuid())
+
+  daftarPengeluaranRiilId String                @unique
+  daftarPengeluaranRiil   DaftarPengeluaranRiil @relation(fields: [daftarPengeluaranRiilId], references: [id], onDelete: Cascade)
+
+  pathname   String   @unique @db.Text
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
+  uploadedAt DateTime @default(now())
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}

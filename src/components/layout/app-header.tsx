@@ -1,25 +1,27 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import {
-  Bell,
   LogOut,
-  Monitor,
   Moon,
   Sun,
+  type LucideIcon,
 } from 'lucide-react'
 import { useTheme } from 'next-themes'
+import { cn } from 'cn'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu'
 import { LogoutDialog } from './logout-dialog'
 
 import { AppBreadcrumb } from './app-breadcrumb'
+
+const THEME_OPTIONS: { value: string; label: string; icon: LucideIcon }[] = [
+  { value: 'light', label: 'Light', icon: Sun },
+  { value: 'dark', label: 'Dark', icon: Moon },
+]
+
+// Agar tanda tema aktif baru muncul setelah halaman tampil di browser.
+const subscribeNoop = () => () => {}
 
 type AppHeaderProps = {
   userName: string
@@ -28,7 +30,12 @@ type AppHeaderProps = {
 
 export function AppHeader({ userName, userRole }: AppHeaderProps) {
   const [isLogoutOpen, setIsLogoutOpen] = useState(false)
-  const { theme, setTheme } = useTheme()
+  const { resolvedTheme, setTheme } = useTheme()
+  const mounted = useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  )
 
   const formattedUserName = userName
     .replaceAll('_', ' ')
@@ -51,68 +58,35 @@ export function AppHeader({ userName, userRole }: AppHeaderProps) {
 
         {/* Header actions */}
         <div className='flex shrink-0 items-center gap-3 sm:gap-4'>
-          {/* Notifications and theme */}
-          <div className='flex items-center gap-0.5 rounded-lg border border-border bg-muted/30 p-0.5'>
-            <Button
-              type='button'
-              variant='ghost'
-              size='icon'
-              className='relative size-8 cursor-pointer text-muted-foreground'
-              aria-label='Notifikasi'
-            >
-              <Bell className='size-4.5' />
+          {/* Theme */}
+          <div
+            role='group'
+            aria-label='Pilih tema'
+            className='flex items-center gap-0.5 rounded-lg border border-border bg-muted/30 p-0.5'
+          >
+            {THEME_OPTIONS.map((option) => {
+              const isActive = mounted && resolvedTheme === option.value
 
-              <span className='absolute right-1.5 top-1.5 size-2 rounded-full bg-destructive ring-2 ring-background' />
-            </Button>
-
-            <DropdownMenu>
-              <DropdownMenuTrigger
-                render={
-                  <Button
-                    type='button'
-                    variant='ghost'
-                    size='icon'
-                    className='relative size-8 cursor-pointer text-muted-foreground'
-                    aria-label='Pilih tema'
-                  >
-                    <Sun className='size-4.5 rotate-0 scale-100 transition-all dark:-rotate-90 dark:scale-0' />
-                    <Moon className='absolute size-4.5 rotate-90 scale-0 transition-all dark:rotate-0 dark:scale-100' />
-                  </Button>
-                }
-              />
-
-              <DropdownMenuContent align='end' className='w-40'>
-                <DropdownMenuItem onClick={() => setTheme('system')}>
-                  <Monitor className='size-4' />
-                  System
-                  {theme === 'system' && (
-                    <span className='ml-auto text-xs text-primary'>
-                      Aktif
-                    </span>
+              return (
+                <Button
+                  key={option.value}
+                  type='button'
+                  variant='ghost'
+                  size='icon'
+                  title={option.label}
+                  aria-label={`Tema ${option.label}`}
+                  aria-pressed={isActive}
+                  onClick={() => setTheme(option.value)}
+                  className={cn(
+                    'size-8 cursor-pointer text-muted-foreground',
+                    isActive &&
+                      'bg-background text-primary shadow-sm hover:bg-background hover:text-primary',
                   )}
-                </DropdownMenuItem>
-
-                <DropdownMenuItem onClick={() => setTheme('light')}>
-                  <Sun className='size-4' />
-                  Light
-                  {theme === 'light' && (
-                    <span className='ml-auto text-xs text-primary'>
-                      Aktif
-                    </span>
-                  )}
-                </DropdownMenuItem>
-
-                <DropdownMenuItem onClick={() => setTheme('dark')}>
-                  <Moon className='size-4' />
-                  Dark
-                  {theme === 'dark' && (
-                    <span className='ml-auto text-xs text-primary'>
-                      Aktif
-                    </span>
-                  )}
-                </DropdownMenuItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
+                >
+                  <option.icon className='size-4' />
+                </Button>
+              )
+            })}
           </div>
 
           {/* User information */}
