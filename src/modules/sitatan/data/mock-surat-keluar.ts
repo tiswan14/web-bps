@@ -6,7 +6,7 @@ export interface SuratKeluarItem {
   nomor: string
   tanggal: string
   tanggalSort: string
-  tahun: '2026' | '2027'
+  tahun: string
   penginput: string
   kepada: string
   badgeKanan?: string
