@@ -13,8 +13,10 @@ import {
   Wallet,
   type LucideIcon,
 } from 'lucide-react'
+import { useEffect } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import type { z } from 'zod'
+import { cn } from 'cn'
 
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
@@ -134,6 +136,8 @@ export function DaftarPengeluaranRiilForm({
     register,
     handleSubmit,
     control,
+    getValues,
+    setValue,
     formState: { errors },
   } = useForm<FormInput, unknown, DaftarPengeluaranRiilFormValues>({
     resolver: zodResolver(daftarPengeluaranRiilSchema),
@@ -155,6 +159,16 @@ export function DaftarPengeluaranRiilForm({
 
   const pelaksanaChoices = withFallback(pegawaiOptions, fallbackPelaksana)
   const ppkChoices = withFallback(ppkOptions, fallbackPpk)
+  const firstPpkId = ppkChoices[0]?.id
+  const ppkLocked = !optionsLoading && ppkChoices.length === 1
+
+  // Buat baru: PPK pertama terpilih otomatis. Edit atau sudah dipilih: tidak ditimpa.
+  useEffect(() => {
+    if (optionsLoading || !firstPpkId) return
+    if (getValues('ppkId')) return
+
+    setValue('ppkId', firstPpkId, { shouldValidate: true })
+  }, [optionsLoading, firstPpkId, getValues, setValue])
 
   const noPpk = !optionsLoading && !optionsError && ppkChoices.length === 0
 
@@ -203,7 +217,12 @@ export function DaftarPengeluaranRiilForm({
             <select
               {...register('ppkId')}
               disabled={optionsLoading}
-              className={inputClassName}
+              tabIndex={ppkLocked ? -1 : undefined}
+              aria-readonly={ppkLocked || undefined}
+              className={cn(
+                inputClassName,
+                ppkLocked && 'pointer-events-none bg-muted/50 opacity-80',
+              )}
             >
               <option value=''>
                 {optionsLoading ? 'Memuat PPK...' : 'Pilih PPK'}

@@ -2,19 +2,24 @@
 
 import { useCallback, useEffect, useState } from 'react'
 import {
+  Building2,
   ChevronDown,
+  Plane,
   Plus,
   ReceiptText,
   RefreshCw,
   Search,
   SlidersHorizontal,
+  type LucideIcon,
 } from 'lucide-react'
 import { toast } from 'sonner'
 import { cn } from 'cn'
 
+import { UnderDevelopment } from '@/components/shared/under-development'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 
+import { DaftarPengeluaranRiilArsipDialog } from './components/daftar-pengeluaran-riil-arsip-dialog'
 import { DaftarPengeluaranRiilDeleteDialog } from './components/daftar-pengeluaran-riil-delete-dialog'
 import { DaftarPengeluaranRiilFilters } from './components/daftar-pengeluaran-riil-filters'
 import { DaftarPengeluaranRiilFormDialog } from './components/daftar-pengeluaran-riil-form-dialog'
@@ -24,6 +29,13 @@ import { useFormOptions } from './hooks/use-form-options'
 import type { DaftarPengeluaranRiilFormValues } from './schemas/daftar-pengeluaran-riil.schema'
 import { getDaftarPengeluaranRiilDocumentUrl } from './services/daftar-pengeluaran-riil.service'
 import type { DaftarPengeluaranRiilListItem } from './types/daftar-pengeluaran-riil.type'
+
+type JenisTab = 'dalam-kota' | 'luar-kota'
+
+const TAB_ITEMS: { value: JenisTab; label: string; icon: LucideIcon }[] = [
+  { value: 'dalam-kota', label: 'Dalam Kota', icon: Building2 },
+  { value: 'luar-kota', label: 'Luar Kota', icon: Plane },
+]
 
 type FormDialogState =
   | { open: false }
@@ -69,6 +81,10 @@ export function DaftarPengeluaranRiilPage() {
   const [deleteTarget, setDeleteTarget] =
     useState<DaftarPengeluaranRiilListItem | null>(null)
   const [showFilters, setShowFilters] = useState(false)
+  const [activeTab, setActiveTab] = useState<JenisTab>('dalam-kota')
+  const [arsipDialogOpen, setArsipDialogOpen] = useState(false)
+  const [selectedArsipItem, setSelectedArsipItem] =
+    useState<DaftarPengeluaranRiilListItem | null>(null)
 
   useEffect(() => {
     if (fetchError) toast.error(fetchError)
@@ -86,6 +102,11 @@ export function DaftarPengeluaranRiilPage() {
 
   const handleDelete = useCallback((item: DaftarPengeluaranRiilListItem) => {
     setDeleteTarget(item)
+  }, [])
+
+  const handleArsip = useCallback((item: DaftarPengeluaranRiilListItem) => {
+    setSelectedArsipItem(item)
+    setArsipDialogOpen(true)
   }, [])
 
   function handleOpenCreate() {
@@ -152,13 +173,45 @@ export function DaftarPengeluaranRiilPage() {
           </p>
         </div>
 
-        <Button onClick={handleOpenCreate} className='cursor-pointer'>
-          <Plus className='mr-2 size-4' />
-          Buat Daftar Pengeluaran
-        </Button>
+        {activeTab === 'dalam-kota' && (
+          <Button onClick={handleOpenCreate} className='cursor-pointer'>
+            <Plus className='mr-2 size-4' />
+            Buat Daftar Pengeluaran
+          </Button>
+        )}
       </div>
 
-      <div className='rounded-xl border bg-card shadow-sm'>
+      <div
+        role='tablist'
+        aria-label='Jenis perjalanan dinas'
+        className='inline-flex rounded-lg bg-muted p-1'
+      >
+        {TAB_ITEMS.map((tab) => (
+          <button
+            key={tab.value}
+            type='button'
+            role='tab'
+            aria-selected={activeTab === tab.value}
+            onClick={() => setActiveTab(tab.value)}
+            className={cn(
+              'inline-flex cursor-pointer items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition-colors',
+              activeTab === tab.value
+                ? 'bg-background text-foreground shadow-sm'
+                : 'text-muted-foreground hover:text-foreground',
+            )}
+          >
+            <tab.icon className='size-4' />
+            {tab.label}
+          </button>
+        ))}
+      </div>
+
+      <div
+        className={cn(
+          'rounded-xl border bg-card shadow-sm',
+          activeTab !== 'dalam-kota' && 'hidden',
+        )}
+      >
         <div className='space-y-3 p-4'>
           <div className='flex flex-col gap-3 sm:flex-row sm:items-center'>
             <div className='relative min-w-0 flex-1'>
@@ -233,10 +286,18 @@ export function DaftarPengeluaranRiilPage() {
             onLimitChange={setLimit}
             onEdit={handleEdit}
             onDownload={handleDownload}
+            onArsip={handleArsip}
             onDelete={handleDelete}
           />
         </div>
       </div>
+
+      {activeTab === 'luar-kota' && (
+        <UnderDevelopment
+          title='Pengeluaran Riil Luar Kota Sedang Dikembangkan'
+          description='Fitur daftar pengeluaran riil untuk perjalanan dinas luar kota sedang kami siapkan. Untuk saat ini, gunakan tab Dalam Kota.'
+        />
+      )}
 
       <DaftarPengeluaranRiilFormDialog
         open={formDialog.open}
@@ -260,6 +321,13 @@ export function DaftarPengeluaranRiilPage() {
           if (!open) setDeleteTarget(null)
         }}
         onConfirm={() => void handleConfirmDelete()}
+      />
+
+      <DaftarPengeluaranRiilArsipDialog
+        open={arsipDialogOpen}
+        item={selectedArsipItem}
+        onOpenChange={setArsipDialogOpen}
+        onSuccess={mutate}
       />
     </div>
   )

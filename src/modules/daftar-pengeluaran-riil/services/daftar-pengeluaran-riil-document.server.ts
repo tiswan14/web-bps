@@ -47,6 +47,11 @@ export async function generateDaftarPengeluaranRiilDocument(id: string) {
     delimiters: { start: '{{', end: '}}' },
     paragraphLoop: true,
     linebreaks: true,
+    // Template boleh memakai {{ nama }} maupun {{nama}}.
+    parser: (tag: string) => ({
+      get: (scope: Record<string, unknown>) =>
+        tag === '.' ? scope : scope[tag.trim()],
+    }),
   })
 
   const jumlah = formatRupiah(data.jumlah)

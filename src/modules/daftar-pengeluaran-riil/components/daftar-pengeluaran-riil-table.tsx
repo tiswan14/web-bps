@@ -18,6 +18,7 @@ type DaftarPengeluaranRiilTableProps = {
   onLimitChange: (limit: number) => void
   onEdit: (item: DaftarPengeluaranRiilListItem) => void
   onDownload: (item: DaftarPengeluaranRiilListItem) => void
+  onArsip: (item: DaftarPengeluaranRiilListItem) => void
   onDelete: (item: DaftarPengeluaranRiilListItem) => void
 }
 
@@ -32,6 +33,7 @@ export function DaftarPengeluaranRiilTable({
   onLimitChange,
   onEdit,
   onDownload,
+  onArsip,
   onDelete,
 }: DaftarPengeluaranRiilTableProps) {
   const columns = useMemo(
@@ -41,9 +43,10 @@ export function DaftarPengeluaranRiilTable({
         limit,
         onEdit,
         onDownload,
+        onArsip,
         onDelete,
       }),
-    [page, limit, onEdit, onDownload, onDelete],
+    [page, limit, onEdit, onDownload, onArsip, onDelete],
   )
 
   return (

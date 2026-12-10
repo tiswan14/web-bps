@@ -34,6 +34,7 @@ type DaftarPengeluaranRiilColumnsProps = {
   limit: number
   onEdit: (item: DaftarPengeluaranRiilListItem) => void
   onDownload: (item: DaftarPengeluaranRiilListItem) => void
+  onArsip: (item: DaftarPengeluaranRiilListItem) => void
   onDelete: (item: DaftarPengeluaranRiilListItem) => void
 }
 
@@ -42,6 +43,7 @@ export function getDaftarPengeluaranRiilColumns({
   limit,
   onEdit,
   onDownload,
+  onArsip,
   onDelete,
 }: DaftarPengeluaranRiilColumnsProps): ColumnDef<
   DataTableFeatures,
@@ -166,6 +168,14 @@ export function getDaftarPengeluaranRiilColumns({
               >
                 <Download className='size-4 text-primary' />
                 <span>Unduh DOCX</span>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem
+                onClick={() => onArsip(item)}
+                className='cursor-pointer gap-2.5 rounded-lg px-3 py-2.5'
+              >
+                <Archive className='size-4 text-primary' />
+                <span>{isArchived ? 'Detail Arsip' : 'Unggah Arsip'}</span>
               </DropdownMenuItem>
 
               <DropdownMenuSeparator className='my-1' />

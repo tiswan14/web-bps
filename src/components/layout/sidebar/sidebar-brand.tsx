@@ -40,10 +40,6 @@ export function SidebarBrand() {
           </SidebarMenuButton>
         </SidebarMenuItem>
       </SidebarMenu>
-      <div
-        aria-hidden='true'
-        className='pointer-events-none absolute right-0 top-1/2 h-11 w-px -translate-y-1/2 rounded-full bg-border'
-      />
     </SidebarHeader>
   )
 }

@@ -30,7 +30,7 @@ export function AppSidebar() {
     <Sidebar
       collapsible='none'
       variant='inset'
-      className='h-full overflow-hidden'
+      className='h-full overflow-hidden border-r border-sidebar-border'
     >
       <SidebarBrand />
 
