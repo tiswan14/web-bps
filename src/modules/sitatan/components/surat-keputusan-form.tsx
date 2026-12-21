@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { getPegawai } from "@/modules/pegawai/services/pegawai.service";
+import type { Pegawai } from "@/modules/pegawai/types/pegawai.type";
 import {
   Check,
   ChevronsUpDown,
@@ -67,6 +69,8 @@ export interface SuratKeputusanPayload {
   tanggalSk: string;
   organikTerpilih: string[];
   mitraTerpilih: string[];
+  organikDetail?: Array<{ nama: string; nip: string; jabatan: string }>;
+  mitraDetail?: Array<{ nama: string; nik: string; pekerjaan: string }>;
   pembuatDaftar: string;
 }
 
@@ -105,21 +109,12 @@ const SATUAN_OPTIONS = [
   "Paket",
 ];
 
-const MASTER_ORGANIK = [
-  "Ir. Budi Santoso, M.Si.",
-  "Rina Marlina, S.ST., M.Stat.",
-  "Dedi Kurniawan, S.Si.",
-  "Siti Nurhaliza, S.Tr.Stat.",
-  "Ahmad Fauzi, A.Md.",
-];
-
-const MASTER_MITRA = [
-  "Hendra Wijaya",
-  "Neng Sri Rahayu",
-  "Ujang Suryana",
-  "Dewi Sartika",
-  "Rizky Pratama",
-];
+interface MitraOption {
+  id?: string;
+  nama: string;
+  nik?: string | null;
+  pekerjaan?: string | null;
+}
 
 const LABEL_MENIMBANG = [
   "Pertama",
@@ -191,6 +186,110 @@ export function SuratKeputusanForm({
   const [organikTerpilih, setOrganikTerpilih] = React.useState<string[]>([]);
   const [mitraTerpilih, setMitraTerpilih] = React.useState<string[]>([]);
   const [pembuatDaftar, setPembuatDaftar] = React.useState("");
+  const [organikList, setOrganikList] = React.useState<Pegawai[]>([]);
+  const [mitraList, setMitraList] = React.useState<MitraOption[]>([]);
+  const [loadingOrganik, setLoadingOrganik] = React.useState(true);
+  const [loadingMitra, setLoadingMitra] = React.useState(true);
+  const [errorOrganik, setErrorOrganik] = React.useState("");
+  const [errorMitra, setErrorMitra] = React.useState("");
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+    async function loadOrganik() {
+      setLoadingOrganik(true);
+      setErrorOrganik("");
+      try {
+        const all: Pegawai[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const res = await getPegawai({
+            page,
+            limit: 100,
+            signal: controller.signal,
+          });
+          all.push(...(res.data || []));
+          totalPages = res.pagination?.totalPages ?? 1;
+          page += 1;
+        } while (page <= totalPages && !controller.signal.aborted);
+        if (controller.signal.aborted) return;
+        setOrganikList(
+          all
+            .filter((item) => item.aktif)
+            .sort((a, b) => a.nama.localeCompare(b.nama))
+        );
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setErrorOrganik(
+          err instanceof Error ? err.message : "Gagal memuat data pegawai."
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoadingOrganik(false);
+      }
+    }
+
+    async function loadMitra() {
+      setLoadingMitra(true);
+      setErrorMitra("");
+      try {
+        const res = await fetch(apiBase + "/api/mitra", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const json = (await res.json().catch(() => null)) as {
+          success?: boolean;
+          message?: string;
+          data?: MitraOption[];
+        } | null;
+        if (!res.ok || !json?.success) {
+          throw new Error(json?.message || "Gagal memuat data mitra.");
+        }
+        if (controller.signal.aborted) return;
+        setMitraList(json.data || []);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setErrorMitra(
+          err instanceof Error ? err.message : "Gagal memuat data mitra."
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoadingMitra(false);
+      }
+    }
+
+    void loadOrganik();
+    void loadMitra();
+    return () => controller.abort();
+  }, []);
+
+  const organikDetail = React.useMemo(
+    () =>
+      organikTerpilih.map((nama) => {
+        const found = organikList.find((item) => item.nama === nama);
+        return {
+          nama,
+          nip: found?.nipBaru || found?.nipLama || found?.nik || "",
+          jabatan: found?.jabatan || "Pegawai Organik",
+        };
+      }),
+    [organikTerpilih, organikList]
+  );
+
+  const mitraDetail = React.useMemo(
+    () =>
+      mitraTerpilih.map((nama) => {
+        const found = mitraList.find((item) => item.nama === nama);
+        return {
+          nama,
+          nik: found?.nik || "",
+          pekerjaan: found?.pekerjaan || "Mitra Statistik",
+        };
+      }),
+    [mitraTerpilih, mitraList]
+  );
 
   React.useEffect(() => {
     onChange({
@@ -206,6 +305,8 @@ export function SuratKeputusanForm({
       tanggalSk,
       organikTerpilih,
       mitraTerpilih,
+      organikDetail,
+      mitraDetail,
       pembuatDaftar,
     });
   }, [
@@ -221,6 +322,8 @@ export function SuratKeputusanForm({
     tanggalSk,
     organikTerpilih,
     mitraTerpilih,
+    organikDetail,
+    mitraDetail,
     pembuatDaftar,
     onChange,
   ]);
@@ -776,22 +879,35 @@ export function SuratKeputusanForm({
             Organik ({organikTerpilih.length} dipilih)
           </Label>
           <div className="max-h-36 overflow-y-auto rounded-md border border-border bg-card p-2">
-            {MASTER_ORGANIK.map((nama) => {
-              const checked = organikTerpilih.includes(nama);
-              return (
-                <label
-                  key={nama}
-                  className="flex cursor-pointer items-center space-x-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50"
-                >
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={() => toggleOrganik(nama)}
-                    className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                  />
-                  <span className="truncate text-foreground">{nama}</span>
-                </label>
-              );
-            })}
+            {loadingOrganik ? (
+              <p className="px-1.5 py-2 text-xs text-muted-foreground">Memuat pegawai organik...</p>
+            ) : errorOrganik ? (
+              <p className="px-1.5 py-2 text-xs text-destructive">{errorOrganik}</p>
+            ) : organikList.length === 0 ? (
+              <p className="px-1.5 py-2 text-xs text-muted-foreground">Belum ada data pegawai aktif.</p>
+            ) : (
+              organikList.map((item) => {
+                const checked = organikTerpilih.includes(item.nama);
+                return (
+                  <label
+                    key={item.id}
+                    className="flex cursor-pointer items-center space-x-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50"
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={() => toggleOrganik(item.nama)}
+                      className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+                    />
+                    <span className="min-w-0 flex-1 truncate text-foreground">
+                      {item.nama}
+                      {item.jabatan ? (
+                        <span className="ml-1 text-[10px] text-muted-foreground">({item.jabatan})</span>
+                      ) : null}
+                    </span>
+                  </label>
+                );
+              })
+            )}
           </div>
           <p className="text-[11px] text-muted-foreground">
             Pilih minimal salah satu Organik atau Mitra Statistik.
@@ -804,22 +920,30 @@ export function SuratKeputusanForm({
             Mitra Statistik ({mitraTerpilih.length} dipilih)
           </Label>
           <div className="max-h-36 overflow-y-auto rounded-md border border-border bg-card p-2">
-            {MASTER_MITRA.map((nama) => {
-              const checked = mitraTerpilih.includes(nama);
-              return (
-                <label
-                  key={nama}
-                  className="flex cursor-pointer items-center space-x-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50"
-                >
-                  <Checkbox
-                    checked={checked}
-                    onCheckedChange={() => toggleMitra(nama)}
-                    className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
-                  />
-                  <span className="truncate text-foreground">{nama}</span>
-                </label>
-              );
-            })}
+            {loadingMitra ? (
+              <p className="px-1.5 py-2 text-xs text-muted-foreground">Memuat data mitra...</p>
+            ) : errorMitra ? (
+              <p className="px-1.5 py-2 text-xs text-destructive">{errorMitra}</p>
+            ) : mitraList.length === 0 ? (
+              <p className="px-1.5 py-2 text-xs text-muted-foreground">Belum ada data mitra.</p>
+            ) : (
+              mitraList.map((item, idx) => {
+                const checked = mitraTerpilih.includes(item.nama);
+                return (
+                  <label
+                    key={item.id || item.nama + "-" + idx}
+                    className="flex cursor-pointer items-center space-x-2 rounded px-1.5 py-1 text-xs hover:bg-muted/50"
+                  >
+                    <Checkbox
+                      checked={checked}
+                      onCheckedChange={() => toggleMitra(item.nama)}
+                      className="border-primary data-[state=checked]:bg-primary data-[state=checked]:text-primary-foreground"
+                    />
+                    <span className="truncate text-foreground">{item.nama}</span>
+                  </label>
+                );
+              })
+            )}
           </div>
         </div>
       </div>
@@ -844,11 +968,19 @@ export function SuratKeputusanForm({
             </SelectValue>
           </SelectTrigger>
           <SelectContent>
-            {MASTER_ORGANIK.map((nama) => (
-              <SelectItem key={nama} value={nama}>
-                {nama}
-              </SelectItem>
-            ))}
+            {loadingOrganik ? (
+              <div className="px-2 py-1.5 text-xs text-muted-foreground">Memuat pegawai...</div>
+            ) : errorOrganik ? (
+              <div className="px-2 py-1.5 text-xs text-destructive">{errorOrganik}</div>
+            ) : organikList.length === 0 ? (
+              <div className="px-2 py-1.5 text-xs text-muted-foreground">Tidak ada pegawai aktif.</div>
+            ) : (
+              organikList.map((item) => (
+                <SelectItem key={item.id} value={item.nama}>
+                  {item.nama}
+                </SelectItem>
+              ))
+            )}
           </SelectContent>
         </Select>
       </div>

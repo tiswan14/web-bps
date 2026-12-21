@@ -1,3 +1,5 @@
+import type { SuratTemplateData } from '../utils/generate-surat-docx'
+
 export interface SuratKeluarItem {
   id: number
   jenisSurat: string
@@ -13,6 +15,7 @@ export interface SuratKeluarItem {
   hasHistory?: boolean
   status: 'aktif' | 'batal'
   alasanBatal?: string
+  templateData?: Partial<SuratTemplateData>
 }
 
 export const JENIS_SURAT_OPTIONS: string[] = [

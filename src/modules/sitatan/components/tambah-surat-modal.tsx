@@ -26,7 +26,10 @@ import {
   JENIS_SURAT_OPTIONS,
   type SuratKeluarItem,
 } from "../data/mock-surat-keluar";
-import { downloadSuratDocx } from "../utils/generate-surat-docx";
+import {
+  downloadSuratDocx,
+  type SuratTemplateData,
+} from "../utils/generate-surat-docx";
 import {
   NotaDinasForm,
   type NotaDinasPayload,
@@ -245,17 +248,67 @@ export function TambahSuratModal({
       const totalPelaksana =
         skPayload.organikTerpilih.length + skPayload.mitraTerpilih.length;
 
+      const fmt = (iso: string) => {
+        const d = new Date(`${iso}T00:00:00`);
+        return Number.isNaN(d.getTime())
+          ? iso
+          : `${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
+      };
+      const tentangUpper = skPayload.tentang.trim().toUpperCase();
+      const kepadaDisplay = `${totalPelaksana} Pelaksana Kegiatan`;
+      const skDocxData: SuratTemplateData = {
+        jenisSurat: "Surat Keputusan",
+        nomor: nomorResmi,
+        perihal: tentangUpper,
+        tanggal: tanggalDisplay,
+        kepada: kepadaDisplay,
+        tanggal_mulai: fmt(skPayload.tanggalMulai),
+        tanggal_selesai: fmt(skPayload.tanggalSelesai),
+        rincian_honor: skPayload.kegiatanList.map((k) => ({
+          uraian: k.namaKegiatan.trim(),
+          besaran:
+            k.harga.trim() !== "" && !Number.isNaN(Number(k.harga))
+              ? Number(k.harga)
+              : k.harga.trim(),
+          satuan: k.satuan.trim(),
+        })),
+        petugas: [
+          ...skPayload.organikTerpilih.map((nama) => {
+            const detail = skPayload.organikDetail?.find((p) => p.nama === nama);
+            return {
+              nama,
+              jabatan: detail?.jabatan || "Pegawai Organik",
+              status: "Organik",
+            };
+          }),
+          ...skPayload.mitraTerpilih.map((nama) => {
+            const detail = skPayload.mitraDetail?.find((m) => m.nama === nama);
+            return {
+              nama,
+              jabatan: detail?.pekerjaan || "Mitra Statistik",
+              status: "Mitra",
+            };
+          }),
+        ].map((p, i) => ({ no: `${i + 1}.`, ...p })),
+      };
+
       onAddItem({
         id: Date.now(),
         tahun: tahunSk,
         jenisSurat: "Surat Keputusan",
-        naskahDinas: skPayload.tentang.trim(),
+        naskahDinas: tentangUpper,
         nomor: nomorResmi,
         tanggal: tanggalDisplay,
         tanggalSort: skPayload.tanggalSk,
-        kepada: `${totalPelaksana} Pelaksana Kegiatan`,
+        kepada: kepadaDisplay,
         penginput: "admin3218",
         status: "aktif" as SuratKeluarItem["status"],
+        templateData: skDocxData,
+      });
+
+      void downloadSuratDocx(skDocxData).catch((err) => {
+        console.error(err);
+        toast.error("Gagal mengunduh file Surat Keputusan (.docx).");
       });
 
       toast.success(`Surat Keputusan berhasil disimpan (${nomorResmi}).`);
@@ -327,6 +380,52 @@ export function TambahSuratModal({
           ? semuaPelaksana[0]
           : `${semuaPelaksana[0]} dkk (${semuaPelaksana.length} orang)`;
 
+      const fmtSpt = (iso: string) => {
+        const d = new Date(`${iso}T00:00:00`);
+        return Number.isNaN(d.getTime())
+          ? iso
+          : `${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`;
+      };
+      const sptPeserta = [
+        ...sptPayload.organikTerpilih.map((nama) => {
+          const detail = sptPayload.organikDetail?.find((p) => p.nama === nama);
+          return {
+            nama,
+            nip: detail?.nip || "",
+            jabatan: detail?.jabatan || "Pegawai Organik",
+            status: "Organik",
+            tujuan: sptPayload.tempatTujuan.trim(),
+          };
+        }),
+        ...sptPayload.mitraTerpilih.map((nama) => {
+          const detail = sptPayload.mitraDetail?.find((m) => m.nama === nama);
+          return {
+            nama,
+            nip: detail?.nik || "",
+            jabatan: detail?.pekerjaan || "Mitra Statistik",
+            status: "Mitra",
+            tujuan: sptPayload.tempatTujuan.trim(),
+          };
+        }),
+      ].map((p, idx) => ({ no: idx + 1, ...p }));
+
+      const sptDocxData: SuratTemplateData = {
+        jenisSurat: "Surat Perintah/Surat Tugas",
+        nomor: nomorResmi,
+        sifat: sptPayload.sifat,
+        perihal: sptPayload.perihal.trim(),
+        nama_kegiatan: sptPayload.perihal.trim(),
+        lokasi_pelaksanaan: sptPayload.tempatTujuan.trim(),
+        tanggal: tanggalDisplay,
+        tanggal_mulai: fmtSpt(sptPayload.tanggalMulai),
+        tanggal_selesai: fmtSpt(sptPayload.tanggalSelesai),
+        kepada: kepadaDisplay,
+        isiSurat: sptPayload.isiSurat.trim(),
+        catatan: sptPayload.catatan.trim(),
+        useEsign: sptPayload.useEsign,
+        peserta: sptPeserta,
+      };
+
       onAddItem({
         id: Date.now(),
         tahun: tahunSpt,
@@ -338,23 +437,12 @@ export function TambahSuratModal({
         kepada: kepadaDisplay,
         penginput: "admin3218",
         status: "aktif" as SuratKeluarItem["status"],
+        templateData: sptDocxData,
       });
 
-      void downloadSuratDocx({
-        jenisSurat: "Surat Perintah/Surat Tugas",
-        nomor: nomorResmi,
-        sifat: sptPayload.sifat,
-        perihal: sptPayload.perihal.trim(),
-        tanggal: tanggalDisplay,
-        kepada: kepadaDisplay,
-        isiSurat: sptPayload.isiSurat.trim(),
-        catatan: sptPayload.catatan.trim(),
-        useEsign: sptPayload.useEsign,
-        peserta: semuaPelaksana.map((nama, idx) => ({
-          no: idx + 1,
-          nama,
-          tujuan: sptPayload.tempatTujuan.trim(),
-        })),
+      void downloadSuratDocx(sptDocxData).catch((err) => {
+        console.error(err);
+        toast.error("Gagal mengunduh file Surat Tugas (.docx).");
       });
 
       toast.success(
