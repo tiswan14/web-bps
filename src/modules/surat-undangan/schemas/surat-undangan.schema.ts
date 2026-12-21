@@ -14,7 +14,7 @@ export const suratUndanganSchema = z.object({
   isSisip: z.boolean().default(false),
   tanggalManual: z.string().optional(),
   kodeKlasifikasi: teks('Klasifikasi', 50),
-  sifat: z.enum(['B', 'T', 'R', 'SR']),
+  sifat: z.enum(['B', 'T', 'R']),
   jumlahLampiran: z.string().trim().max(50).optional(),
   kepada: teks('Kepada', 255),
   tujuan: teks('Isi surat', 5000),
@@ -28,3 +28,17 @@ export const suratUndanganSchema = z.object({
 })
 
 export type SuratUndanganInput = z.infer<typeof suratUndanganSchema>
+
+export const suratUndanganUpdateSchema = suratUndanganSchema.pick({
+  jumlahLampiran: true,
+  kepada: true,
+  tujuan: true,
+  catatan: true,
+  namaAcara: true,
+  tanggalAcara: true,
+  waktu: true,
+  tempat: true,
+  acara: true,
+})
+
+export type SuratUndanganUpdateInput = z.infer<typeof suratUndanganUpdateSchema>

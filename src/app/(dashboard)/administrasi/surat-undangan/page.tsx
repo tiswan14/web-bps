@@ -2,76 +2,162 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Building2, Eye, Inbox, Mail, MoreHorizontal, Plus, Save, Search, Send, Trash2 } from "lucide-react";
+import { Archive, Building2, Download, FileCheck, Eye, Inbox, Loader2, Mail, MoreHorizontal, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
 
-import {
-  AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
-  AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle,
-} from "@/components/ui/alert-dialog";
-import { Badge } from "@/components/ui/badge";
+import { SifatBadge, StatusBadge } from "@/modules/surat-undangan/components/surat-undangan-badges";
+import { DetailDialog, HapusDialog } from "@/modules/surat-undangan/components/surat-undangan-dialogs";
+import { SuratUndanganForm, type SuratUndanganFormValues } from "@/modules/surat-undangan/components/surat-undangan-form";
+import { SuratUndanganArsipDialog } from "@/modules/surat-undangan/components/surat-undangan-arsip-dialog";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { downloadSuratUndanganWord } from "@/modules/surat-undangan/services/surat-undangan-download";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Separator } from "@/components/ui/separator";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { SuratUndanganEksternForm } from "@/modules/surat-undangan/components/surat-undangan-ekstern-form";
-import {
-  SuratUndanganInternForm,
-  type SuratUndanganInternPayload as Payload,
-} from "@/modules/surat-undangan/components/surat-undangan-intern-form";
 
-type Jenis = "Intern" | "Ekstern";
-type Surat = Payload & { id: number; jenis: Jenis; nomor: string; tanggal: string };
+type Jenis = "INTERNAL" | "EKSTERNAL";
+type Surat = {
+  id: string; jenis: Jenis; nomorSurat: string; tanggalSurat: string; sifat: string; status: "DRAFT" | "DIARSIPKAN";
+  namaAcara: string; kepada: string; tujuan: string; catatan: string | null; jumlahLampiran: string | null;
+  tanggalAcara: string; waktu: string; tempat: string; acara: string;
+  namaPenandatangan: string; jabatanPenandatangan: string;
+  arsipNamaFile: string | null; arsipTipeFile: string | null; arsipUkuran: number | null; arsipDiunggahPada: string | null;
+};
 
-const SIFAT: Record<string, string> = { B: "Biasa", T: "Terbatas", R: "Rahasia", SR: "Sangat Rahasia" };
+const API = "/api/surat-undangan";
+const NAMA: Record<Jenis, string> = { INTERNAL: "Internal", EKSTERNAL: "Eksternal" };
+
+const formatTanggal = (iso: string) =>
+  new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });
+
+async function panggil<T>(url: string, init?: RequestInit): Promise<T> {
+  const res = await fetch(url, init);
+  const body = await res.json().catch(() => null);
+  if (!res.ok) throw new Error(body?.error?.message ?? "Terjadi kesalahan.");
+  return (body?.data ?? body) as T;
+}
 
 export default function SuratUndanganPage() {
-  const [tab, setTab] = React.useState<Jenis>("Intern");
+  const [tab, setTab] = React.useState<Jenis>("INTERNAL");
   const [cari, setCari] = React.useState("");
-  const [buka, setBuka] = React.useState(false);
   const [data, setData] = React.useState<Surat[]>([]);
-  const [payload, setPayload] = React.useState<Payload | null>(null);
+  const [memuat, setMemuat] = React.useState(true);
+  const [menyimpan, setMenyimpan] = React.useState(false);
+  const [buka, setBuka] = React.useState(false);
   const [detail, setDetail] = React.useState<Surat | null>(null);
   const [hapus, setHapus] = React.useState<Surat | null>(null);
-  const nomorUrut = React.useRef(0);
+  const [edit, setEdit] = React.useState<Surat | null>(null);
+  const [arsip, setArsip] = React.useState<Surat | null>(null);
+
+  const muat = React.useCallback(async () => {
+    try {
+      setData(await panggil<Surat[]>(API));
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setMemuat(false);
+    }
+  }, []);
+
+  React.useEffect(() => {
+    let aktif = true;
+    panggil<Surat[]>(API)
+      .then((hasil) => { if (aktif) setData(hasil); })
+      .catch((e: Error) => { if (aktif) toast.error(e.message); })
+      .finally(() => { if (aktif) setMemuat(false); });
+    return () => { aktif = false; };
+  }, []);
 
   const tahun = String(new Date().getFullYear());
   const kata = cari.trim().toLowerCase();
   const daftar = data.filter(
-    (s) => s.jenis === tab && `${s.nomor} ${s.perihal} ${s.kepada}`.toLowerCase().includes(kata)
+    (s) => s.jenis === tab && `${s.nomorSurat} ${s.namaAcara} ${s.kepada}`.toLowerCase().includes(kata)
   );
   const ringkasan = [
     { label: "Total Surat", nilai: data.length, Icon: Mail },
-    { label: "Undangan Internal", nilai: data.filter((s) => s.jenis === "Intern").length, Icon: Building2 },
-    { label: "Undangan Eksternal", nilai: data.filter((s) => s.jenis === "Ekstern").length, Icon: Send },
+    { label: "Undangan Internal", nilai: data.filter((s) => s.jenis === "INTERNAL").length, Icon: Building2 },
+    { label: "Undangan Eksternal", nilai: data.filter((s) => s.jenis === "EKSTERNAL").length, Icon: Send },
   ];
 
-  const simpan = () => {
-    const p = payload;
-    if (!p) return;
-    const hariIni = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jakarta" }).format(new Date());
 
-    if (p.isSisip && !p.tanggalManual) return toast.error("Tanggal Surat wajib diisi untuk Surat Sisip.");
-    if (p.isSisip && p.tanggalManual > hariIni) return toast.error("Tanggal Surat Sisip tidak boleh melewati hari ini.");
-    if (!p.isiSurat.trim()) return toast.error("Isi Surat wajib diisi.");
-    if (!p.kodeKlasifikasi) return toast.error("Silakan pilih Subkode / Klasifikasi arsip.");
-    if (!p.sifat) return toast.error("Silakan pilih Sifat surat.");
-    if (!p.perihal.trim()) return toast.error("Perihal wajib diisi.");
-    if (!p.kepada.trim()) return toast.error("Kepada wajib diisi.");
+  const simpan = async (v: SuratUndanganFormValues) => {
+    if (menyimpan) return;
+    setMenyimpan(true);
+    try {
+      const hasil = await panggil<Surat>(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jenis: tab,
+          isSisip: v.isSisip,
+          tanggalManual: v.tanggalManual,
+          kodeKlasifikasi: v.kodeKlasifikasi,
+          sifat: v.sifat,
+          kepada: v.kepada,
+          tujuan: v.tujuan,
+          catatan: v.catatan,
+          useEsign: v.useEsign,
+          namaAcara: v.namaAcara,
+          tanggalAcara: v.tanggalAcara,
+          waktu: v.waktu,
+          tempat: v.tempat,
+          jumlahLampiran: v.jumlahLampiran,
+          acara: v.acara,
+        }),
+      });
+      setBuka(false);
+      toast.success(`Surat berhasil disimpan (${hasil.nomorSurat}).`);
+      await muat();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setMenyimpan(false);
+    }
+  };
 
-    const tgl = new Date(`${p.isSisip ? p.tanggalManual : hariIni}T00:00:00`);
-    nomorUrut.current += 1;
-    const urut = String(nomorUrut.current).padStart(3, "0");
-    const nomor = `${p.sifat}-${urut}${p.isSisip ? ".1" : ""}/32180/${p.kodeKlasifikasi}/${tgl.getFullYear()}`;
-    const tanggal = tgl.toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric" });
+  const hapusSurat = async () => {
+    if (!hapus) return;
+    try {
+      await panggil(`${API}/${hapus.id}`, { method: "DELETE" });
+      toast.success("Surat dihapus.");
+      await muat();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setHapus(null);
+    }
+  };
 
-    setData([{ ...p, id: Date.now(), jenis: tab, nomor, tanggal }, ...data]);
-    setBuka(false);
-    toast.success(`Surat berhasil disimpan (${nomor}).`);
+  const simpanEdit = async (v: SuratUndanganFormValues) => {
+    if (!edit || menyimpan) return;
+    setMenyimpan(true);
+    try {
+      await panggil(`${API}/${edit.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          jumlahLampiran: v.jumlahLampiran,
+          kepada: v.kepada,
+          tujuan: v.tujuan,
+          catatan: v.catatan,
+          namaAcara: v.namaAcara,
+          tanggalAcara: v.tanggalAcara,
+          waktu: v.waktu,
+          tempat: v.tempat,
+          acara: v.acara,
+        }),
+      });
+      toast.success("Surat berhasil diperbarui.");
+      setEdit(null);
+      await muat();
+    } catch (e) {
+      toast.error((e as Error).message);
+    } finally {
+      setMenyimpan(false);
+    }
   };
 
   return (
@@ -84,7 +170,7 @@ export default function SuratUndanganPage() {
             <p className="text-sm text-muted-foreground">Kelola undangan internal dan eksternal.</p>
           </div>
         </div>
-        <Button onClick={() => { setPayload(null); setBuka(true); }}>
+        <Button onClick={() => setBuka(true)}>
           <Plus className="h-4 w-4" /> Tambah Surat
         </Button>
       </div>
@@ -108,8 +194,8 @@ export default function SuratUndanganPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Tabs value={tab} onValueChange={(v) => setTab(v as Jenis)}>
               <TabsList>
-                <TabsTrigger className="text-xs" value="Intern"><Building2 className="h-4 w-4" /> Internal</TabsTrigger>
-                <TabsTrigger className="text-xs" value="Ekstern"><Send className="h-4 w-4" /> Eksternal</TabsTrigger>
+                <TabsTrigger className="text-xs" value="INTERNAL"><Building2 className="h-4 w-4" /> Internal</TabsTrigger>
+                <TabsTrigger className="text-xs" value="EKSTERNAL"><Send className="h-4 w-4" /> Eksternal</TabsTrigger>
               </TabsList>
             </Tabs>
             <InputGroup className="w-full sm:w-72">
@@ -128,6 +214,7 @@ export default function SuratUndanganPage() {
                   <TableHead>Perihal</TableHead>
                   <TableHead>Kepada</TableHead>
                   <TableHead>Sifat</TableHead>
+                  <TableHead>Status</TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
@@ -135,19 +222,28 @@ export default function SuratUndanganPage() {
                 {daftar.map((s, i) => (
                   <TableRow key={s.id}>
                     <TableCell>{i + 1}</TableCell>
-                    <TableCell className="font-mono text-xs">{s.nomor}</TableCell>
-                    <TableCell>{s.tanggal}</TableCell>
-                    <TableCell className="max-w-60 truncate">{s.perihal}</TableCell>
+                    <TableCell className="font-mono text-xs">{s.nomorSurat}</TableCell>
+                    <TableCell>{formatTanggal(s.tanggalSurat)}</TableCell>
+                    <TableCell className="max-w-60 truncate">{s.namaAcara}</TableCell>
                     <TableCell>{s.kepada}</TableCell>
-                    <TableCell><Badge variant="secondary">{SIFAT[s.sifat]}</Badge></TableCell>
+                    <TableCell><SifatBadge sifat={s.sifat} /></TableCell>
+                    <TableCell><StatusBadge status={s.status} /></TableCell>
                     <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Aksi" />}>
                           <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem onClick={() => setDetail(s)}><Eye className="h-4 w-4" /> Lihat detail</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => setHapus(s)}><Trash2 className="h-4 w-4" /> Hapus</DropdownMenuItem>
+                        <DropdownMenuContent align="end" className="flex min-w-48 flex-col gap-0.5 p-1.5">
+                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setDetail(s)}><Eye className="h-4 w-4" /> Lihat detail</DropdownMenuItem>
+                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => downloadSuratUndanganWord(s.id)}><Download className="h-4 w-4" /> Download Word</DropdownMenuItem>
+                          {s.status === "DRAFT" && (
+                            <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setEdit(s)}><Pencil className="h-4 w-4" /> Edit</DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setArsip(s)}>
+                            {s.status === "DIARSIPKAN" ? <FileCheck className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
+                            {s.status === "DIARSIPKAN" ? " Lihat arsip" : " Arsipkan"}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setHapus(s)}><Trash2 className="h-4 w-4" /> Hapus</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -155,9 +251,9 @@ export default function SuratUndanganPage() {
                 ))}
                 {daftar.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={7} className="h-40 text-center text-muted-foreground">
-                      <Inbox className="mx-auto mb-2 h-8 w-8" />
-                      {kata ? "Surat tidak ditemukan." : "Belum ada surat. Klik Tambah Surat."}
+                    <TableCell colSpan={8} className="h-40 text-center text-muted-foreground">
+                      {memuat ? <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" /> : <Inbox className="mx-auto mb-2 h-8 w-8" />}
+                      {memuat ? "Memuat..." : kata ? "Surat tidak ditemukan." : "Belum ada surat. Klik Tambah Surat."}
                     </TableCell>
                   </TableRow>
                 )}
@@ -167,57 +263,57 @@ export default function SuratUndanganPage() {
         </CardContent>
       </Card>
 
-      <Dialog open={buka} onOpenChange={setBuka}>
-        <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-          <DialogHeader>
-            <DialogTitle>Tambah Undangan {tab}al</DialogTitle>
-            <DialogDescription>Isian bertanda * wajib diisi.</DialogDescription>
-          </DialogHeader>
-          <Separator />
-          {tab === "Intern" ? (
-            <SuratUndanganInternForm tahunSurat={tahun} onChange={setPayload} />
-          ) : (
-            <SuratUndanganEksternForm tahunSurat={tahun} onChange={setPayload} />
+      <Dialog open={buka} onOpenChange={(o) => !menyimpan && setBuka(o)}>
+        <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
+          {buka && (
+            <SuratUndanganForm
+              mode="tambah"
+              jenis={tab}
+              tahunSurat={tahun}
+              menyimpan={menyimpan}
+              onSubmit={simpan}
+              onBatal={() => setBuka(false)}
+            />
           )}
-          <DialogFooter>
-            <Button variant="outline" onClick={() => setBuka(false)}>Batal</Button>
-            <Button onClick={simpan}><Save className="h-4 w-4" /> Simpan</Button>
-          </DialogFooter>
         </DialogContent>
       </Dialog>
 
-      <Dialog open={!!detail} onOpenChange={(o) => !o && setDetail(null)}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>{detail?.perihal}</DialogTitle>
-            <DialogDescription>{detail?.nomor}</DialogDescription>
-          </DialogHeader>
-          <Separator />
-          <dl className="grid gap-3 text-sm">
-            {[["Tanggal", detail?.tanggal], ["Kepada", detail?.kepada], ["Isi Surat", detail?.isiSurat], ["Catatan", detail?.catatan || "-"]].map(([k, v]) => (
-              <div key={k}>
-                <dt className="text-muted-foreground">{k}</dt>
-                <dd className="whitespace-pre-wrap">{v}</dd>
-              </div>
-            ))}
-          </dl>
+      <DetailDialog surat={detail} onClose={() => setDetail(null)} />
+      <Dialog open={!!edit} onOpenChange={(o) => !o && !menyimpan && setEdit(null)}>
+        <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
+          {edit && (
+            <SuratUndanganForm
+              key={edit.id}
+              mode="edit"
+              jenis={edit.jenis}
+              tahunSurat={tahun}
+              nomorSurat={edit.nomorSurat}
+              initial={{
+                sifat: edit.sifat,
+                kepada: edit.kepada,
+                namaAcara: edit.namaAcara,
+                tujuan: edit.tujuan,
+                catatan: edit.catatan ?? "",
+                tanggalAcara: edit.tanggalAcara.slice(0, 10),
+                waktu: edit.waktu,
+                tempat: edit.tempat,
+                jumlahLampiran: edit.jumlahLampiran ?? "",
+                acara: edit.acara,
+              }}
+              menyimpan={menyimpan}
+              onSubmit={simpanEdit}
+              onBatal={() => setEdit(null)}
+            />
+          )}
         </DialogContent>
       </Dialog>
-
-      <AlertDialog open={!!hapus} onOpenChange={(o) => !o && setHapus(null)}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Hapus surat ini?</AlertDialogTitle>
-            <AlertDialogDescription>{hapus?.nomor}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>Batal</AlertDialogCancel>
-            <AlertDialogAction onClick={() => { setData(data.filter((s) => s.id !== hapus?.id)); setHapus(null); }}>
-              Hapus
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <HapusDialog surat={hapus} onClose={() => setHapus(null)} onHapus={hapusSurat} />
+      <SuratUndanganArsipDialog
+        open={!!arsip}
+        item={arsip}
+        onOpenChange={(o) => !o && setArsip(null)}
+        onSuccess={muat}
+      />
     </div>
   );
 }

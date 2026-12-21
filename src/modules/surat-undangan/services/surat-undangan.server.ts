@@ -2,7 +2,10 @@ import { del } from '@vercel/blob'
 import { Prisma } from '@/generated/prisma/client'
 import { ApiError } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
-import type { SuratUndanganInput } from '../schemas/surat-undangan.schema'
+import type {
+  SuratUndanganInput,
+  SuratUndanganUpdateInput,
+} from '../schemas/surat-undangan.schema'
 
 export function getSuratUndanganList(jenis?: 'INTERNAL' | 'EKSTERNAL') {
   return prisma.suratUndangan.findMany({
@@ -69,6 +72,7 @@ export async function createSuratUndangan(input: SuratUndanganInput) {
           }
 
           const urut = String(nomorUrut).padStart(3, '0')
+          const awalan = data.jenis === 'EKSTERNAL' ? `${data.sifat}-` : ''
 
           return tx.suratUndangan.create({
             data: {
@@ -77,7 +81,7 @@ export async function createSuratUndangan(input: SuratUndanganInput) {
               tanggalSurat,
               tahun,
               nomorUrut,
-              nomorSurat: `${data.sifat}-${urut}${akhiran}/32180/${data.kodeKlasifikasi}/${tahun}`,
+              nomorSurat: `${awalan}${urut}${akhiran}/32180/${data.kodeKlasifikasi}/${tahun}`,
               tanggalAcara: new Date(`${data.tanggalAcara}T00:00:00.000Z`),
               penandatanganId: ttd.id,
               namaPenandatangan: ttd.nama,
@@ -108,4 +112,46 @@ export async function deleteSuratUndangan(id: string) {
   await prisma.suratUndangan.delete({ where: { id } })
   if (surat.arsipPathname) await del(surat.arsipPathname)
   return { id }
+}
+
+export async function updateSuratUndangan(
+  id: string,
+  input: SuratUndanganUpdateInput,
+) {
+  const surat = await prisma.suratUndangan.findUnique({
+    where: { id },
+    select: { status: true },
+  })
+
+  if (!surat) {
+    throw new ApiError(404, 'NOT_FOUND', 'Surat undangan tidak ditemukan.')
+  }
+
+  if (surat.status !== 'DRAFT') {
+    throw new ApiError(
+      409,
+      'NOT_EDITABLE',
+      'Surat yang sudah diarsipkan tidak dapat diedit. Buat surat baru sebagai ralat atau pembatalan.',
+    )
+  }
+
+  try {
+    return await prisma.suratUndangan.update({
+      where: { id, status: 'DRAFT' },
+      data: {
+        ...input,
+        tanggalAcara: new Date(`${input.tanggalAcara}T00:00:00.000Z`),
+      },
+      omit: { arsipUrl: true, arsipPathname: true },
+    })
+  } catch (error) {
+    if ((error as { code?: string }).code === 'P2025') {
+      throw new ApiError(
+        409,
+        'NOT_EDITABLE',
+        'Surat sudah berubah status, silakan muat ulang halaman.',
+      )
+    }
+    throw error
+  }
 }
