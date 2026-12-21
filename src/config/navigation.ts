@@ -75,6 +75,11 @@ export const navigationGroups: NavigationGroup[] = [
         icon: ReceiptText,
       },
       {
+        title: 'Si Tatan',
+        href: '/administrasi/sitatan',
+        icon: ReceiptText,
+      },
+      {
         title: 'Surat & Disposisi',
         href: '/administrasi/surat-disposisi',
         icon: Mail,
