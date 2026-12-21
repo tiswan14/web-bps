@@ -255,7 +255,7 @@ export function SitatanView() {
                 </tr>
               ) : (
                 paginatedData.map((row, idx) => (
-                  <tr key={row.id} className="align-top transition-colors hover:bg-slate-50/80">
+                  <tr key={row.id} className="align-top transition-colors hover:bg-muted/35">
                     <td className="px-3 py-3.5 text-center text-muted-foreground">{startIndex + idx + 1}</td>
                     <td className="px-3 py-3.5 text-foreground">
                       <div className="font-medium">{row.jenisSurat}</div>
