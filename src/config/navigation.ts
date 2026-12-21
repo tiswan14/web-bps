@@ -5,6 +5,7 @@ import {
   FileText,
   Handshake,
   LayoutDashboard,
+  Mail,
   ReceiptText,
   UserRound,
   Wallet,
@@ -72,6 +73,11 @@ export const navigationGroups: NavigationGroup[] = [
         title: 'DPR',
         href: '/administrasi/daftar-pengeluaran-riil',
         icon: ReceiptText,
+      },
+      {
+        title: 'Surat & Disposisi',
+        href: '/administrasi/surat-disposisi',
+        icon: Mail,
       },
 
     ],
