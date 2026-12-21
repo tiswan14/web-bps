@@ -1,0 +1,3972 @@
+{
+  "meta": {
+    "dasar_hukum": "Peraturan Kepala Badan Pusat Statistik Nomor 99 Tahun 2018",
+    "tentang": "Pedoman Klasifikasi Arsip di Lingkungan Badan Pusat Statistik",
+    "berlaku_sejak": "2019-01-01",
+    "catatan": "Telah dinormalisasi dari artefak OCR (mis. karakter Yunani pada KA/EKONOMI, typo SS.460, HK.1043, dan PL.511-524)."
+  },
+  "klasifikasi": [
+    {
+      "kode": "PS",
+      "nama": "PERUMUSAN KEBIJAKAN DI BIDANG STATISTIK",
+      "deskripsi": "Perumusan kebijakan di bidang statistik meliputi: Metodologi dan Informasi Statistik, Statistik Sosial, Statistik Produksi, Statistik Distribusi dan Jasa, Neraca dan Analisa Statistik",
+      "kategori": "SUBSTANTIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "PS.000",
+          "uraian": "Pengkajian dan Pengusulan Kebijakan",
+          "level": 1
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "PS.100",
+          "uraian": "Penyiapan Kebijakan",
+          "level": 1
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "PS.200",
+          "uraian": "Masukan dan Dukungan dalam Penyusunan Kebijakan",
+          "level": 1
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "PS.300",
+          "uraian": "Pengembangan desain dan standardisasi",
+          "level": 1
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "PS.400",
+          "uraian": "Penetapan Norma, Standar, Prosedur dan Kriteria (NSPK)",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "SS",
+      "nama": "SENSUS PENDUDUK, SENSUS PERTANIAN DAN SENSUS EKONOMI",
+      "deskripsi": "Kegiatan sensus penduduk, sensus pertanian, dan sensus ekonomi",
+      "kategori": "SUBSTANTIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "SS.000",
+          "uraian": "PERENCANAAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "SS.010",
+          "uraian": "Master Plan dan Network Planning",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "SS.020",
+          "uraian": "Perumusan dan Penyusunan Bahan",
+          "level": 2
+        },
+        {
+          "kode": "021",
+          "kode_lengkap": "SS.021",
+          "uraian": "Penyiapan bahan penyusunan rancangan sensus",
+          "level": 3
+        },
+        {
+          "kode": "022",
+          "kode_lengkap": "SS.022",
+          "uraian": "Penyusunan metode pencacahan sensus",
+          "level": 3
+        },
+        {
+          "kode": "023",
+          "kode_lengkap": "SS.023",
+          "uraian": "Penentuan volume sensus",
+          "level": 3
+        },
+        {
+          "kode": "024",
+          "kode_lengkap": "SS.024",
+          "uraian": "Penyusunan desain penarikan sampel",
+          "level": 3
+        },
+        {
+          "kode": "025",
+          "kode_lengkap": "SS.025",
+          "uraian": "Penyusunan Kerangka Sampel",
+          "level": 3
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "SS.030",
+          "uraian": "Studi pendahuluan (desk study)",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "SS.100",
+          "uraian": "PERSIAPAN SENSUS",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "SS.110",
+          "uraian": "Rancangan Organisasi",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "SS.120",
+          "uraian": "Penyusunan Kuesioner",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "SS.130",
+          "uraian": "Penyusunan Konsep dan Definisi",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "SS.140",
+          "uraian": "Penyusunan Metodologi (organisasi, lapangan, ukuran statistik)",
+          "level": 2
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "SS.150",
+          "uraian": "Penyusunan Buku Pedoman (pencacahan, pengawasan, pengolahan)",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "SS.160",
+          "uraian": "Penyusunan Peta Wilayah Kerja dan Muatan Peta Wilayah",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "SS.170",
+          "uraian": "Penyusunan Pedoman Sosialisasi",
+          "level": 2
+        },
+        {
+          "kode": "180",
+          "kode_lengkap": "SS.180",
+          "uraian": "Penyusunan Program Pengolahan (rule validasi pemeriksaan entri tabulasi)",
+          "level": 2
+        },
+        {
+          "kode": "190",
+          "kode_lengkap": "SS.190",
+          "uraian": "Koordinasi Intern/Ekstern",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "SS.200",
+          "uraian": "PELATIHAN/UJICOBA",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "SS.210",
+          "uraian": "Pelatihan Instruktur",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "SS.220",
+          "uraian": "Pelatihan Petugas",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "SS.230",
+          "uraian": "Pelatihan Petugas Pengolahan",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "SS.240",
+          "uraian": "Perancangan Tabel",
+          "level": 2
+        },
+        {
+          "kode": "250",
+          "kode_lengkap": "SS.250",
+          "uraian": "Pelaksanaan Ujicoba Kuesioner Sensus (meliputi reliabilitas kuesioner dan sistem pengolahan)",
+          "level": 2
+        },
+        {
+          "kode": "260",
+          "kode_lengkap": "SS.260",
+          "uraian": "Pelaksanaan Ujicoba Kuesioner Metodologi Sensus (meliputi ujicoba pelaksanaan pencacahan, organisasi dan jumlah sampel)",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "SS.300",
+          "uraian": "PELAKSANAAN LAPANGAN",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "SS.310",
+          "uraian": "Listing",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "SS.320",
+          "uraian": "Pemilihan Sampel",
+          "level": 2
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "SS.330",
+          "uraian": "Pengumpulan Data",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "SS.340",
+          "uraian": "Pemeriksaan Data",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "SS.350",
+          "uraian": "Pengawasan Lapangan",
+          "level": 2
+        },
+        {
+          "kode": "360",
+          "kode_lengkap": "SS.360",
+          "uraian": "Monitoring Kualitas",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "SS.400",
+          "uraian": "PENGOLAHAN",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "SS.410",
+          "uraian": "Pengelolaan Dokumen (penerimaan/pengiriman, pengelompokkan/batching)",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "SS.420",
+          "uraian": "Pemeriksaan Dokumen dan Pengkodean (editing/coding)",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "SS.430",
+          "uraian": "Perekaman Data (entri/scanner)",
+          "level": 2
+        },
+        {
+          "kode": "440",
+          "kode_lengkap": "SS.440",
+          "uraian": "Tabulasi Data",
+          "level": 2
+        },
+        {
+          "kode": "450",
+          "kode_lengkap": "SS.450",
+          "uraian": "Pemeriksaan Tabulasi",
+          "level": 2
+        },
+        {
+          "kode": "460",
+          "kode_lengkap": "SS.460",
+          "uraian": "Laporan Konsistensi Tabulasi",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "SS.500",
+          "uraian": "ANALISIS DAN PENYAJIAN HASIL SENSUS",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "SS.510",
+          "uraian": "Pembahasan Angka Hasil Pengolahan",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "SS.520",
+          "uraian": "Penyusunan Angka Sementara",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "SS.530",
+          "uraian": "Penyusunan Angka Tetap",
+          "level": 2
+        },
+        {
+          "kode": "540",
+          "kode_lengkap": "SS.540",
+          "uraian": "Penyusunan/Pembahasan Draft Publikasi",
+          "level": 2
+        },
+        {
+          "kode": "550",
+          "kode_lengkap": "SS.550",
+          "uraian": "Analisis Data Sensus",
+          "level": 2
+        },
+        {
+          "kode": "560",
+          "kode_lengkap": "SS.560",
+          "uraian": "Penyusunan Diseminasi Hasil Sensus",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "SS.600",
+          "uraian": "DISEMINASI HASIL SENSUS",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "SS.610",
+          "uraian": "Penyusunan bahan Diseminasi (Leaflet, booklet, Website, Penyusunan CD dan sejenisnya)",
+          "level": 2
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "SS.620",
+          "uraian": "Sosialisasi hasil Sensus melalui berbagai Media",
+          "level": 2
+        },
+        {
+          "kode": "630",
+          "kode_lengkap": "SS.630",
+          "uraian": "Layanan Promosi Statistik",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "VS",
+      "nama": "SURVEI",
+      "deskripsi": "Kegiatan survei statistik",
+      "kategori": "SUBSTANTIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "VS.000",
+          "uraian": "PERENCANAAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "VS.010",
+          "uraian": "Master Plan dan Network Planning",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "VS.020",
+          "uraian": "Perumusan dan Penyusunan Bahan",
+          "level": 2
+        },
+        {
+          "kode": "021",
+          "kode_lengkap": "VS.021",
+          "uraian": "Penyiapan bahan penyusunan rancangan survei",
+          "level": 3
+        },
+        {
+          "kode": "022",
+          "kode_lengkap": "VS.022",
+          "uraian": "Penyusunan metode pencacahan survei",
+          "level": 3
+        },
+        {
+          "kode": "023",
+          "kode_lengkap": "VS.023",
+          "uraian": "Penentuan volume survei",
+          "level": 3
+        },
+        {
+          "kode": "024",
+          "kode_lengkap": "VS.024",
+          "uraian": "Penyusunan desain penarikan sampel",
+          "level": 3
+        },
+        {
+          "kode": "025",
+          "kode_lengkap": "VS.025",
+          "uraian": "Penyusunan Kerangka Sampel",
+          "level": 3
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "VS.030",
+          "uraian": "Studi pendahuluan (desk study)",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "VS.100",
+          "uraian": "PERSIAPAN SURVEI",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "VS.110",
+          "uraian": "Rancangan Organisasi",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "VS.120",
+          "uraian": "Penyusunan Kuesioner",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "VS.130",
+          "uraian": "Penyusunan Konsep dan Definisi",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "VS.140",
+          "uraian": "Penyusunan Metodologi (organisasi, lapangan, ukuran statistik)",
+          "level": 2
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "VS.150",
+          "uraian": "Penyusunan Buku Pedoman (pencacahan, pengawasan, pengolahan)",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "VS.160",
+          "uraian": "Penyusunan Peta Wilayah Kerja dan Muatan Peta Wilayah",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "VS.170",
+          "uraian": "Penyusunan Pedoman Sosialisasi",
+          "level": 2
+        },
+        {
+          "kode": "180",
+          "kode_lengkap": "VS.180",
+          "uraian": "Penyusunan Program Pengolahan (rule validasi pemeriksaan entri tabulasi)",
+          "level": 2
+        },
+        {
+          "kode": "190",
+          "kode_lengkap": "VS.190",
+          "uraian": "Koordinasi Intern/Ekstern",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "VS.200",
+          "uraian": "PELATIHAN/UJICOBA",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "VS.210",
+          "uraian": "Pelatihan Instruktur",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "VS.220",
+          "uraian": "Pelatihan Petugas",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "VS.230",
+          "uraian": "Pelatihan Petugas Pengolahan",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "VS.240",
+          "uraian": "Perancangan Tabel",
+          "level": 2
+        },
+        {
+          "kode": "250",
+          "kode_lengkap": "VS.250",
+          "uraian": "Pelaksanaan Ujicoba Kuesioner survei (meliputi reliabilitas kuesioner dan sistem pengolahan)",
+          "level": 2
+        },
+        {
+          "kode": "260",
+          "kode_lengkap": "VS.260",
+          "uraian": "Pelaksanaan Ujicoba Kuesioner Metodologi survei (meliputi ujicoba pelaksanaan pencacahan, organisasi dan jumlah sampel)",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "VS.300",
+          "uraian": "PELAKSANAAN LAPANGAN",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "VS.310",
+          "uraian": "Listing",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "VS.320",
+          "uraian": "Pemilihan Sampel",
+          "level": 2
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "VS.330",
+          "uraian": "Pengumpulan Data",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "VS.340",
+          "uraian": "Pemeriksaan Data",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "VS.350",
+          "uraian": "Pengawasan Lapangan",
+          "level": 2
+        },
+        {
+          "kode": "360",
+          "kode_lengkap": "VS.360",
+          "uraian": "Monitoring Kualitas",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "VS.400",
+          "uraian": "PENGOLAHAN",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "VS.410",
+          "uraian": "Pengelolaan Dokumen (penerimaan/pengiriman, pengelompokkan/batching)",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "VS.420",
+          "uraian": "Pemeriksaan Dokumen dan Pengkodean (editing/coding)",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "VS.430",
+          "uraian": "Perekaman Data (entri/scanner)",
+          "level": 2
+        },
+        {
+          "kode": "440",
+          "kode_lengkap": "VS.440",
+          "uraian": "Tabulasi Data",
+          "level": 2
+        },
+        {
+          "kode": "450",
+          "kode_lengkap": "VS.450",
+          "uraian": "Pemeriksaan Tabulasi",
+          "level": 2
+        },
+        {
+          "kode": "460",
+          "kode_lengkap": "VS.460",
+          "uraian": "Laporan Konsistensi Tabulasi",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "VS.500",
+          "uraian": "ANALISIS DAN PENYAJIAN HASIL SURVEI",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "VS.510",
+          "uraian": "Pembahasan Angka Hasil Pengolahan",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "VS.520",
+          "uraian": "Penyusunan Angka Sementara",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "VS.530",
+          "uraian": "Penyusunan Angka Proyeksi/Ramalan",
+          "level": 2
+        },
+        {
+          "kode": "540",
+          "kode_lengkap": "VS.540",
+          "uraian": "Penyusunan Angka Tetap",
+          "level": 2
+        },
+        {
+          "kode": "550",
+          "kode_lengkap": "VS.550",
+          "uraian": "Penyusunan/Pembahasan Draft Publikasi",
+          "level": 2
+        },
+        {
+          "kode": "560",
+          "kode_lengkap": "VS.560",
+          "uraian": "Analisis Data Survei",
+          "level": 2
+        },
+        {
+          "kode": "570",
+          "kode_lengkap": "VS.570",
+          "uraian": "Penyusunan Diseminasi Hasil Survei",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "VS.600",
+          "uraian": "DISEMINASI HASIL SURVEI",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "VS.610",
+          "uraian": "Penyusunan bahan Diseminasi (Leaflet, booklet, Website, Penyusunan CD dan sejenisnya)",
+          "level": 2
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "VS.620",
+          "uraian": "Sosialisasi hasil Survei melalui berbagai Media",
+          "level": 2
+        },
+        {
+          "kode": "630",
+          "kode_lengkap": "VS.630",
+          "uraian": "Layanan Promosi Statistik",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "KS",
+      "nama": "KONSOLIDASI DATA STATISTIK",
+      "deskripsi": "Kompilasi data, analisis data, dan penyusunan publikasi statistik",
+      "kategori": "SUBSTANTIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "KS.000",
+          "uraian": "KOMPILASI DATA",
+          "level": 1
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "KS.100",
+          "uraian": "ANALISIS DATA",
+          "level": 1
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "KS.200",
+          "uraian": "PENYUSUNAN PUBLIKASI",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "ES",
+      "nama": "EVALUASI DAN PELAPORAN SENSUS, SURVEI DAN KONSOLIDASI DATA",
+      "deskripsi": "Evaluasi dan pelaporan sensus, survei, dan konsolidasi data statistik",
+      "kategori": "SUBSTANTIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "ES.000",
+          "uraian": "Evaluasi dan Pelaporan Sensus, Survei dan Konsolidasi Data",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "KU",
+      "nama": "KEUANGAN",
+      "deskripsi": "Pengelolaan anggaran, perbendaharaan, pengeluaran, verifikasi, pelaporan, dan pertanggungjawaban keuangan",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "KU.000",
+          "uraian": "PELAKSANAAN ANGGARAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "KU.010",
+          "uraian": "Ketentuan/Peraturan Menteri Keuangan Menyangkut Pelaksanaan dan Penatausahaan",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "KU.100",
+          "uraian": "REALISASI PENDAPATAN/PENERIMAAN NEGARA",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "KU.110",
+          "uraian": "Surat Setoran Pajak (SSP)",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "KU.120",
+          "uraian": "Surat Setoran Bukan Pajak (SSBP)",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "KU.130",
+          "uraian": "Bukti Penerimaan Bukan Pajak (PNBP)",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "KU.140",
+          "uraian": "Dana Bagi Hasil yang bersumber dari Pajak",
+          "level": 2
+        },
+        {
+          "kode": "141",
+          "kode_lengkap": "KU.141",
+          "uraian": "Pajak Bumi Bangunan",
+          "level": 3
+        },
+        {
+          "kode": "142",
+          "kode_lengkap": "KU.142",
+          "uraian": "Bea Perolehan Hak Atas Tanah dan Bangunan (BPHTB)",
+          "level": 3
+        },
+        {
+          "kode": "143",
+          "kode_lengkap": "KU.143",
+          "uraian": "Pajak Penghasilan (PPh) Pasal 21, 25 dan 29",
+          "level": 3
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "KU.150",
+          "uraian": "Bukti Setor Sisa Anggaran Lebih atau Bukti Setor Pengembalian Belanja (SSPB)",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "KU.160",
+          "uraian": "Bunga dan/atau Jasa Giro pada Bank",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "KU.170",
+          "uraian": "Piutang Negara",
+          "level": 2
+        },
+        {
+          "kode": "180",
+          "kode_lengkap": "KU.180",
+          "uraian": "Pengelolaan Investasi dan Penyertaan Modal",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "KU.200",
+          "uraian": "PENGELOLAAN PERBENDAHARAAN",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "KU.210",
+          "uraian": "Pejabat Penguji dan Penandatanganan SPM",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "KU.220",
+          "uraian": "Bendahara Penerimaan",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "KU.230",
+          "uraian": "Bendahara Pengeluaran",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "KU.240",
+          "uraian": "Kartu Pengawasan Pembayaran Penghasilan Pegawai (KP4)",
+          "level": 2
+        },
+        {
+          "kode": "250",
+          "kode_lengkap": "KU.250",
+          "uraian": "Pengembalian Belanja",
+          "level": 2
+        },
+        {
+          "kode": "260",
+          "kode_lengkap": "KU.260",
+          "uraian": "Pembukuan Anggaran",
+          "level": 2
+        },
+        {
+          "kode": "261",
+          "kode_lengkap": "KU.261",
+          "uraian": "Buku Kas Umum (BKU)",
+          "level": 3
+        },
+        {
+          "kode": "262",
+          "kode_lengkap": "KU.262",
+          "uraian": "Buku Kas Pembantu",
+          "level": 3
+        },
+        {
+          "kode": "263",
+          "kode_lengkap": "KU.263",
+          "uraian": "Kartu Realisasi Anggaran dan Pengawasan Realisasi Anggaran",
+          "level": 3
+        },
+        {
+          "kode": "270",
+          "kode_lengkap": "KU.270",
+          "uraian": "Berita Acara Pemeriksaan Kas",
+          "level": 2
+        },
+        {
+          "kode": "280",
+          "kode_lengkap": "KU.280",
+          "uraian": "Daftar Gaji/Kartu Gaji",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "KU.300",
+          "uraian": "PENGELUARAN ANGGARAN (SPP-GU, SPP-LS, SPP-UP, SPP-TUP, SPM, SP2D, Juklak pengelolaan APBN)",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "KU.310",
+          "uraian": "Belanja Bahan",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "KU.320",
+          "uraian": "Belanja Barang",
+          "level": 2
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "KU.330",
+          "uraian": "Belanja Jasa (Konsultan, Profesi)",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "KU.340",
+          "uraian": "Belanja Perjalanan",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "KU.350",
+          "uraian": "Belanja Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "360",
+          "kode_lengkap": "KU.360",
+          "uraian": "Belanja Paket Meeting Dalam Kota",
+          "level": 2
+        },
+        {
+          "kode": "370",
+          "kode_lengkap": "KU.370",
+          "uraian": "Belanja Paket Meeting Luar Kota",
+          "level": 2
+        },
+        {
+          "kode": "380",
+          "kode_lengkap": "KU.380",
+          "uraian": "Belanja Akun Kombinasi",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "KU.400",
+          "uraian": "VERIFIKASI ANGGARAN",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "KU.410",
+          "uraian": "Surat Permintaan Pembayaran (SPP) beserta lampirannya",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "KU.420",
+          "uraian": "Surat Perintah Membayar (SPM), Surat Perintah Pencairan Dana (SP2D)",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "KU.500",
+          "uraian": "PELAPORAN",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "KU.510",
+          "uraian": "Akuntansi Keuangan",
+          "level": 2
+        },
+        {
+          "kode": "511",
+          "kode_lengkap": "KU.511",
+          "uraian": "Berita Acara Pemeriksaan Kas",
+          "level": 3
+        },
+        {
+          "kode": "512",
+          "kode_lengkap": "KU.512",
+          "uraian": "Kas/Register Penutupan Kas",
+          "level": 3
+        },
+        {
+          "kode": "513",
+          "kode_lengkap": "KU.513",
+          "uraian": "Laporan Pendapatan Negara",
+          "level": 3
+        },
+        {
+          "kode": "514",
+          "kode_lengkap": "KU.514",
+          "uraian": "Arsip Data Komputer (ADK)",
+          "level": 3
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "KU.520",
+          "uraian": "Pengumpulan, Pemantauan, Evaluasi dan Laporan Keuangan",
+          "level": 2
+        },
+        {
+          "kode": "521",
+          "kode_lengkap": "KU.521",
+          "uraian": "Keadaan Kredit Anggaran (LKKA) Bulanan/Triwulanan/Semesteran (LRA, Neraca, Laporan Arus Kas, CALK)",
+          "level": 3
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "KU.530",
+          "uraian": "Rekonsiliasi Data Laporan Keuangan",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "KU.600",
+          "uraian": "BANTUAN PINJAMAN LUAR NEGERI",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "KU.610",
+          "uraian": "Permohonan Pinjaman Luar Negeri (Blue Book)",
+          "level": 2
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "KU.620",
+          "uraian": "Dokumen Kesanggupan negara donor (Gray Book)",
+          "level": 2
+        },
+        {
+          "kode": "630",
+          "kode_lengkap": "KU.630",
+          "uraian": "Memorandum of Understanding (MOU) dan dokumen sejenisnya",
+          "level": 2
+        },
+        {
+          "kode": "640",
+          "kode_lengkap": "KU.640",
+          "uraian": "Loan Agreement Pinjaman/Hibah Luar Negeri (PHLN), legal opinion, surat-menyurat dengan lender, konsultan",
+          "level": 2
+        },
+        {
+          "kode": "650",
+          "kode_lengkap": "KU.650",
+          "uraian": "Alokasi dan Relokasi Penggunaan Dana Pinjaman/Hibah Luar Negeri",
+          "level": 2
+        },
+        {
+          "kode": "660",
+          "kode_lengkap": "KU.660",
+          "uraian": "Penarikan Dana Bantuan Luar Negeri (BLN)",
+          "level": 2
+        },
+        {
+          "kode": "661",
+          "kode_lengkap": "KU.661",
+          "uraian": "Aplikasi Penarikan Dana Bantuan Luar Negeri (BLN) berikut lampirannya (Reimbursement, Direct Payment, L/C, Special Account)",
+          "level": 3
+        },
+        {
+          "kode": "662",
+          "kode_lengkap": "KU.662",
+          "uraian": "Otorisasi Penarikan Dana (Payment Advice)",
+          "level": 3
+        },
+        {
+          "kode": "663",
+          "kode_lengkap": "KU.663",
+          "uraian": "Replenishment (permintaan penarikan dana dari negara donor: NOL, Notification of Contract, WA, SE)",
+          "level": 3
+        },
+        {
+          "kode": "670",
+          "kode_lengkap": "KU.670",
+          "uraian": "Realisasi Pencairan Dana Bantuan Luar Negeri (SP2D, SPM, SPP, Kontrak, BA)",
+          "level": 2
+        },
+        {
+          "kode": "680",
+          "kode_lengkap": "KU.680",
+          "uraian": "Ketentuan/Peraturan yang Menyangkut Bantuan/Pinjaman Luar Negeri",
+          "level": 2
+        },
+        {
+          "kode": "690",
+          "kode_lengkap": "KU.690",
+          "uraian": "Laporan-Laporan Pelaksanaan Bantuan/Pinjaman Luar Negeri",
+          "level": 2
+        },
+        {
+          "kode": "691",
+          "kode_lengkap": "KU.691",
+          "uraian": "Staff Appraisal Report",
+          "level": 3
+        },
+        {
+          "kode": "692",
+          "kode_lengkap": "KU.692",
+          "uraian": "Report/Laporan (Progress Report, Monthly Report, Quarterly Report)",
+          "level": 3
+        },
+        {
+          "kode": "693",
+          "kode_lengkap": "KU.693",
+          "uraian": "Laporan Hutang Negara (Laporan Pembayaran Hutang Negara, Laporan Posisi Hutang Negara)",
+          "level": 3
+        },
+        {
+          "kode": "694",
+          "kode_lengkap": "KU.694",
+          "uraian": "Completion Report/Annual Report",
+          "level": 3
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "KU.700",
+          "uraian": "PENGELOLA APBN/DANA PINJAMAN/HIBAH LUAR NEGERI (PHLN)",
+          "level": 1
+        },
+        {
+          "kode": "710",
+          "kode_lengkap": "KU.710",
+          "uraian": "Keputusan Kepala BPS tentang Penetapan Pengelola APBN/PHLN",
+          "level": 2
+        },
+        {
+          "kode": "711",
+          "kode_lengkap": "KU.711",
+          "uraian": "Kuasa Pengguna Anggaran (KPA), Pejabat Pembuat Komitmen (PPK)",
+          "level": 3
+        },
+        {
+          "kode": "712",
+          "kode_lengkap": "KU.712",
+          "uraian": "Pejabat Pembuat Daftar Gaji",
+          "level": 3
+        },
+        {
+          "kode": "713",
+          "kode_lengkap": "KU.713",
+          "uraian": "Penandatangan SPM",
+          "level": 3
+        },
+        {
+          "kode": "714",
+          "kode_lengkap": "KU.714",
+          "uraian": "Bendahara Penerimaan/Pengeluaran, Pengelola Barang",
+          "level": 3
+        },
+        {
+          "kode": "800",
+          "kode_lengkap": "KU.800",
+          "uraian": "SISTEM AKUNTANSI INSTANSI (SAI)",
+          "level": 1
+        },
+        {
+          "kode": "810",
+          "kode_lengkap": "KU.810",
+          "uraian": "Manual Implementasi Sistem Akuntansi Instansi (SAI)",
+          "level": 2
+        },
+        {
+          "kode": "820",
+          "kode_lengkap": "KU.820",
+          "uraian": "Arsip Data Komputer dan Berita Acara Rekonsiliasi",
+          "level": 2
+        },
+        {
+          "kode": "830",
+          "kode_lengkap": "KU.830",
+          "uraian": "Daftar Transaksi (DT), Pengeluaran (PK), Penerimaan (PN), Dokumen Sumber (DS), Bukti Jurnal (BJ), STS, SSBP, SP2D, SPM dalam SPDR",
+          "level": 2
+        },
+        {
+          "kode": "840",
+          "kode_lengkap": "KU.840",
+          "uraian": "Listing (Daftar Rekaman Penerimaan) Buku Temuan dan Tindakan Lain (SAI)",
+          "level": 2
+        },
+        {
+          "kode": "850",
+          "kode_lengkap": "KU.850",
+          "uraian": "Laporan Realisasi Bulanan SAI",
+          "level": 2
+        },
+        {
+          "kode": "860",
+          "kode_lengkap": "KU.860",
+          "uraian": "Laporan Realisasi Triwulanan SAI dari Unit Akuntansi Wilayah (UAW) dan Gabungan semua UAW/UAKPI",
+          "level": 2
+        },
+        {
+          "kode": "900",
+          "kode_lengkap": "KU.900",
+          "uraian": "PERTANGGUNGJAWABAN KEUANGAN NEGARA",
+          "level": 1
+        },
+        {
+          "kode": "910",
+          "kode_lengkap": "KU.910",
+          "uraian": "Laporan Hasil Pemeriksaan atas Laporan Keuangan oleh BPK RI",
+          "level": 2
+        },
+        {
+          "kode": "920",
+          "kode_lengkap": "KU.920",
+          "uraian": "Hasil Pengawasan dan Pemeriksaan Internal",
+          "level": 2
+        },
+        {
+          "kode": "930",
+          "kode_lengkap": "KU.930",
+          "uraian": "Laporan Aparat Pemeriksa Fungsional",
+          "level": 2
+        },
+        {
+          "kode": "931",
+          "kode_lengkap": "KU.931",
+          "uraian": "Laporan Hasil Pemeriksaan (LHP)",
+          "level": 3
+        },
+        {
+          "kode": "932",
+          "kode_lengkap": "KU.932",
+          "uraian": "Memorandum Hasil Pemeriksaan (MHP)",
+          "level": 3
+        },
+        {
+          "kode": "933",
+          "kode_lengkap": "KU.933",
+          "uraian": "Tindak Lanjut/Tanggapan LHP",
+          "level": 3
+        },
+        {
+          "kode": "940",
+          "kode_lengkap": "KU.940",
+          "uraian": "Dokumentasi Penyelesaian Keuangan Negara",
+          "level": 2
+        },
+        {
+          "kode": "941",
+          "kode_lengkap": "KU.941",
+          "uraian": "Tuntutan Perbendaharaan",
+          "level": 3
+        },
+        {
+          "kode": "942",
+          "kode_lengkap": "KU.942",
+          "uraian": "Tuntutan Ganti Rugi",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "kode": "KP",
+      "nama": "KEPEGAWAIAN",
+      "deskripsi": "Formasi, pengadaan, mitra statistik, pembinaan karir, mutasi, administrasi, cuti, kesejahteraan, dan pensiun pegawai",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "KP.000",
+          "uraian": "FORMASI PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "KP.010",
+          "uraian": "Usulan dari Unit Kerja",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "KP.020",
+          "uraian": "Usulan Permintaan Formasi kepada Menpan dan Kepala BKN",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "KP.030",
+          "uraian": "Persetujuan Menpan",
+          "level": 2
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "KP.040",
+          "uraian": "Penetapan Formasi",
+          "level": 2
+        },
+        {
+          "kode": "050",
+          "kode_lengkap": "KP.050",
+          "uraian": "Penetapan Formasi Khusus",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "KP.100",
+          "uraian": "PENGADAAN DAN PENGANGKATAN PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "KP.110",
+          "uraian": "Proses Penerimaan Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "111",
+          "kode_lengkap": "KP.111",
+          "uraian": "Pengumuman",
+          "level": 3
+        },
+        {
+          "kode": "112",
+          "kode_lengkap": "KP.112",
+          "uraian": "Seleksi Administrasi",
+          "level": 3
+        },
+        {
+          "kode": "113",
+          "kode_lengkap": "KP.113",
+          "uraian": "Pemanggilan Peserta Tes",
+          "level": 3
+        },
+        {
+          "kode": "114",
+          "kode_lengkap": "KP.114",
+          "uraian": "Pelaksanaan Ujian (tertulis, psikotes, wawancara)",
+          "level": 3
+        },
+        {
+          "kode": "115",
+          "kode_lengkap": "KP.115",
+          "uraian": "Keputusan Hasil Ujian",
+          "level": 3
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "KP.120",
+          "uraian": "Penetapan Pengumuman Kelulusan",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "KP.130",
+          "uraian": "Berkas Lamaran yang Tidak Diterima",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "KP.140",
+          "uraian": "Nota Usul dan Kelengkapan Penetapan NIP",
+          "level": 2
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "KP.150",
+          "uraian": "Nota Usul Pengangkatan CPNS menjadi PNS",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "KP.160",
+          "uraian": "Nota Usul Pengangkatan CPNS menjadi PNS Lebih 2 Tahun",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "KP.170",
+          "uraian": "SK CPNS/PNS Kolektif",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "KP.200",
+          "uraian": "BERKAS PEGAWAI TIDAK TETAP/MITRA STATISTIK",
+          "level": 1
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "KP.300",
+          "uraian": "PEMBINAAN KARIR PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "KP.310",
+          "uraian": "Diklat Kursus/Tugas Belajar/Ujian Dinas/Izin Belajar Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "311",
+          "kode_lengkap": "KP.311",
+          "uraian": "Surat Perintah/Surat Tugas/SK/Surat Izin",
+          "level": 3
+        },
+        {
+          "kode": "312",
+          "kode_lengkap": "KP.312",
+          "uraian": "Laporan Kegiatan Pengembangan Diri",
+          "level": 3
+        },
+        {
+          "kode": "313",
+          "kode_lengkap": "KP.313",
+          "uraian": "Surat Tanda Tamat Pendidikan dan Pelatihan",
+          "level": 3
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "KP.320",
+          "uraian": "Ujian Kompetensi",
+          "level": 2
+        },
+        {
+          "kode": "321",
+          "kode_lengkap": "KP.321",
+          "uraian": "Assessment Tes Pegawai",
+          "level": 3
+        },
+        {
+          "kode": "322",
+          "kode_lengkap": "KP.322",
+          "uraian": "Pemetaan/Mapping Talent Pegawai",
+          "level": 3
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "KP.330",
+          "uraian": "Daftar Penilaian Pelaksanaan Pekerjaan (DP3) dan Sasaran Kinerja Pegawai (SKP)",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "KP.340",
+          "uraian": "Pakta Integritas Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "KP.350",
+          "uraian": "Laporan Hasil Kekayaan Penyelenggaraan Negara (LHKPN)",
+          "level": 2
+        },
+        {
+          "kode": "360",
+          "kode_lengkap": "KP.360",
+          "uraian": "Daftar Usul Penetapan Angka Kredit Fungsional",
+          "level": 2
+        },
+        {
+          "kode": "370",
+          "kode_lengkap": "KP.370",
+          "uraian": "Disiplin Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "371",
+          "kode_lengkap": "KP.371",
+          "uraian": "Daftar Hadir",
+          "level": 3
+        },
+        {
+          "kode": "372",
+          "kode_lengkap": "KP.372",
+          "uraian": "Rekapitulasi Daftar Hadir",
+          "level": 3
+        },
+        {
+          "kode": "380",
+          "kode_lengkap": "KP.380",
+          "uraian": "Berkas Hukuman Disiplin",
+          "level": 2
+        },
+        {
+          "kode": "390",
+          "kode_lengkap": "KP.390",
+          "uraian": "Penghargaan dan Tanda Jasa (Satya Lencana/Bintang Jasa)",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "KP.400",
+          "uraian": "PENYELESAIAN PENGELOLAAN KEBERATAN PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "KP.500",
+          "uraian": "MUTASI PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "KP.510",
+          "uraian": "Alih Status, Pindah Instansi, Pindah Wilayah Kerja, Diperbantukan, Dipekerjakan, Penugasan Sementara, Mutasi Antar Perwakilan, Mutasi Antar Unit",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "KP.520",
+          "uraian": "Nota Persetujuan/Pertimbangan Kepala BKN",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "KP.530",
+          "uraian": "Mutasi Keluarga",
+          "level": 2
+        },
+        {
+          "kode": "531",
+          "kode_lengkap": "KP.531",
+          "uraian": "Surat Izin Pernikahan/Perceraian",
+          "level": 3
+        },
+        {
+          "kode": "532",
+          "kode_lengkap": "KP.532",
+          "uraian": "Surat Penolakan Izin Pernikahan/Perceraian",
+          "level": 3
+        },
+        {
+          "kode": "533",
+          "kode_lengkap": "KP.533",
+          "uraian": "Akte Nikah/Cerai",
+          "level": 3
+        },
+        {
+          "kode": "534",
+          "kode_lengkap": "KP.534",
+          "uraian": "Surat Keterangan Meninggal Dunia",
+          "level": 3
+        },
+        {
+          "kode": "540",
+          "kode_lengkap": "KP.540",
+          "uraian": "Usul Kenaikan Pangkat/Golongan/Jabatan",
+          "level": 2
+        },
+        {
+          "kode": "550",
+          "kode_lengkap": "KP.550",
+          "uraian": "Usul Pengangkatan dan Pemberhentian dalam Jabatan Struktural/Fungsional",
+          "level": 2
+        },
+        {
+          "kode": "560",
+          "kode_lengkap": "KP.560",
+          "uraian": "Usul Penetapan Perubahan Data Dasar/Status/Kedudukan Hukum Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "570",
+          "kode_lengkap": "KP.570",
+          "uraian": "Peninjauan Masa Kerja",
+          "level": 2
+        },
+        {
+          "kode": "580",
+          "kode_lengkap": "KP.580",
+          "uraian": "Berkas Baperjakat",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "KP.600",
+          "uraian": "ADMINISTRASI PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "KP.610",
+          "uraian": "Dokumentasi Identitas Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "611",
+          "kode_lengkap": "KP.611",
+          "uraian": "Usul Penetapan Karpeg/KPE/Karis/Karsu",
+          "level": 3
+        },
+        {
+          "kode": "612",
+          "kode_lengkap": "KP.612",
+          "uraian": "Keanggotaan Organisasi Profesi/Kedinasan",
+          "level": 3
+        },
+        {
+          "kode": "613",
+          "kode_lengkap": "KP.613",
+          "uraian": "Laporan Pajak Penghasilan Pribadi (LP2P)",
+          "level": 3
+        },
+        {
+          "kode": "614",
+          "kode_lengkap": "KP.614",
+          "uraian": "Keterangan Penerimaan Penghasilan Pegawai (KP4)",
+          "level": 3
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "KP.620",
+          "uraian": "Berkas Kepegawaian dan Daftar Urut Kepangkatan (DUK)",
+          "level": 2
+        },
+        {
+          "kode": "630",
+          "kode_lengkap": "KP.630",
+          "uraian": "Berkas Perorangan Pegawai Negeri Sipil (Nota NIP, SK CPNS/PNS, SK Kenaikan Pangkat, SK Jabatan, SK Mutasi, SK Cuti, dll.)",
+          "level": 2
+        },
+        {
+          "kode": "640",
+          "kode_lengkap": "KP.640",
+          "uraian": "Berkas Perseorangan Pejabat Negara",
+          "level": 2
+        },
+        {
+          "kode": "641",
+          "kode_lengkap": "KP.641",
+          "uraian": "Kepala BPS",
+          "level": 3
+        },
+        {
+          "kode": "642",
+          "kode_lengkap": "KP.642",
+          "uraian": "Pejabat Negara Lain yang ditentukan oleh Undang-Undang",
+          "level": 3
+        },
+        {
+          "kode": "650",
+          "kode_lengkap": "KP.650",
+          "uraian": "Surat Perintah Dinas/Surat Tugas",
+          "level": 2
+        },
+        {
+          "kode": "660",
+          "kode_lengkap": "KP.660",
+          "uraian": "Berkas Cuti Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "661",
+          "kode_lengkap": "KP.661",
+          "uraian": "Cuti Sakit",
+          "level": 3
+        },
+        {
+          "kode": "662",
+          "kode_lengkap": "KP.662",
+          "uraian": "Cuti Bersalin",
+          "level": 3
+        },
+        {
+          "kode": "663",
+          "kode_lengkap": "KP.663",
+          "uraian": "Cuti Tahunan",
+          "level": 3
+        },
+        {
+          "kode": "664",
+          "kode_lengkap": "KP.664",
+          "uraian": "Cuti Alasan Penting",
+          "level": 3
+        },
+        {
+          "kode": "665",
+          "kode_lengkap": "KP.665",
+          "uraian": "Cuti Luar Tanggungan Negara (CLTN)",
+          "level": 3
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "KP.700",
+          "uraian": "KESEJAHTERAAN PEGAWAI",
+          "level": 1
+        },
+        {
+          "kode": "710",
+          "kode_lengkap": "KP.710",
+          "uraian": "Berkas Tentang Layanan Tunjangan/Gaji",
+          "level": 2
+        },
+        {
+          "kode": "720",
+          "kode_lengkap": "KP.720",
+          "uraian": "Berkas Tentang Layanan Pemeliharaan Kesehatan Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "730",
+          "kode_lengkap": "KP.730",
+          "uraian": "Berkas Tentang Layanan Asuransi Pegawai",
+          "level": 2
+        },
+        {
+          "kode": "740",
+          "kode_lengkap": "KP.740",
+          "uraian": "Berkas Tentang Layanan Bantuan Sosial",
+          "level": 2
+        },
+        {
+          "kode": "750",
+          "kode_lengkap": "KP.750",
+          "uraian": "Berkas Tentang Layanan Olahraga Dan Rekreasi",
+          "level": 2
+        },
+        {
+          "kode": "760",
+          "kode_lengkap": "KP.760",
+          "uraian": "Berkas Tentang Layanan Pengurusan Jenazah",
+          "level": 2
+        },
+        {
+          "kode": "770",
+          "kode_lengkap": "KP.770",
+          "uraian": "Berkas Tentang Layanan Organisasi Non Kedinasan (Korpri, Dharma Wanita, Koperasi)",
+          "level": 2
+        },
+        {
+          "kode": "800",
+          "kode_lengkap": "KP.800",
+          "uraian": "PEMBERHENTIAN PEGAWAI TANPA HAK PENSIUN",
+          "level": 1
+        },
+        {
+          "kode": "900",
+          "kode_lengkap": "KP.900",
+          "uraian": "USUL PEMBERHENTIAN DAN PENETAPAN PENSIUN PEGAWAI/JANDA/DUDA & PNS YANG TEWAS",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "PR",
+      "nama": "PERENCANAAN",
+      "deskripsi": "Kebijakan pembangunan, penyusunan rencana, program kerja tahunan, RAPBN/APBN, standar harga, laporan (LAKIP/berkala), dan evaluasi program",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "PR.000",
+          "uraian": "POKOK-POKOK KEBIJAKAN DAN STRATEGI PEMBANGUNAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "PR.010",
+          "uraian": "Pengumpulan Data",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "PR.020",
+          "uraian": "Rencana Pembangunan Jangka Panjang (RPJP)",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "PR.030",
+          "uraian": "Rencana Pembangunan Jangka Menengah (RPJM) / Renstra",
+          "level": 2
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "PR.040",
+          "uraian": "Rencana Kerja Pemerintah (RKP)",
+          "level": 2
+        },
+        {
+          "kode": "050",
+          "kode_lengkap": "PR.050",
+          "uraian": "Penyelenggaraan Musyawarah Perencanaan Pembangunan (Musrenbang)",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "PR.100",
+          "uraian": "PENYUSUNAN RENCANA",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "PR.110",
+          "uraian": "Rencana Kegiatan Teknis",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "PR.120",
+          "uraian": "Rencana Kegiatan Non Teknis",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "PR.130",
+          "uraian": "Keterpaduan Rencana Teknis dan Non Teknis",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "PR.200",
+          "uraian": "PROGRAM KERJA TAHUNAN",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "PR.210",
+          "uraian": "Usulan Unit Kerja beserta data pendukungnya",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "PR.220",
+          "uraian": "Program Kerja Tahunan Unit Kerja",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "PR.230",
+          "uraian": "Program Kerja Tahunan Instansi/Lembaga",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "PR.300",
+          "uraian": "RENCANA ANGGARAN PENDAPATAN DAN BELANJA NEGARA (RAPBN)",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "PR.310",
+          "uraian": "Penyusunan RAPBN",
+          "level": 2
+        },
+        {
+          "kode": "311",
+          "kode_lengkap": "PR.311",
+          "uraian": "Arah kebijakan Umum, Strategi, Prioritas dan Renstra (Rencana Kerja, Rencana Kerja Pemerintah)",
+          "level": 3
+        },
+        {
+          "kode": "312",
+          "kode_lengkap": "PR.312",
+          "uraian": "Rencana Kerja dan Anggaran Kementerian/Lembaga (RKAKL)",
+          "level": 3
+        },
+        {
+          "kode": "313",
+          "kode_lengkap": "PR.313",
+          "uraian": "Rencana Satuan Anggaran Per Satuan Kerja (SAPSK), Satuan Rincian Alokasi Anggaran (SRAA)",
+          "level": 3
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "PR.320",
+          "uraian": "Penyampaian APBN kepada DPR RI",
+          "level": 2
+        },
+        {
+          "kode": "321",
+          "kode_lengkap": "PR.321",
+          "uraian": "Nota Keuangan pemerintah dan Rancangan Undang-Undang RAPBN",
+          "level": 3
+        },
+        {
+          "kode": "322",
+          "kode_lengkap": "PR.322",
+          "uraian": "Pembahasan RAPBN oleh Komisi DPR RI",
+          "level": 3
+        },
+        {
+          "kode": "323",
+          "kode_lengkap": "PR.323",
+          "uraian": "Risalah Rapat Dengar Pendapat dengan DPR RI",
+          "level": 3
+        },
+        {
+          "kode": "324",
+          "kode_lengkap": "PR.324",
+          "uraian": "Nota Jawaban DPR RI",
+          "level": 3
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "PR.330",
+          "uraian": "Undang-Undang Anggaran Pendapatan dan Belanja Negara (APBN) dan Rencana Pembangunan Tahunan (REPETA)",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "PR.400",
+          "uraian": "PENYUSUNAN ANGGARAN PENDAPATAN NEGARA (APBN)",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "PR.410",
+          "uraian": "Ketetapan Pagu Indikatif/Pagu Sementara",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "PR.420",
+          "uraian": "Ketetapan Pagu Definitif",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "PR.430",
+          "uraian": "Rencana Kerja Anggaran (RKA) Lembaga Negara dan Badan Pemerintah (LNBP)",
+          "level": 2
+        },
+        {
+          "kode": "440",
+          "kode_lengkap": "PR.440",
+          "uraian": "Daftar Isian Pelaksanaan Anggaran (DIPA) dan Revisinya",
+          "level": 2
+        },
+        {
+          "kode": "450",
+          "kode_lengkap": "PR.450",
+          "uraian": "Petunjuk Operasional Kegiatan (POK) dan Revisinya",
+          "level": 2
+        },
+        {
+          "kode": "460",
+          "kode_lengkap": "PR.460",
+          "uraian": "Petunjuk Teknis Tata Laksana Keterpaduan Kegiatan dan Pengelolaan Anggaran",
+          "level": 2
+        },
+        {
+          "kode": "470",
+          "kode_lengkap": "PR.470",
+          "uraian": "Target Penerimaan Negara Bukan Pajak",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "PR.500",
+          "uraian": "PENYUSUNAN STANDAR HARGA MONITORING PROGRAM",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "PR.510",
+          "uraian": "Pedoman Pengumpulan dan Pengolahan Data Standar Harga",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "PR.520",
+          "uraian": "Pedoman Teknis Monitoring Program dan Kegiatan",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "PR.530",
+          "uraian": "Pedoman Teknis Evaluasi dan Pelaporan Program",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "PR.600",
+          "uraian": "LAPORAN",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "PR.610",
+          "uraian": "Laporan Khusus",
+          "level": 2
+        },
+        {
+          "kode": "611",
+          "kode_lengkap": "PR.611",
+          "uraian": "Pemantauan Prioritas",
+          "level": 3
+        },
+        {
+          "kode": "612",
+          "kode_lengkap": "PR.612",
+          "uraian": "Laporan Pelaksanaan Kegiatan Atas Permintaan Eksternal",
+          "level": 3
+        },
+        {
+          "kode": "613",
+          "kode_lengkap": "PR.613",
+          "uraian": "Laporan Atas Pelaksanaan Kegiatan/Program Tertentu",
+          "level": 3
+        },
+        {
+          "kode": "614",
+          "kode_lengkap": "PR.614",
+          "uraian": "Rapat Dengar Pendapat dengan DPR RI",
+          "level": 3
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "PR.620",
+          "uraian": "Laporan Progress Report",
+          "level": 2
+        },
+        {
+          "kode": "630",
+          "kode_lengkap": "PR.630",
+          "uraian": "Laporan Akuntabilitas Kinerja Instansi Pemerintah (LAKIP)",
+          "level": 2
+        },
+        {
+          "kode": "640",
+          "kode_lengkap": "PR.640",
+          "uraian": "Laporan Berkala (harian, mingguan, bulanan, triwulanan, semesteran, tahunan)",
+          "level": 2
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "PR.700",
+          "uraian": "EVALUASI PROGRAM",
+          "level": 1
+        },
+        {
+          "kode": "710",
+          "kode_lengkap": "PR.710",
+          "uraian": "Evaluasi Program Unit Kerja",
+          "level": 2
+        },
+        {
+          "kode": "720",
+          "kode_lengkap": "PR.720",
+          "uraian": "Evaluasi Program Lembaga/Instansi",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "HK",
+      "nama": "HUKUM",
+      "deskripsi": "Program legislasi, peraturan, keputusan, instruksi/surat edaran, surat perintah, pedoman, MoU, dokumentasi hukum, dan sengketa hukum",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "HK.000",
+          "uraian": "PROGRAM LEGISLASI",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "HK.010",
+          "uraian": "Bahan/Materi Program Legislasi Nasional dan Instansi",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "HK.020",
+          "uraian": "Program Legislasi Lembaga/Instansi",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "HK.100",
+          "uraian": "PERATURAN PIMPINAN LEMBAGA/INSTANSI (Termasuk rancangan awal sampai rancangan akhir dan telaah hukum)",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "HK.110",
+          "uraian": "Peraturan Kepala BPS",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "HK.200",
+          "uraian": "KEPUTUSAN/KETETAPAN PIMPINAN LEMBAGA/INSTANSI (Termasuk rancangan awal sampai rancangan akhir dan telaah hukum)",
+          "level": 1
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "HK.300",
+          "uraian": "INSTRUKSI/SURAT EDARAN (Termasuk rancangan awal sampai rancangan akhir dan telaah hukum)",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "HK.310",
+          "uraian": "Instruksi/Surat Edaran Kepala BPS",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "HK.320",
+          "uraian": "Instruksi/Surat Edaran Pejabat Tinggi Madya dan Pejabat Tinggi Pratama",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "HK.400",
+          "uraian": "SURAT PERINTAH",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "HK.410",
+          "uraian": "Surat Perintah Kepala BPS",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "HK.420",
+          "uraian": "Surat Perintah Pejabat Madya",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "HK.430",
+          "uraian": "Surat Perintah Pejabat Pratama",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "HK.500",
+          "uraian": "PEDOMAN (Standar/Pedoman/Prosedur Kerja/Juklak/Juknis Nasional/Regional/Instansional)",
+          "level": 1
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "HK.600",
+          "uraian": "NOTA KESEPAHAMAN",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "HK.610",
+          "uraian": "Dalam Negeri",
+          "level": 2
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "HK.620",
+          "uraian": "Luar Negeri",
+          "level": 2
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "HK.700",
+          "uraian": "DOKUMENTASI HUKUM (UU, PP, Keppres, dan peraturan di luar produk hukum BPS yang dijadikan referensi)",
+          "level": 1
+        },
+        {
+          "kode": "800",
+          "kode_lengkap": "HK.800",
+          "uraian": "SOSIALISASI/PENYULUHAN/PEMBINAAN HUKUM",
+          "level": 1
+        },
+        {
+          "kode": "810",
+          "kode_lengkap": "HK.810",
+          "uraian": "Berkas yang berhubungan dengan kegiatan sosialisasi atau penyuluhan hukum",
+          "level": 2
+        },
+        {
+          "kode": "820",
+          "kode_lengkap": "HK.820",
+          "uraian": "Laporan hasil pelaksanaan sosialisasi penyuluhan hukum",
+          "level": 2
+        },
+        {
+          "kode": "900",
+          "kode_lengkap": "HK.900",
+          "uraian": "BANTUAN KONSULTASI HUKUM/ADVOKASI (Pidana, Perdata, Tata Usaha Negara, dan Agama)",
+          "level": 1
+        },
+        {
+          "kode": "1000",
+          "kode_lengkap": "HK.1000",
+          "uraian": "KASUS/SENGKETA HUKUM",
+          "level": 1
+        },
+        {
+          "kode": "1010",
+          "kode_lengkap": "HK.1010",
+          "uraian": "Pidana",
+          "level": 2
+        },
+        {
+          "kode": "1011",
+          "kode_lengkap": "HK.1011",
+          "uraian": "Proses verbal mulai dari penyelidikan, penyidikan sampai dengan vonis",
+          "level": 3
+        },
+        {
+          "kode": "1012",
+          "kode_lengkap": "HK.1012",
+          "uraian": "Berkas pembelaan dan bantuan hukum",
+          "level": 3
+        },
+        {
+          "kode": "1013",
+          "kode_lengkap": "HK.1013",
+          "uraian": "Telaah hukum dan opini hukum",
+          "level": 3
+        },
+        {
+          "kode": "1020",
+          "kode_lengkap": "HK.1020",
+          "uraian": "Perdata",
+          "level": 2
+        },
+        {
+          "kode": "1021",
+          "kode_lengkap": "HK.1021",
+          "uraian": "Proses gugatan sampai dengan putusan",
+          "level": 3
+        },
+        {
+          "kode": "1022",
+          "kode_lengkap": "HK.1022",
+          "uraian": "Berkas pembelaan dan bantuan hukum",
+          "level": 3
+        },
+        {
+          "kode": "1023",
+          "kode_lengkap": "HK.1023",
+          "uraian": "Telaah hukum dan opini hukum",
+          "level": 3
+        },
+        {
+          "kode": "1030",
+          "kode_lengkap": "HK.1030",
+          "uraian": "Tata Usaha Negara",
+          "level": 2
+        },
+        {
+          "kode": "1031",
+          "kode_lengkap": "HK.1031",
+          "uraian": "Proses gugatan sampai dengan putusan",
+          "level": 3
+        },
+        {
+          "kode": "1032",
+          "kode_lengkap": "HK.1032",
+          "uraian": "Berkas pembelaan dan bantuan hukum",
+          "level": 3
+        },
+        {
+          "kode": "1033",
+          "kode_lengkap": "HK.1033",
+          "uraian": "Telaah hukum dan opini hukum",
+          "level": 3
+        },
+        {
+          "kode": "1040",
+          "kode_lengkap": "HK.1040",
+          "uraian": "Arbitrase",
+          "level": 2
+        },
+        {
+          "kode": "1041",
+          "kode_lengkap": "HK.1041",
+          "uraian": "Proses gugatan sampai dengan putusan",
+          "level": 3
+        },
+        {
+          "kode": "1042",
+          "kode_lengkap": "HK.1042",
+          "uraian": "Berkas pembelaan dan bantuan hukum",
+          "level": 3
+        },
+        {
+          "kode": "1043",
+          "kode_lengkap": "HK.1043",
+          "uraian": "Telaah hukum dan opini hukum",
+          "level": 3
+        }
+      ]
+    },
+    {
+      "kode": "OT",
+      "nama": "ORGANISASI DAN TATA LAKSANA",
+      "deskripsi": "Pembentukan/pengubahan organisasi, evaluasi kelembagaan, uraian jabatan, dan tata laksana",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "OT.000",
+          "uraian": "ORGANISASI (Persiapan dan penyusunan organisasi BPS dan unit kerja di bawahnya)",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "OT.010",
+          "uraian": "Pembentukan Organisasi",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "OT.020",
+          "uraian": "Pengubahan Organisasi",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "OT.030",
+          "uraian": "Pembubaran Organisasi",
+          "level": 2
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "OT.040",
+          "uraian": "Evaluasi Kelembagaan (Penilaian dan penyempurnaan organisasi)",
+          "level": 2
+        },
+        {
+          "kode": "050",
+          "kode_lengkap": "OT.050",
+          "uraian": "Uraian Jabatan (Klasifikasi kepegawaian/pekerjaan, penelitian, jabatan dan analisa jabatan)",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "OT.100",
+          "uraian": "TATA LAKSANA",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "OT.110",
+          "uraian": "Standar Kompetensi Jabatan Struktural dan Fungsional",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "OT.120",
+          "uraian": "Tata Hubungan Kerja (Intern maupun ekstern BPS)",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "OT.130",
+          "uraian": "Sistem dan Prosedur (Penelaahan tata cara dan metode kegiatan di bidang perstatistikan)",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "HM",
+      "nama": "HUBUNGAN MASYARAKAT",
+      "deskripsi": "Keprotokolan, liputan media, informasi kelembagaan, hubungan antar lembaga (termasuk magang/PKL), publikasi, dan ucapan",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "HM.000",
+          "uraian": "KEPROTOKOLAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "HM.010",
+          "uraian": "Penyelenggaraan acara kedinasan (upacara, pelantikan, peresmian dan jamuan termasuk acara peringatan hari-hari besar)",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "HM.020",
+          "uraian": "Agenda kegiatan pimpinan",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "HM.030",
+          "uraian": "Kunjungan dinas",
+          "level": 2
+        },
+        {
+          "kode": "031",
+          "kode_lengkap": "HM.031",
+          "uraian": "Kunjungan dinas dalam dan luar negeri",
+          "level": 3
+        },
+        {
+          "kode": "032",
+          "kode_lengkap": "HM.032",
+          "uraian": "Kunjungan dinas pimpinan lembaga/instansi",
+          "level": 3
+        },
+        {
+          "kode": "033",
+          "kode_lengkap": "HM.033",
+          "uraian": "Kunjungan dinas pejabat lain/pegawai",
+          "level": 3
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "HM.040",
+          "uraian": "Buku tamu",
+          "level": 2
+        },
+        {
+          "kode": "050",
+          "kode_lengkap": "HM.050",
+          "uraian": "Daftar nama/alamat kantor/pejabat",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "HM.100",
+          "uraian": "LIPUTAN MEDIA MASSA (Liputan kegiatan dinas pimpinan dan acara kedinasan)",
+          "level": 1
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "HM.200",
+          "uraian": "PENYAJIAN INFORMASI KELEMBAGAAN",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "HM.210",
+          "uraian": "Kliping Koran",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "HM.220",
+          "uraian": "Penerbitan majalah, buletin, koran dan jurnal",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "HM.230",
+          "uraian": "Brosur/leaflet/poster/plakat",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "HM.240",
+          "uraian": "Pengumuman/pemberitaan",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "HM.300",
+          "uraian": "HUBUNGAN ANTAR LEMBAGA",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "HM.310",
+          "uraian": "Hubungan antar lembaga pemerintah",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "HM.320",
+          "uraian": "Hubungan dengan organisasi sosial/LSM",
+          "level": 2
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "HM.330",
+          "uraian": "Hubungan dengan perusahaan",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "HM.340",
+          "uraian": "Hubungan dengan perguruan tinggi/sekolah: magang, Pendidikan Sistem Ganda, Praktek Kerja Lapangan (PKL)",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "HM.350",
+          "uraian": "Forum Kehumasan (Bakohumas/Perhumas)",
+          "level": 2
+        },
+        {
+          "kode": "360",
+          "kode_lengkap": "HM.360",
+          "uraian": "Hubungan dengan media massa (Siaran pers, kunjungan wartawan/peliputan, wawancara)",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "HM.400",
+          "uraian": "DENGAR PENDAPAT/HEARING DPR",
+          "level": 1
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "HM.500",
+          "uraian": "PENYIAPAN BAHAN MATERI PIMPINAN",
+          "level": 1
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "HM.600",
+          "uraian": "PUBLIKASI MELALUI MEDIA CETAK MAUPUN ELEKTRONIK",
+          "level": 1
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "HM.700",
+          "uraian": "PAMERAN/SAYEMBARA/LOMBA/FESTIVAL, PEMBUATAN SPANDUK DAN IKLAN",
+          "level": 1
+        },
+        {
+          "kode": "800",
+          "kode_lengkap": "HM.800",
+          "uraian": "PENGHARGAAN/KENANG-KENANGAN/CINDERA MATA",
+          "level": 1
+        },
+        {
+          "kode": "900",
+          "kode_lengkap": "HM.900",
+          "uraian": "UCAPAN TERIMA KASIH, UCAPAN SELAMAT, BELA SUNGKAWA, PERMOHONAN MAAF",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "KA",
+      "nama": "KEARSIPAN",
+      "deskripsi": "Pencetakan, pengurusan surat, pengelolaan arsip dinamis, penyimpanan, pemindahan, pemusnahan, penyerahan arsip statis, dan pembinaan kearsipan",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "KA.000",
+          "uraian": "PENCETAKAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "KA.010",
+          "uraian": "Penyiapan pembuatan buku kerja dan kalender BPS",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "KA.020",
+          "uraian": "Penerimaan permintaan mencetak dan naskah yang akan dicetak",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "KA.030",
+          "uraian": "Menyusun perencanaan cetak",
+          "level": 2
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "KA.040",
+          "uraian": "Pencetakan naskah, surat, dokumen secara digital dan risograph",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "KA.100",
+          "uraian": "PENGURUSAN SURAT",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "KA.110",
+          "uraian": "Surat Masuk/Surat Keluar",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "KA.120",
+          "uraian": "Penggunaan Aplikasi Surat Menyurat",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "KA.200",
+          "uraian": "PENGELOLAAN ARSIP DINAMIS",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "KA.210",
+          "uraian": "Penyusunan Sistem Arsip",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "KA.220",
+          "uraian": "Penciptaan dan Pemberkasan Arsip",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "KA.230",
+          "uraian": "Pengolahan Database menjadi Informasi",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "KA.240",
+          "uraian": "Alih Media",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "KA.300",
+          "uraian": "PENYIMPANAN DAN PEMELIHARAAN ARSIP",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "KA.310",
+          "uraian": "Daftar Arsip",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "KA.320",
+          "uraian": "Pemeliharaan Arsip dan Ruang Penyimpanan (seperti kegiatan fumigasi)",
+          "level": 2
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "KA.330",
+          "uraian": "Daftar Pencarian Arsip",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "KA.340",
+          "uraian": "Daftar Arsip Informasi Publik",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "KA.350",
+          "uraian": "Daftar Arsip Vital/Aset",
+          "level": 2
+        },
+        {
+          "kode": "360",
+          "kode_lengkap": "KA.360",
+          "uraian": "Layanan Arsip (peminjam, pengguna arsip)",
+          "level": 2
+        },
+        {
+          "kode": "370",
+          "kode_lengkap": "KA.370",
+          "uraian": "Persetujuan Jadwal Retensi Arsip",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "KA.400",
+          "uraian": "PEMINDAHAN ARSIP",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "KA.410",
+          "uraian": "Pemindahan Arsip Inaktif",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "KA.420",
+          "uraian": "Daftar Arsip yang Dipindahkan",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "KA.500",
+          "uraian": "PEMUSNAHAN ARSIP YANG TIDAK BERNILAI GUNA",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "KA.510",
+          "uraian": "Berita Acara Pemusnahan",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "KA.520",
+          "uraian": "Daftar Arsip yang Dimusnahkan",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "KA.530",
+          "uraian": "Rekomendasi/Pertimbangan/Pemusnahan Arsip dari ANRI",
+          "level": 2
+        },
+        {
+          "kode": "540",
+          "kode_lengkap": "KA.540",
+          "uraian": "Surat Keputusan Pemusnahan",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "KA.600",
+          "uraian": "PENYERAHAN ARSIP STATIS",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "KA.610",
+          "uraian": "Berita Acara Serah Terima Arsip",
+          "level": 2
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "KA.620",
+          "uraian": "Daftar Arsip yang Diserahkan",
+          "level": 2
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "KA.700",
+          "uraian": "PEMBINAAN KEARSIPAN",
+          "level": 1
+        },
+        {
+          "kode": "710",
+          "kode_lengkap": "KA.710",
+          "uraian": "Pembinaan Arsiparis",
+          "level": 2
+        },
+        {
+          "kode": "720",
+          "kode_lengkap": "KA.720",
+          "uraian": "Apresiasi/Sosialisasi/Penyuluhan Kearsipan, Diklat Profesi",
+          "level": 2
+        },
+        {
+          "kode": "730",
+          "kode_lengkap": "KA.730",
+          "uraian": "Bimbingan Teknis",
+          "level": 2
+        },
+        {
+          "kode": "740",
+          "kode_lengkap": "KA.740",
+          "uraian": "Penilaian dan sertifikasi SDM kearsipan",
+          "level": 2
+        },
+        {
+          "kode": "750",
+          "kode_lengkap": "KA.750",
+          "uraian": "Supervisi dan Monitoring",
+          "level": 2
+        },
+        {
+          "kode": "760",
+          "kode_lengkap": "KA.760",
+          "uraian": "Penilaian dan Akreditasi Unit Kerja Kearsipan",
+          "level": 2
+        },
+        {
+          "kode": "770",
+          "kode_lengkap": "KA.770",
+          "uraian": "Implementasi Pengelolaan Arsip Elektronik",
+          "level": 2
+        },
+        {
+          "kode": "780",
+          "kode_lengkap": "KA.780",
+          "uraian": "Penghargaan Kearsipan",
+          "level": 2
+        },
+        {
+          "kode": "790",
+          "kode_lengkap": "KA.790",
+          "uraian": "Pengawasan Kearsipan",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "RT",
+      "nama": "KERUMAHTANGGAAN",
+      "deskripsi": "Telekomunikasi, fasilitas kantor, kendaraan dinas, pemeliharaan gedung/taman, jaringan listrik/air/komputer, ketertiban/keamanan, dan parkir",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "RT.000",
+          "uraian": "TELEKOMUNIKASI (Administrasi penggunaan/langganan telepon, radio, teleks, TV kabel dan internet)",
+          "level": 1
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "RT.100",
+          "uraian": "ADMINISTRASI PENGGUNAAN FASILITAS KANTOR (Permintaan dan penggunaan ruang, gedung, kendaraan, wisma/rumah dinas)",
+          "level": 1
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "RT.200",
+          "uraian": "PENGURUSAN KENDARAAN DINAS",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "RT.210",
+          "uraian": "Pengurusan Surat Kendaraan Dinas",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "RT.220",
+          "uraian": "Pemeliharaan dan Perbaikan",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "RT.230",
+          "uraian": "Pengurusan Kehilangan dan Masalah Kendaraan",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "RT.300",
+          "uraian": "PEMELIHARAAN GEDUNG DAN TAMAN",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "RT.310",
+          "uraian": "Pertamanan/Landscaping",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "RT.320",
+          "uraian": "Penghijauan",
+          "level": 2
+        },
+        {
+          "kode": "330",
+          "kode_lengkap": "RT.330",
+          "uraian": "Perbaikan Gedung",
+          "level": 2
+        },
+        {
+          "kode": "340",
+          "kode_lengkap": "RT.340",
+          "uraian": "Perbaikan Rumah Dinas/Wisma",
+          "level": 2
+        },
+        {
+          "kode": "350",
+          "kode_lengkap": "RT.350",
+          "uraian": "Kebersihan Gedung dan Taman",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "RT.400",
+          "uraian": "PENGELOLAAN JARINGAN LISTRIK, AIR, TELEPON DAN KOMPUTER",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "RT.410",
+          "uraian": "Perbaikan/Pemeliharaan",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "RT.420",
+          "uraian": "Pemasangan",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "RT.500",
+          "uraian": "KETERTIBAN DAN KEAMANAN",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "RT.510",
+          "uraian": "Pengamanan, penjagaan dan pengawasan terhadap pejabat, kantor, dan rumah dinas",
+          "level": 2
+        },
+        {
+          "kode": "511",
+          "kode_lengkap": "RT.511",
+          "uraian": "Daftar Nama Satuan Pengamanan",
+          "level": 3
+        },
+        {
+          "kode": "512",
+          "kode_lengkap": "RT.512",
+          "uraian": "Daftar Jaga/Daftar Piket",
+          "level": 3
+        },
+        {
+          "kode": "513",
+          "kode_lengkap": "RT.513",
+          "uraian": "Surat Ijin Keluar Masuk Orang atau Barang",
+          "level": 3
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "RT.520",
+          "uraian": "Laporan Ketertiban dan Keamanan",
+          "level": 2
+        },
+        {
+          "kode": "521",
+          "kode_lengkap": "RT.521",
+          "uraian": "Kehilangan, kerusakan, kecelakaan, gangguan",
+          "level": 3
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "RT.600",
+          "uraian": "ADMINISTRASI PENGELOLAAN PARKIR",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "PL",
+      "nama": "PERLENGKAPAN",
+      "deskripsi": "Rencana kebutuhan, pengadaan barang/jasa, inventarisasi BMN, penyimpanan, penyaluran, penghapusan BMN, dan bukti kepemilikan BMN",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "PL.000",
+          "uraian": "Rencana Kebutuhan Barang dan Jasa",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "PL.010",
+          "uraian": "Usulan Unit Kerja",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "PL.020",
+          "uraian": "Rencana Kebutuhan lembaga Pusat/Daerah",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "PL.100",
+          "uraian": "Berkas Perkenalan",
+          "level": 1
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "PL.200",
+          "uraian": "Pengadaan Barang",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "PL.210",
+          "uraian": "Pengadaan/pembelian barang tidak melalui lelang (pengadaan langsung)",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "PL.220",
+          "uraian": "Pengadaan/pembelian barang melalui lelang (Umum, Terbatas, Pemilihan Langsung)",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "PL.230",
+          "uraian": "Perolehan barang melalui bantuan/hibah",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "PL.240",
+          "uraian": "Pengadaan barang melalui tukar menukar",
+          "level": 2
+        },
+        {
+          "kode": "250",
+          "kode_lengkap": "PL.250",
+          "uraian": "Pemanfaatan barang melalui pinjam pakai",
+          "level": 2
+        },
+        {
+          "kode": "260",
+          "kode_lengkap": "PL.260",
+          "uraian": "Pemanfaatan barang melalui sewa",
+          "level": 2
+        },
+        {
+          "kode": "270",
+          "kode_lengkap": "PL.270",
+          "uraian": "Pemanfaatan barang melalui kerjasama pemanfaatan",
+          "level": 2
+        },
+        {
+          "kode": "280",
+          "kode_lengkap": "PL.280",
+          "uraian": "Pemanfaatan barang melalui bangun serah guna/bangun guna serah",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "PL.300",
+          "uraian": "Pengadaan Jasa (Berkas pengadaan jasa oleh pihak ketiga dari penawaran sampai kontrak)",
+          "level": 1
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "PL.400",
+          "uraian": "Laporan kemajuan pelaksanaan belanja modal",
+          "level": 1
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "PL.500",
+          "uraian": "INVENTARISASI",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "PL.510",
+          "uraian": "Inventarisasi Ruangan/Gedung/Bangunan",
+          "level": 2
+        },
+        {
+          "kode": "511",
+          "kode_lengkap": "PL.511",
+          "uraian": "Daftar Inventaris Ruangan (DIR)",
+          "level": 3
+        },
+        {
+          "kode": "512",
+          "kode_lengkap": "PL.512",
+          "uraian": "Buku Inventaris/Pembantu Inventaris Ruangan",
+          "level": 3
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "PL.520",
+          "uraian": "Inventarisasi Barang",
+          "level": 2
+        },
+        {
+          "kode": "521",
+          "kode_lengkap": "PL.521",
+          "uraian": "Daftar Opname Fisik Barang Inventaris (DOFBI)",
+          "level": 3
+        },
+        {
+          "kode": "522",
+          "kode_lengkap": "PL.522",
+          "uraian": "Daftar Inventaris Barang (DIB)",
+          "level": 3
+        },
+        {
+          "kode": "523",
+          "kode_lengkap": "PL.523",
+          "uraian": "Daftar Kartu Inventaris Barang",
+          "level": 3
+        },
+        {
+          "kode": "524",
+          "kode_lengkap": "PL.524",
+          "uraian": "Buku Inventaris/Pembantu Inventaris Barang",
+          "level": 3
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "PL.530",
+          "uraian": "Penyusunan Laporan Tahunan Inventaris BMN",
+          "level": 2
+        },
+        {
+          "kode": "540",
+          "kode_lengkap": "PL.540",
+          "uraian": "Sensus BMN",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "PL.600",
+          "uraian": "PENYIMPANAN",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "PL.610",
+          "uraian": "Penatausahaan Penyimpanan Barang/Publikasi",
+          "level": 2
+        },
+        {
+          "kode": "611",
+          "kode_lengkap": "PL.611",
+          "uraian": "Tanda terima/surat pengantar/surat pengiriman barang",
+          "level": 3
+        },
+        {
+          "kode": "612",
+          "kode_lengkap": "PL.612",
+          "uraian": "Surat Pernyataan harga dan mutu barang",
+          "level": 3
+        },
+        {
+          "kode": "613",
+          "kode_lengkap": "PL.613",
+          "uraian": "Berita Acara serah terima barang hasil pengadaan",
+          "level": 3
+        },
+        {
+          "kode": "614",
+          "kode_lengkap": "PL.614",
+          "uraian": "Buku Penerimaan",
+          "level": 3
+        },
+        {
+          "kode": "615",
+          "kode_lengkap": "PL.615",
+          "uraian": "Buku Persediaan barang/kartu stock barang",
+          "level": 3
+        },
+        {
+          "kode": "616",
+          "kode_lengkap": "PL.616",
+          "uraian": "Kartu barang/kartu gudang",
+          "level": 3
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "PL.620",
+          "uraian": "Penyusunan Laporan persediaan barang",
+          "level": 2
+        },
+        {
+          "kode": "700",
+          "kode_lengkap": "PL.700",
+          "uraian": "PENYALURAN",
+          "level": 1
+        },
+        {
+          "kode": "710",
+          "kode_lengkap": "PL.710",
+          "uraian": "Penatausahaan penyaluran barang/publikasi",
+          "level": 2
+        },
+        {
+          "kode": "711",
+          "kode_lengkap": "PL.711",
+          "uraian": "Surat Permintaan dari unit kerja/formulir permintaan",
+          "level": 3
+        },
+        {
+          "kode": "712",
+          "kode_lengkap": "PL.712",
+          "uraian": "Surat Perintah Mengeluarkan Barang (SPMB)",
+          "level": 3
+        },
+        {
+          "kode": "713",
+          "kode_lengkap": "PL.713",
+          "uraian": "Surat Perintah Mengeluarkan barang Inventaris",
+          "level": 3
+        },
+        {
+          "kode": "714",
+          "kode_lengkap": "PL.714",
+          "uraian": "Berita Acara Serah terima Distribusi Barang",
+          "level": 3
+        },
+        {
+          "kode": "800",
+          "kode_lengkap": "PL.800",
+          "uraian": "PENGHAPUSAN BMN",
+          "level": 1
+        },
+        {
+          "kode": "810",
+          "kode_lengkap": "PL.810",
+          "uraian": "Penghapusan Barang Bergerak/Barang Inventaris Kantor",
+          "level": 2
+        },
+        {
+          "kode": "900",
+          "kode_lengkap": "PL.900",
+          "uraian": "BUKTI-BUKTI KEPEMILIKAN DAN KELENGKAPAN BMN (Master Plan, Sertifikat Tanah, IMB, BPKB, STNK, Denah)",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "DL",
+      "nama": "PENDIDIKAN DAN PELATIHAN",
+      "deskripsi": "Perencanaan diklat, akreditasi lembaga diklat, penyelenggaraan diklat, sertifikasi SDM, sistem informasi diklat, registrasi STTPL, dan evaluasi diklat",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "DL.000",
+          "uraian": "PERENCANAAN DIKLAT",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "DL.010",
+          "uraian": "Analisa Kebutuhan",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "DL.020",
+          "uraian": "Sistem dan Metode",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "DL.030",
+          "uraian": "Kurikulum",
+          "level": 2
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "DL.040",
+          "uraian": "Bahan Ajar/Modul",
+          "level": 2
+        },
+        {
+          "kode": "050",
+          "kode_lengkap": "DL.050",
+          "uraian": "Konsultasi Penyelenggaraan Diklat",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "DL.100",
+          "uraian": "AKREDITASI LEMBAGA DIKLAT",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "DL.110",
+          "uraian": "Surat Permohonan Akreditasi",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "DL.120",
+          "uraian": "Laporan Hasil Verifikasi Lapangan",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "DL.130",
+          "uraian": "Berita Acara Rapat Verifikasi",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "DL.140",
+          "uraian": "Berita Acara Rapat Tim Penilai",
+          "level": 2
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "DL.150",
+          "uraian": "Surat Keputusan Penetapan Akreditasi",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "DL.160",
+          "uraian": "Sertifikat Akreditasi",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "DL.170",
+          "uraian": "Laporan Akreditasi Lembaga Diklat",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "DL.200",
+          "uraian": "PENYELENGGARAAN DIKLAT",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "DL.210",
+          "uraian": "Prajabatan",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "DL.220",
+          "uraian": "Kepemimpinan",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "DL.230",
+          "uraian": "Teknis",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "DL.240",
+          "uraian": "Fungsional",
+          "level": 2
+        },
+        {
+          "kode": "250",
+          "kode_lengkap": "DL.250",
+          "uraian": "Evaluasi Pasca Diklat",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "DL.300",
+          "uraian": "SERTIFIKASI SUMBERDAYA MANUSIA KEDIKLATAN",
+          "level": 1
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "DL.400",
+          "uraian": "SISTEM INFORMASI DIKLAT",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "DL.410",
+          "uraian": "Data Lembaga Diklat",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "DL.420",
+          "uraian": "Data Prasarana Diklat",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "DL.430",
+          "uraian": "Data Sarana Diklat",
+          "level": 2
+        },
+        {
+          "kode": "440",
+          "kode_lengkap": "DL.440",
+          "uraian": "Data Pengelola Diklat",
+          "level": 2
+        },
+        {
+          "kode": "450",
+          "kode_lengkap": "DL.450",
+          "uraian": "Data Penyelenggara Diklat",
+          "level": 2
+        },
+        {
+          "kode": "460",
+          "kode_lengkap": "DL.460",
+          "uraian": "Data Widyaiswara",
+          "level": 2
+        },
+        {
+          "kode": "470",
+          "kode_lengkap": "DL.470",
+          "uraian": "Data Program Diklat",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "DL.500",
+          "uraian": "REGISTRASI SERTIFIKASI/STTPL PESERTA DIKLAT",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "DL.510",
+          "uraian": "Surat Permohonan Kode Registrasi",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "DL.520",
+          "uraian": "Buku Registrasi",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "DL.530",
+          "uraian": "Surat Penyampaian Kode Registrasi",
+          "level": 2
+        },
+        {
+          "kode": "600",
+          "kode_lengkap": "DL.600",
+          "uraian": "EVALUASI PENYELENGGARAAN DIKLAT",
+          "level": 1
+        },
+        {
+          "kode": "610",
+          "kode_lengkap": "DL.610",
+          "uraian": "Evaluasi Materi Penyelenggaraan",
+          "level": 2
+        },
+        {
+          "kode": "620",
+          "kode_lengkap": "DL.620",
+          "uraian": "Evaluasi Pengajar/Instruktur/Fasilitator",
+          "level": 2
+        },
+        {
+          "kode": "630",
+          "kode_lengkap": "DL.630",
+          "uraian": "Evaluasi Peserta",
+          "level": 2
+        },
+        {
+          "kode": "640",
+          "kode_lengkap": "DL.640",
+          "uraian": "Evaluasi Sarana dan Prasarana",
+          "level": 2
+        },
+        {
+          "kode": "650",
+          "kode_lengkap": "DL.650",
+          "uraian": "Evaluasi Alumni Peserta",
+          "level": 2
+        },
+        {
+          "kode": "660",
+          "kode_lengkap": "DL.660",
+          "uraian": "Laporan Penyelenggaraan",
+          "level": 2
+        },
+        {
+          "kode": "670",
+          "kode_lengkap": "DL.670",
+          "uraian": "Evaluasi Alumni Diklat",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "PK",
+      "nama": "KEPUSTAKAAN",
+      "deskripsi": "Penyimpanan deposit, pengadaan bahan pustaka, pengolahan bahan pustaka, layanan perpustakaan, preservasi, dan pembinaan perpustakaan",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "PK.000",
+          "uraian": "PENYIMPANAN DEPOSIT BAHAN PUSTAKA",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "PK.010",
+          "uraian": "Bukti Penerimaan Koleksi Bahan Pustaka Deposit",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "PK.020",
+          "uraian": "Administrasi Pengolahan Deposit Bahan Pustaka",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "PK.100",
+          "uraian": "PENGADAAN BAHAN PUSTAKA",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "PK.110",
+          "uraian": "Buku Induk Koleksi",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "PK.120",
+          "uraian": "Daftar Buku Terseleksi",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "PK.130",
+          "uraian": "Daftar Buku Dalam Pemesanan",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "PK.140",
+          "uraian": "Daftar Buku Dalam Permintaan",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "PK.200",
+          "uraian": "PENGOLAHAN BAHAN PUSTAKA",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "PK.210",
+          "uraian": "Lembar Kerja Pengolahan Bahan Pustaka (buram, pengkatalogan)",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "PK.220",
+          "uraian": "Shelf List/Jajaran Kartu Utama (master list)",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "PK.230",
+          "uraian": "Daftar Tambahan Buku (accession list)",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "PK.240",
+          "uraian": "Daftar/Jajaran Kendali (subjek dan pengarang)",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "PK.300",
+          "uraian": "LAYANAN JASA PERPUSTAKAAN DAN INFORMASI",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "PK.310",
+          "uraian": "Data dan statistik anggota, pengunjung dan peminjaman bahan pustaka",
+          "level": 2
+        },
+        {
+          "kode": "320",
+          "kode_lengkap": "PK.320",
+          "uraian": "Pertanyaan, Rujukan dan Jawaban",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "PK.400",
+          "uraian": "PRESERVASI BAHAN PUSTAKA",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "PK.410",
+          "uraian": "Survei Kondisi Bahan Pustaka",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "PK.420",
+          "uraian": "Reprografi Bahan Pustaka",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "PK.500",
+          "uraian": "PEMBINAAN PERPUSTAKAAN",
+          "level": 1
+        },
+        {
+          "kode": "510",
+          "kode_lengkap": "PK.510",
+          "uraian": "Bimbingan Teknis",
+          "level": 2
+        },
+        {
+          "kode": "520",
+          "kode_lengkap": "PK.520",
+          "uraian": "Penyuluhan",
+          "level": 2
+        },
+        {
+          "kode": "530",
+          "kode_lengkap": "PK.530",
+          "uraian": "Sosialisasi",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "IF",
+      "nama": "INFORMATIKA",
+      "deskripsi": "Rencana strategis SI, dokumentasi arsitektur, perekaman dan pemutakhiran data, migrasi aplikasi, dokumen hosting, dan back-up data digital",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "IF.000",
+          "uraian": "RENCANA STRATEGIS MASTERPLAN PEMBANGUNAN SISTEM INFORMASI",
+          "level": 1
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "IF.100",
+          "uraian": "DOKUMENTASI ARSITEKTUR",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "IF.110",
+          "uraian": "Sistem Informasi",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "IF.120",
+          "uraian": "Sistem Aplikasi",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "IF.130",
+          "uraian": "Infrastruktur",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "IF.200",
+          "uraian": "PEREKAMAN DAN PEMUTAKHIRAN DATA",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "IF.210",
+          "uraian": "Formulir Isian",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "IF.220",
+          "uraian": "Daftar Petugas Perekaman",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "IF.230",
+          "uraian": "Jadwal Pelaksanaan",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "IF.240",
+          "uraian": "Laporan Hasil Perekaman dan Pemutakhiran Data",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "IF.300",
+          "uraian": "MIGRASI SISTEM APLIKASI DATA",
+          "level": 1
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "IF.400",
+          "uraian": "DOKUMEN HOSTING",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "IF.410",
+          "uraian": "Formulir Permintaan Hosting",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "IF.420",
+          "uraian": "Layanan Hasil Uji Kelayakan",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "IF.430",
+          "uraian": "Laporan Pelaksanaan Hosting",
+          "level": 2
+        },
+        {
+          "kode": "500",
+          "kode_lengkap": "IF.500",
+          "uraian": "LAYANAN BACK-UP DATA DIGITAL",
+          "level": 1
+        }
+      ]
+    },
+    {
+      "kode": "PW",
+      "nama": "PENGAWASAN",
+      "deskripsi": "Rencana pengawasan, audit, LHA/LHPO/LHE/LHAI, penanganan pengaduan masyarakat, reviu laporan keuangan, dan GCG",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "PW.000",
+          "uraian": "RENCANA PENGAWASAN",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "PW.010",
+          "uraian": "Rencana Strategis Pengawasan",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "PW.020",
+          "uraian": "Rencana Kerja Tahunan",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "PW.030",
+          "uraian": "Rencana Kinerja Tahunan",
+          "level": 2
+        },
+        {
+          "kode": "040",
+          "kode_lengkap": "PW.040",
+          "uraian": "Penetapan Kinerja Tahunan",
+          "level": 2
+        },
+        {
+          "kode": "050",
+          "kode_lengkap": "PW.050",
+          "uraian": "Rakor Pengawasan Tingkat Nasional",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "PW.100",
+          "uraian": "PELAKSANAAN PENGAWASAN",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "PW.110",
+          "uraian": "Naskah-naskah yang berkaitan dengan audit mulai dari surat penugasan sampai dengan surat menyurat",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "PW.120",
+          "uraian": "Laporan Hasil Audit (LHA), LHPO, LHE, LA, LAI yang memerlukan Tindak Lanjut (TL)",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "PW.130",
+          "uraian": "Laporan Hasil Audit Investigasi (LHAI) yang mengandung unsur Tindak Pidana Korupsi (TPK) dan memerlukan tindak lanjut",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "PW.140",
+          "uraian": "Laporan Perkembangan Penanganan Surat Pengaduan Masyarakat",
+          "level": 2
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "PW.150",
+          "uraian": "Laporan Pemutakhiran Data",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "PW.160",
+          "uraian": "Laporan Perkembangan BMN",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "PW.170",
+          "uraian": "Laporan kegiatan pendampingan penyusunan laporan keuangan dan Reviu Departemen/LPND",
+          "level": 2
+        },
+        {
+          "kode": "180",
+          "kode_lengkap": "PW.180",
+          "uraian": "Good Corporate Governance (GCG)",
+          "level": 2
+        }
+      ]
+    },
+    {
+      "kode": "TS",
+      "nama": "TRANSFORMASI STATISTIK",
+      "deskripsi": "Rencana kegiatan transformasi statistik (TOR), SBFA, manajemen perubahan, keterpaduan transformasi (CAPI SAKERNAS), dan laporan transformasi",
+      "kategori": "FASILITATIF",
+      "subkode": [
+        {
+          "kode": "000",
+          "kode_lengkap": "TS.000",
+          "uraian": "PENYUSUNAN RENCANA KEGIATAN BIDANG TRANSFORMASI STATISTIK (TOR)",
+          "level": 1
+        },
+        {
+          "kode": "010",
+          "kode_lengkap": "TS.010",
+          "uraian": "Transformasi Proses Bisnis Statistik",
+          "level": 2
+        },
+        {
+          "kode": "020",
+          "kode_lengkap": "TS.020",
+          "uraian": "Transformasi TIK dan Komunikasi",
+          "level": 2
+        },
+        {
+          "kode": "030",
+          "kode_lengkap": "TS.030",
+          "uraian": "Transformasi Manajemen Sumberdaya Manusia dan Kelembagaan",
+          "level": 2
+        },
+        {
+          "kode": "100",
+          "kode_lengkap": "TS.100",
+          "uraian": "PENYUSUNAN BAHAN TERKAIT TRANSFORMASI STATISTIK",
+          "level": 1
+        },
+        {
+          "kode": "110",
+          "kode_lengkap": "TS.110",
+          "uraian": "Rencana Sarana dan Prasarana Transformasi Statistik",
+          "level": 2
+        },
+        {
+          "kode": "120",
+          "kode_lengkap": "TS.120",
+          "uraian": "Statistical Business Framework and Architecture (SBFA)",
+          "level": 2
+        },
+        {
+          "kode": "130",
+          "kode_lengkap": "TS.130",
+          "uraian": "Analysis Document",
+          "level": 2
+        },
+        {
+          "kode": "140",
+          "kode_lengkap": "TS.140",
+          "uraian": "CSI",
+          "level": 2
+        },
+        {
+          "kode": "150",
+          "kode_lengkap": "TS.150",
+          "uraian": "BPR",
+          "level": 2
+        },
+        {
+          "kode": "160",
+          "kode_lengkap": "TS.160",
+          "uraian": "Sosialisasi, internalisasi, workshop terkait kegiatan transformasi",
+          "level": 2
+        },
+        {
+          "kode": "170",
+          "kode_lengkap": "TS.170",
+          "uraian": "Deliverables",
+          "level": 2
+        },
+        {
+          "kode": "200",
+          "kode_lengkap": "TS.200",
+          "uraian": "MANAJEMEN PERUBAHAN",
+          "level": 1
+        },
+        {
+          "kode": "210",
+          "kode_lengkap": "TS.210",
+          "uraian": "Steering Committee (Dewan Pengarah)",
+          "level": 2
+        },
+        {
+          "kode": "220",
+          "kode_lengkap": "TS.220",
+          "uraian": "Change Agent",
+          "level": 2
+        },
+        {
+          "kode": "230",
+          "kode_lengkap": "TS.230",
+          "uraian": "Change Leader",
+          "level": 2
+        },
+        {
+          "kode": "240",
+          "kode_lengkap": "TS.240",
+          "uraian": "Change Champion",
+          "level": 2
+        },
+        {
+          "kode": "250",
+          "kode_lengkap": "TS.250",
+          "uraian": "Working Group",
+          "level": 2
+        },
+        {
+          "kode": "260",
+          "kode_lengkap": "TS.260",
+          "uraian": "Evaluasi dan Monitoring Perkembangan Program STATCAP CERDAS; Sensus Daring/CPOC",
+          "level": 2
+        },
+        {
+          "kode": "270",
+          "kode_lengkap": "TS.270",
+          "uraian": "Sosialisasi, Internalisasi, Workshop terkait kegiatan Manajemen Perubahan, Kick off Meeting",
+          "level": 2
+        },
+        {
+          "kode": "300",
+          "kode_lengkap": "TS.300",
+          "uraian": "KETERPADUAN TRANSFORMASI",
+          "level": 1
+        },
+        {
+          "kode": "310",
+          "kode_lengkap": "TS.310",
+          "uraian": "Mendukung Implementasi Transformasi: CAPI SAKERNAS, Continuous Survey",
+          "level": 2
+        },
+        {
+          "kode": "400",
+          "kode_lengkap": "TS.400",
+          "uraian": "LAPORAN TRANSFORMASI STATISTIK",
+          "level": 1
+        },
+        {
+          "kode": "410",
+          "kode_lengkap": "TS.410",
+          "uraian": "Laporan Kemajuan",
+          "level": 2
+        },
+        {
+          "kode": "420",
+          "kode_lengkap": "TS.420",
+          "uraian": "Laporan Bulanan",
+          "level": 2
+        },
+        {
+          "kode": "430",
+          "kode_lengkap": "TS.430",
+          "uraian": "Laporan Triwulanan",
+          "level": 2
+        },
+        {
+          "kode": "440",
+          "kode_lengkap": "TS.440",
+          "uraian": "Laporan Tahunan",
+          "level": 2
+        }
+      ]
+    }
+  ]
+}

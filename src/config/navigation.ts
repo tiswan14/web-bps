@@ -73,6 +73,11 @@ export const navigationGroups: NavigationGroup[] = [
         href: '/administrasi/daftar-pengeluaran-riil',
         icon: ReceiptText,
       },
+      {
+        title: 'Si Tatan',
+        href: '/administrasi/sitatan',
+        icon: ReceiptText,
+      },
 
     ],
   },
