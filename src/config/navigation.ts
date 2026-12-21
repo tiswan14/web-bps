@@ -6,7 +6,6 @@ import {
   Mail,
   Handshake,
   LayoutDashboard,
-  Mail,
   ReceiptText,
   UserRound,
   Wallet,
