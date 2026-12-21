@@ -1,7 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   ContactRound,
-  FileCheck2, // <--- Icon baru untuk Surat Pernyataan
   FileText,
   Mail,
   Handshake,
@@ -58,27 +57,13 @@ export const navigationGroups: NavigationGroup[] = [
     title: 'Administrasi',
     icon: FileText,
     children: [
-      {
-        title: 'Surat Tugas',
-        href: '/administrasi/surat-tugas',
-        icon: FileText,
-      },
-      {
-        title: 'Surat Pernyataan',
-        href: '/administrasi/surat-pernyataan', 
-        icon: FileCheck2,
-      },
+     
       {
         title: 'Surat Undangan',
         href: '/administrasi/surat-undangan',
         icon: Mail,
       },
 
-      {
-        title: 'DPR',
-        href: '/administrasi/daftar-pengeluaran-riil',
-        icon: ReceiptText,
-      },
       {
         title: 'Si Tatan',
         href: '/administrasi/sitatan',

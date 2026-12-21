@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Archive, Building2, Download, FileCheck, Eye, Inbox, Loader2, Mail, MoreHorizontal, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
+import { Upload, Building2, Download, FileText, Eye, Inbox, Loader2, Mail, MoreHorizontal, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
 
 import { SifatBadge, StatusBadge } from "@/modules/surat-undangan/components/surat-undangan-badges";
 import { DetailDialog, HapusDialog } from "@/modules/surat-undangan/components/surat-undangan-dialogs";
@@ -215,6 +215,7 @@ export default function SuratUndanganPage() {
                   <TableHead>Kepada</TableHead>
                   <TableHead>Sifat</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Arsip</TableHead>
                   <TableHead className="w-12" />
                 </TableRow>
               </TableHeader>
@@ -229,6 +230,17 @@ export default function SuratUndanganPage() {
                     <TableCell><SifatBadge sifat={s.sifat} /></TableCell>
                     <TableCell><StatusBadge status={s.status} /></TableCell>
                     <TableCell>
+                      {s.arsipNamaFile ? (
+                        <Button variant="outline" size="sm" className="h-7 w-24 cursor-pointer gap-1 rounded-full px-2 text-xs border-red-500/30 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:text-red-700" onClick={() => setArsip(s)}>
+                          <FileText className="size-3" /> Lihat PDF
+                        </Button>
+                      ) : (
+                        <Button variant="outline" size="sm" className="h-7 w-24 cursor-pointer gap-1 rounded-full px-2 text-xs border-dashed border-primary/50" onClick={() => setArsip(s)}>
+                          <Upload className="size-3" /> Unggah
+                        </Button>
+                      )}
+                    </TableCell>
+                    <TableCell>
                       <DropdownMenu>
                         <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Aksi" />}>
                           <MoreHorizontal className="h-4 w-4" />
@@ -239,11 +251,7 @@ export default function SuratUndanganPage() {
                           {s.status === "DRAFT" && (
                             <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setEdit(s)}><Pencil className="h-4 w-4" /> Edit</DropdownMenuItem>
                           )}
-                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setArsip(s)}>
-                            {s.status === "DIARSIPKAN" ? <FileCheck className="h-4 w-4" /> : <Archive className="h-4 w-4" />}
-                            {s.status === "DIARSIPKAN" ? " Lihat arsip" : " Arsipkan"}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setHapus(s)}><Trash2 className="h-4 w-4" /> Hapus</DropdownMenuItem>
+                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" disabled={!!s.arsipNamaFile} onClick={() => setHapus(s)}><Trash2 className="h-4 w-4" /> Hapus surat</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -251,7 +259,7 @@ export default function SuratUndanganPage() {
                 ))}
                 {daftar.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={8} className="h-40 text-center text-muted-foreground">
+                    <TableCell colSpan={9} className="h-40 text-center text-muted-foreground">
                       {memuat ? <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" /> : <Inbox className="mx-auto mb-2 h-8 w-8" />}
                       {memuat ? "Memuat..." : kata ? "Surat tidak ditemukan." : "Belum ada surat. Klik Tambah Surat."}
                     </TableCell>

@@ -1,0 +1,356 @@
+===== src/modules/surat-undangan/schemas/surat-undangan.schema.ts =====
+import { z } from 'zod'
+
+const teks = (label: string, max: number) =>
+  z.string().trim().min(1, `${label} wajib diisi.`).max(max, `${label} terlalu panjang.`)
+
+const tanggal = (label: string) =>
+  z.string().refine((v) => {
+    const d = new Date(`${v}T00:00:00.000Z`)
+    return !Number.isNaN(d.getTime()) && d.toISOString().slice(0, 10) === v
+  }, `${label} tidak valid.`)
+
+export const suratUndanganSchema = z.object({
+  jenis: z.enum(['INTERNAL', 'EKSTERNAL']),
+  isSisip: z.boolean().default(false),
+  tanggalManual: z.string().optional(),
+  kodeKlasifikasi: teks('Klasifikasi', 50),
+  sifat: z.enum(['B', 'T', 'R']),
+  jumlahLampiran: z.string().trim().max(50).optional(),
+  kepada: teks('Kepada', 255),
+  tujuan: teks('Isi surat', 5000),
+  catatan: z.string().trim().max(2000).optional(),
+  useEsign: z.boolean().default(false),
+  namaAcara: teks('Perihal', 255),
+  tanggalAcara: tanggal('Tanggal acara'),
+  waktu: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Waktu tidak valid.'),
+  tempat: teks('Tempat', 255),
+  acara: teks('Acara', 2000),
+})
+
+export type SuratUndanganInput = z.infer<typeof suratUndanganSchema>
+
+export const suratUndanganUpdateSchema = suratUndanganSchema.pick({
+  jumlahLampiran: true,
+  kepada: true,
+  tujuan: true,
+  catatan: true,
+  namaAcara: true,
+  tanggalAcara: true,
+  waktu: true,
+  tempat: true,
+  acara: true,
+})
+
+export type SuratUndanganUpdateInput = z.infer<typeof suratUndanganUpdateSchema>
+===== src/modules/surat-undangan/services/surat-undangan.server.ts =====
+import { del } from '@vercel/blob'
+import { Prisma } from '@/generated/prisma/client'
+import { ApiError } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+import type {
+  SuratUndanganInput,
+  SuratUndanganUpdateInput,
+} from '../schemas/surat-undangan.schema'
+
+export function getSuratUndanganList(jenis?: 'INTERNAL' | 'EKSTERNAL') {
+  return prisma.suratUndangan.findMany({
+    where: { jenis },
+    orderBy: [{ tahun: 'desc' }, { nomorUrut: 'desc' }, { createdAt: 'desc' }],
+    omit: { arsipUrl: true, arsipPathname: true },
+  })
+}
+
+async function cariPenandatangan() {
+  const cari = (jabatan: string) =>
+    prisma.pegawai.findFirst({
+      where: { aktif: true, jabatan: { contains: jabatan, mode: 'insensitive' } },
+    })
+
+  const pegawai =
+    (await cari('Kepala Subbagian Umum')) ??
+    (await cari('Kepala BPS')) ??
+    (await cari('Kepala Badan Pusat Statistik'))
+
+  if (!pegawai) {
+    throw new ApiError(404, 'SIGNER_NOT_FOUND', 'Penandatangan tidak ditemukan di data pegawai.')
+  }
+  return pegawai
+}
+
+export async function createSuratUndangan(input: SuratUndanganInput) {
+  const { isSisip, tanggalManual, ...data } = input
+  const hariIni = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Jakarta' }).format(new Date())
+  const tgl = isSisip ? tanggalManual : hariIni
+
+  if (!tgl || !/^\d{4}-\d{2}-\d{2}$/.test(tgl) || tgl > hariIni) {
+    throw new ApiError(400, 'INVALID_DATE', 'Tanggal surat tidak valid.')
+  }
+
+  const tanggalSurat = new Date(`${tgl}T00:00:00.000Z`)
+  const tahun = tanggalSurat.getUTCFullYear()
+  const ttd = await cariPenandatangan()
+
+  for (let coba = 1; coba <= 3; coba++) {
+    try {
+      return await prisma.$transaction(
+        async (tx) => {
+          const terakhir = await tx.suratUndangan.aggregate({
+            where: { tahun, isSisip: false, ...(isSisip && { tanggalSurat: { lte: tanggalSurat } }) },
+            _max: { nomorUrut: true },
+          })
+          const maks = terakhir._max.nomorUrut
+
+          if (isSisip && !maks) {
+            throw new ApiError(400, 'NO_BASE_NUMBER', 'Belum ada nomor pada tanggal itu untuk disisipi.')
+          }
+
+          const nomorUrut = isSisip ? maks! : (maks ?? 0) + 1
+          let akhiran = ''
+
+          if (isSisip) {
+            const sisipan = await tx.suratUndangan.findMany({
+              where: { tahun, nomorUrut, isSisip: true },
+              select: { nomorSurat: true },
+            })
+            const angka = sisipan.map((s) => Number(s.nomorSurat.match(/\.(\d+)\//)?.[1] ?? 0))
+            akhiran = `.${Math.max(0, ...angka) + 1}`
+          }
+
+          const urut = String(nomorUrut).padStart(3, '0')
+          const awalan = data.jenis === 'EKSTERNAL' ? `${data.sifat}-` : ''
+
+          return tx.suratUndangan.create({
+            data: {
+              ...data,
+              isSisip,
+              tanggalSurat,
+              tahun,
+              nomorUrut,
+              nomorSurat: `${awalan}${urut}${akhiran}/32180/${data.kodeKlasifikasi}/${tahun}`,
+              tanggalAcara: new Date(`${data.tanggalAcara}T00:00:00.000Z`),
+              penandatanganId: ttd.id,
+              namaPenandatangan: ttd.nama,
+              nipPenandatangan: ttd.nipBaru,
+              jabatanPenandatangan: ttd.jabatan,
+            },
+            omit: { arsipUrl: true, arsipPathname: true },
+          })
+        },
+        { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
+      )
+    } catch (error) {
+      const code = (error as { code?: string }).code
+      if (code !== 'P2034' && code !== 'P2002') throw error
+    }
+  }
+
+  throw new ApiError(409, 'NUMBER_CONFLICT', 'Nomor sedang dipakai, silakan simpan lagi.')
+}
+
+export async function deleteSuratUndangan(id: string) {
+  const surat = await prisma.suratUndangan.findUnique({
+    where: { id },
+    select: { arsipPathname: true },
+  })
+  if (!surat) throw new ApiError(404, 'NOT_FOUND', 'Surat undangan tidak ditemukan.')
+
+  await prisma.suratUndangan.delete({ where: { id } })
+  if (surat.arsipPathname) await del(surat.arsipPathname)
+  return { id }
+}
+
+export async function updateSuratUndangan(
+  id: string,
+  input: SuratUndanganUpdateInput,
+) {
+  const surat = await prisma.suratUndangan.findUnique({
+    where: { id },
+    select: { status: true },
+  })
+
+  if (!surat) {
+    throw new ApiError(404, 'NOT_FOUND', 'Surat undangan tidak ditemukan.')
+  }
+
+  if (surat.status !== 'DRAFT') {
+    throw new ApiError(
+      409,
+      'NOT_EDITABLE',
+      'Surat yang sudah diarsipkan tidak dapat diedit. Buat surat baru sebagai ralat atau pembatalan.',
+    )
+  }
+
+  try {
+    return await prisma.suratUndangan.update({
+      where: { id, status: 'DRAFT' },
+      data: {
+        ...input,
+        tanggalAcara: new Date(`${input.tanggalAcara}T00:00:00.000Z`),
+      },
+      omit: { arsipUrl: true, arsipPathname: true },
+    })
+  } catch (error) {
+    if ((error as { code?: string }).code === 'P2025') {
+      throw new ApiError(
+        409,
+        'NOT_EDITABLE',
+        'Surat sudah berubah status, silakan muat ulang halaman.',
+      )
+    }
+    throw error
+  }
+}
+===== src/modules/surat-undangan/services/surat-undangan-document.server.ts =====
+import Docxtemplater from 'docxtemplater'
+import PizZip from 'pizzip'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+
+import { ApiError } from '@/lib/api'
+import { prisma } from '@/lib/prisma'
+
+const SIFAT_LABEL: Record<string, string> = {
+  B: 'Biasa',
+  T: 'Terbatas',
+  R: 'Rahasia',
+  SR: 'Sangat Rahasia',
+}
+
+function formatTanggal(date: Date) {
+  return new Intl.DateTimeFormat('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
+}
+
+function formatHariTanggal(date: Date) {
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric',
+    timeZone: 'UTC',
+  }).format(date)
+}
+
+export async function generateSuratUndanganDocument(id: string) {
+  const suratUndangan = await prisma.suratUndangan.findUnique({
+    where: { id },
+  })
+
+  if (!suratUndangan) {
+    throw new ApiError(
+      404,
+      'SURAT_UNDANGAN_NOT_FOUND',
+      'Surat undangan tidak ditemukan.',
+    )
+  }
+
+  const templatePath = path.join(
+    process.cwd(),
+    'src/modules/surat-undangan/templates/surat-undangan-template.docx',
+  )
+
+  const templateBuffer = await readFile(templatePath)
+  const zip = new PizZip(templateBuffer)
+
+  const doc = new Docxtemplater(zip, {
+    delimiters: {
+      start: '{{',
+      end: '}}',
+    },
+    paragraphLoop: true,
+    linebreaks: true,
+  })
+
+  doc.render({
+    nomor_surat: suratUndangan.nomorSurat,
+    tanggal_surat: formatTanggal(suratUndangan.tanggalSurat),
+    sifat_surat: SIFAT_LABEL[suratUndangan.sifat] ?? suratUndangan.sifat,
+    jumlah_lampiran: suratUndangan.jumlahLampiran || '-',
+    nama_acara: suratUndangan.namaAcara,
+    kepada: suratUndangan.kepada,
+    tujuan: suratUndangan.tujuan,
+    hari_tanggal: formatHariTanggal(suratUndangan.tanggalAcara),
+    waktu: suratUndangan.waktu,
+    tempat: suratUndangan.tempat,
+    acara: suratUndangan.acara,
+    nama_penandatangan: suratUndangan.namaPenandatangan,
+    nip_penandatangan: suratUndangan.nipPenandatangan,
+  })
+
+  const safeNomor = suratUndangan.nomorSurat
+    .replace(/[\\/:*?"<>|]/g, '-')
+    .trim()
+
+  return {
+    buffer: doc.toBuffer(),
+    filename: `Surat-Undangan-${safeNomor}.docx`,
+  }
+}
+===== src/app/api/surat-undangan/route.ts =====
+import { NextRequest } from 'next/server'
+import { ApiError, ok, withApi, requireApiUser } from '@/lib/api'
+import { suratUndanganSchema } from '@/modules/surat-undangan/schemas/surat-undangan.schema'
+import {
+  createSuratUndangan,
+  getSuratUndanganList,
+} from '@/modules/surat-undangan/services/surat-undangan.server'
+
+export const GET = withApi(async (request: NextRequest) => {
+  await requireApiUser()
+  const jenis = request.nextUrl.searchParams.get('jenis')
+  return ok(
+    await getSuratUndanganList(
+      jenis === 'INTERNAL' || jenis === 'EKSTERNAL' ? jenis : undefined,
+    ),
+  )
+})
+
+export const POST = withApi(async (request: NextRequest) => {
+  await requireApiUser()
+  const validation = suratUndanganSchema.safeParse(await request.json())
+
+  if (!validation.success) {
+    throw new ApiError(400, 'VALIDATION_ERROR', validation.error.issues[0]?.message ?? 'Data tidak valid.')
+  }
+
+  return ok(await createSuratUndangan(validation.data), 201)
+})
+===== src/app/api/surat-undangan/[id]/route.ts =====
+import { NextRequest } from 'next/server'
+import { ApiError, ok, withApi, requireApiUser } from '@/lib/api'
+import { suratUndanganUpdateSchema } from '@/modules/surat-undangan/schemas/surat-undangan.schema'
+import {
+  deleteSuratUndangan,
+  updateSuratUndangan,
+} from '@/modules/surat-undangan/services/surat-undangan.server'
+
+export const DELETE = withApi(async (request: NextRequest) => {
+  await requireApiUser()
+  const id = request.nextUrl.pathname.split('/').pop()!
+  return ok(await deleteSuratUndangan(id))
+})
+
+export const PATCH = withApi(async (request: NextRequest) => {
+  await requireApiUser()
+  const id = request.nextUrl.pathname.split('/').pop()!
+
+  const parsed = suratUndanganUpdateSchema.safeParse(await request.json())
+  if (!parsed.success) {
+    throw new ApiError(
+      400,
+      'VALIDATION_ERROR',
+      parsed.error.issues[0]?.message ?? 'Data tidak valid.',
+    )
+  }
+
+  return ok(await updateSuratUndangan(id, parsed.data))
+})
+===== git status =====
+ M src/config/navigation.ts
+?? alur.txt
+?? potongan-undangan.txt

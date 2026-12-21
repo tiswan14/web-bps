@@ -105,9 +105,12 @@ export async function createSuratUndangan(input: SuratUndanganInput) {
 export async function deleteSuratUndangan(id: string) {
   const surat = await prisma.suratUndangan.findUnique({
     where: { id },
-    select: { arsipPathname: true },
+    select: { arsipPathname: true, status: true },
   })
   if (!surat) throw new ApiError(404, 'NOT_FOUND', 'Surat undangan tidak ditemukan.')
+  if (surat.status !== 'DRAFT') {
+    throw new ApiError(409, 'NOT_DELETABLE', 'Surat yang sudah diarsipkan tidak dapat dihapus.')
+  }
 
   await prisma.suratUndangan.delete({ where: { id } })
   if (surat.arsipPathname) await del(surat.arsipPathname)
