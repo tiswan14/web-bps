@@ -1,4 +1,5 @@
 import type { LucideIcon } from 'lucide-react'
+import { FileBadge2 } from "lucide-react";
 import {
   ContactRound,
   FileCheck2, // <--- Icon baru untuk Surat Pernyataan
@@ -33,52 +34,57 @@ export const mainNavigation: NavigationItem[] = [
 
 export const navigationGroups: NavigationGroup[] = [
   {
-    title: 'Data SDM',
+    title: "Data SDM",
     icon: ContactRound,
     children: [
       {
-        title: 'Organik',
-        href: '/pegawai/organik',
+        title: "Organik",
+        href: "/pegawai/organik",
         icon: UserRound,
       },
       {
-        title: 'Pengelola Anggaran',
-        href: '/pegawai/pengelola-anggaran',
+        title: "Pengelola Anggaran",
+        href: "/pegawai/pengelola-anggaran",
         icon: Wallet,
       },
       {
-        title: 'Mitra',
-        href: '/pegawai/mitra',
+        title: "Mitra",
+        href: "/pegawai/mitra",
         icon: Handshake,
       },
     ],
   },
   {
-    title: 'Administrasi',
+    title: "Administrasi",
     icon: FileText,
     children: [
       {
-        title: 'Surat Tugas',
-        href: '/administrasi/surat-tugas',
+        title: "Surat Tugas",
+        href: "/administrasi/surat-tugas",
         icon: FileText,
       },
       {
-        title: 'Surat Pernyataan',
-        href: '/administrasi/surat-pernyataan', 
+        title: "Surat Pernyataan",
+        href: "/administrasi/surat-pernyataan",
         icon: FileCheck2,
       },
 
       {
-        title: 'DPR',
-        href: '/administrasi/daftar-pengeluaran-riil',
+        title: "DPR",
+        href: "/administrasi/daftar-pengeluaran-riil",
         icon: ReceiptText,
       },
       {
-        title: 'Si Tatan',
-        href: '/administrasi/sitatan',
+        title: "Si Tatan",
+        href: "/administrasi/sitatan",
         icon: ReceiptText,
       },
 
+      {
+        title: "Surat Keterangan",
+        href: "/administrasi/surat-keterangan",
+        icon: FileBadge2,
+      },
     ],
   },
-]
+];

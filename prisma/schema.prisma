@@ -334,3 +334,48 @@ model DaftarPengeluaranRiilArsip {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+// ==========================================
+// SURAT KETERANGAN
+// ==========================================
+
+enum JenisSuratKeterangan {
+  SESEORANG
+  PERISTIWA
+}
+
+model SuratKeterangan {
+  id               String               @id @default(cuid())
+  nomorSurat       String               @unique
+  jenis            JenisSuratKeterangan
+  pejabatNama      String
+  pejabatNip       String
+  pejabatJabatan   String
+  hariPeristiwa    String?
+  tanggalPeristiwa DateTime?
+  isiKeterangan    String               @db.Text
+  tempatSurat      String
+  tanggalSurat     DateTime
+
+  daftarOrang SuratKeteranganOrang[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nomorSurat])
+}
+
+model SuratKeteranganOrang {
+  id                String          @id @default(cuid())
+  suratKeteranganId String
+  suratKeterangan   SuratKeterangan @relation(fields: [suratKeteranganId], references: [id], onDelete: Cascade)
+
+  nama            String
+  nip             String
+  pangkatGolongan String
+  jabatan         String
+
+  createdAt DateTime @default(now())
+
+  @@index([suratKeteranganId])
+}
