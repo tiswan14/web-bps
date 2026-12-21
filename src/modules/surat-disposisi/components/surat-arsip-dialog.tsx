@@ -93,8 +93,8 @@ export function SuratArsipDialog({ open, item, onOpenChange, onSuccess }: SuratA
                 </div>
               </div>
               <div className='flex flex-wrap items-center gap-1.5'>
-                <Button size='sm' variant='outline' render={<a href={previewUrl} target='_blank' rel='noreferrer' />} className='cursor-pointer gap-1.5'><ExternalLink className='size-3.5' /><span>Buka</span></Button>
-                <Button size='sm' render={<a href={downloadUrl} download={arsip.namaFile} />} className='cursor-pointer gap-1.5'><Download className='size-3.5' /><span>Unduh</span></Button>
+                <Button size='sm' variant='outline' nativeButton={false} render={<a href={previewUrl} target='_blank' rel='noreferrer' />} className='cursor-pointer gap-1.5'><ExternalLink className='size-3.5' /><span>Buka</span></Button>
+                <Button size='sm' nativeButton={false} render={<a href={downloadUrl} download={arsip.namaFile} />} className='cursor-pointer gap-1.5'><Download className='size-3.5' /><span>Unduh</span></Button>
               </div>
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}

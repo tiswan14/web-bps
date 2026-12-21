@@ -65,7 +65,7 @@ export function SuratDetailDialog({ open, suratId, refreshKey, onOpenChange, onA
               </dl>
               <div className='flex flex-wrap items-center gap-2 border-t pt-3'>
                 <Button size='sm' variant='outline' onClick={() => onArsip(detail)} className='cursor-pointer gap-1.5'><Archive className='size-3.5 text-primary' /><span>{detail.fileArsip ? `Arsip (${ARSIP_MIME_LABEL[detail.fileArsip.mimeType] ?? 'File'} · ${formatFileSize(detail.fileArsip.ukuran)})` : 'Unggah Arsip'}</span></Button>
-                {detail.fileArsip && <Button size='sm' variant='outline' render={<a href={getSuratArsipUrl(detail.id, true)} download={detail.fileArsip.namaFile} />} className='cursor-pointer gap-1.5'><Download className='size-3.5 text-primary' /><span>Unduh</span></Button>}
+                {detail.fileArsip && <Button size='sm' variant='outline' nativeButton={false} render={<a href={getSuratArsipUrl(detail.id, true)} download={detail.fileArsip.namaFile} />} className='cursor-pointer gap-1.5'><Download className='size-3.5 text-primary' /><span>Unduh</span></Button>}
                 <Button size='sm' variant='outline' onClick={() => onEdit(detail)} className='cursor-pointer gap-1.5'><Pencil className='size-3.5 text-primary' /><span>Edit</span></Button>
               </div>
             </div>
