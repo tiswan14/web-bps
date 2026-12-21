@@ -3,6 +3,7 @@ import {
   ContactRound,
   FileCheck2, // <--- Icon baru untuk Surat Pernyataan
   FileText,
+  Mail,
   Handshake,
   LayoutDashboard,
   ReceiptText,
@@ -66,6 +67,11 @@ export const navigationGroups: NavigationGroup[] = [
         title: 'Surat Pernyataan',
         href: '/administrasi/surat-pernyataan', 
         icon: FileCheck2,
+      },
+      {
+        title: 'Surat Undangan',
+        href: '/administrasi/surat-undangan',
+        icon: Mail,
       },
 
       {

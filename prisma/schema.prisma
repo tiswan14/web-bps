@@ -76,6 +76,7 @@ model Pegawai {
 
   suratTugasPeserta SuratTugasPeserta[]
   suratPernyataan   SuratPernyataan[]
+  suratUndangan     SuratUndangan[]
 
   pengeluaranRiilPelaksana DaftarPengeluaranRiil[] @relation("PengeluaranRiilPelaksana")
   pengeluaranRiilPpk       DaftarPengeluaranRiil[] @relation("PengeluaranRiilPpk")
@@ -333,4 +334,64 @@ model DaftarPengeluaranRiilArsip {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+enum JenisSuratUndangan {
+  INTERNAL
+  EKSTERNAL
+}
+
+enum StatusSuratUndangan {
+  DRAFT
+  DIARSIPKAN
+}
+
+model SuratUndangan {
+  id String @id @default(cuid())
+
+  jenis JenisSuratUndangan
+
+  nomorUrut       Int
+  tahun           Int
+  nomorSurat      String   @unique @db.VarChar(100)
+  kodeKlasifikasi String   @db.VarChar(50)
+  isSisip         Boolean  @default(false)
+  tanggalSurat    DateTime @db.Date
+
+  sifat          String  @db.VarChar(5)
+  jumlahLampiran String? @db.VarChar(50)
+  kepada         String  @db.VarChar(255)
+  tujuan         String  @db.Text
+  catatan        String? @db.Text
+  useEsign       Boolean @default(false)
+
+  namaAcara    String   @db.VarChar(255)
+  tanggalAcara DateTime @db.Date
+  waktu        String   @db.VarChar(20)
+  tempat       String   @db.VarChar(255)
+  acara        String   @db.Text
+
+  penandatanganId      String
+  penandatangan        Pegawai @relation(fields: [penandatanganId], references: [id], onDelete: Restrict)
+  namaPenandatangan    String  @db.VarChar(150)
+  nipPenandatangan     String  @db.VarChar(30)
+  jabatanPenandatangan String  @db.VarChar(150)
+
+  status StatusSuratUndangan @default(DRAFT)
+
+  arsipUrl          String?   @db.Text
+  arsipPathname     String?   @db.VarChar(255)
+  arsipNamaFile     String?   @db.VarChar(255)
+  arsipTipeFile     String?   @db.VarChar(100)
+  arsipUkuran       Int?
+  arsipDiunggahPada DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([penandatanganId])
+  @@index([jenis])
+  @@index([tahun, nomorUrut])
+  @@index([tanggalSurat])
+  @@index([status])
 }
