@@ -1,6 +1,7 @@
 export const breadcrumbLabels: Record<string, string> = {
   dashboard: 'Dashboard',
   administrasi: 'Administrasi',
+  'surat-disposisi': 'Surat & Disposisi',
   'sigap-spj': 'Sigap SPJ',
   'spk-bast': 'SPK dan BAST',
   'kecap-bendahara': 'Kecap to Bendahara',
