@@ -1,0 +1,35 @@
+{
+  "info": { "name": "Surat Undangan", "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json" },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000" },
+    { "key": "cookie", "value": "" },
+    { "key": "id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Daftar semua",
+      "request": { "method": "GET", "header": [{ "key": "Origin", "value": "{{baseUrl}}" }, { "key": "Cookie", "value": "{{cookie}}" }], "url": "{{baseUrl}}/api/surat-undangan" }
+    },
+    {
+      "name": "Daftar internal",
+      "request": { "method": "GET", "header": [{ "key": "Origin", "value": "{{baseUrl}}" }, { "key": "Cookie", "value": "{{cookie}}" }], "url": "{{baseUrl}}/api/surat-undangan?jenis=INTERNAL" }
+    },
+    {
+      "name": "Tambah surat",
+      "event": [{ "listen": "test", "script": { "exec": ["const j = pm.response.json();", "const id = j.data?.id ?? j.id;", "if (id) pm.collectionVariables.set('id', id);"] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Origin", "value": "{{baseUrl}}" }, { "key": "Cookie", "value": "{{cookie}}" }, { "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/api/surat-undangan",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"jenis\": \"INTERNAL\",\n  \"isSisip\": false,\n  \"kodeKlasifikasi\": \"KP.650\",\n  \"sifat\": \"B\",\n  \"jumlahLampiran\": \"-\",\n  \"kepada\": \"Seluruh Pegawai BPS Kabupaten Pangandaran\",\n  \"tujuan\": \"evaluasi kegiatan bulanan\",\n  \"catatan\": \"tes postman\",\n  \"useEsign\": false,\n  \"namaAcara\": \"Rapat Evaluasi\",\n  \"tanggalAcara\": \"2027-01-15\",\n  \"waktu\": \"09:00\",\n  \"tempat\": \"Ruang Rapat\",\n  \"acara\": \"Evaluasi bulanan\"\n}"
+        }
+      }
+    },
+    {
+      "name": "Hapus surat",
+      "request": { "method": "DELETE", "header": [{ "key": "Origin", "value": "{{baseUrl}}" }, { "key": "Cookie", "value": "{{cookie}}" }], "url": "{{baseUrl}}/api/surat-undangan/{{id}}" }
+    }
+  ]
+}
