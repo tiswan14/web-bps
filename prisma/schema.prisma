@@ -517,3 +517,79 @@ model BeritaAcara {
   @@index([jenis])
   @@index([status])
 }
+
+enum JenisSuratKeterangan {
+  SESEORANG
+  PERISTIWA
+}
+
+model SuratKeterangan {
+  id               String               @id @default(cuid())
+  nomorSurat       String               @unique
+  jenis            JenisSuratKeterangan
+  pejabatNama      String
+  pejabatNip       String
+  pejabatJabatan   String
+  hariPeristiwa    String?
+  tanggalPeristiwa DateTime?
+  isiKeterangan    String               @db.Text
+  tempatSurat      String
+  tanggalSurat     DateTime
+
+  daftarOrang SuratKeteranganOrang[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nomorSurat])
+}
+
+model SuratKeteranganOrang {
+  id                String          @id @default(cuid())
+  suratKeteranganId String
+  suratKeterangan   SuratKeterangan @relation(fields: [suratKeteranganId], references: [id], onDelete: Cascade)
+
+  nama            String
+  nip             String
+  pangkatGolongan String
+  jabatan         String
+
+  createdAt DateTime @default(now())
+
+  @@index([suratKeteranganId])
+}
+
+model SuratPengantar {
+  id              String   @id @default(cuid())
+  nomorSurat      String   @unique
+  tempatSurat     String
+  tanggalSurat    DateTime
+  tujuan          String
+  pengirimNama    String
+  pengirimNip     String
+  pengirimJabatan String
+  penerimaJabatan String
+  penerimaNama    String
+  penerimaNip     String?
+
+  items SuratPengantarItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nomorSurat])
+}
+
+model SuratPengantarItem {
+  id               String         @id @default(cuid())
+  suratPengantarId String
+  suratPengantar   SuratPengantar @relation(fields: [suratPengantarId], references: [id], onDelete: Cascade)
+
+  naskah     String
+  banyaknya  String
+  keterangan String?
+
+  createdAt DateTime @default(now())
+
+  @@index([suratPengantarId])
+}
