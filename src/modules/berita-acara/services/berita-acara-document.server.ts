@@ -26,7 +26,7 @@ export async function generateBeritaAcaraDocument(id: string) {
   if (!surat) throw new ApiError(404, 'NOT_FOUND', 'Berita acara tidak ditemukan.')
 
   const template = await readFile(
-    path.join(process.cwd(), 'src/modules/berita-acara/templates/berita-acara-persediaan-template.docx'),
+    path.join(process.cwd(), `src/modules/berita-acara/templates/berita-acara-${surat.jenis === 'BMN' ? 'bmn' : 'persediaan'}-template.docx`),
   )
   const doc = new Docxtemplater(new PizZip(template), {
     delimiters: { start: '{{', end: '}}' },
@@ -58,6 +58,6 @@ export async function generateBeritaAcaraDocument(id: string) {
 
   return {
     buffer: doc.toBuffer(),
-    filename: `BAST-Persediaan-${surat.nomorSurat.replace(/[\\/:*?"<>|]/g, '-')}.docx`,
+    filename: `BAST-${surat.jenis === 'BMN' ? 'BMN' : 'Persediaan'}-${surat.nomorSurat.replace(/[\\/:*?"<>|]/g, '-')}.docx`,
   }
 }

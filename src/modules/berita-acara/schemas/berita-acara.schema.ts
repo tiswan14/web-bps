@@ -38,3 +38,25 @@ export const beritaAcaraUpdateSchema = isi
 
 export type BeritaAcaraInput = z.infer<typeof beritaAcaraSchema>
 export type BeritaAcaraUpdateInput = z.infer<typeof beritaAcaraUpdateSchema>
+
+export const barangBmnSchema = z.object({
+  kode_barang: teks('Kode barang', 50),
+  nup: z.number().int().positive('NUP minimal 1.'),
+  nama_barang: teks('Nama barang', 255),
+  merk: teks('Merk / Tipe / SN', 255),
+  tahun: z.number().int().min(1900, 'Tahun tidak valid.').max(2100, 'Tahun tidak valid.'),
+  kondisi: z.enum(['Baik', 'Rusak Ringan', 'Rusak Berat']),
+})
+
+export const beritaAcaraBmnSchema = isi
+  .extend({ barang: z.array(barangBmnSchema).min(1, 'Minimal satu barang.') })
+  .refine(bedaPihak, PESAN_PIHAK)
+
+export type BeritaAcaraBmnInput = z.infer<typeof beritaAcaraBmnSchema>
+
+export const beritaAcaraBmnUpdateSchema = isi
+  .omit({ tanggalSurat: true })
+  .extend({ barang: z.array(barangBmnSchema).min(1, 'Minimal satu barang.') })
+  .refine(bedaPihak, PESAN_PIHAK)
+
+export type BeritaAcaraBmnUpdateInput = z.infer<typeof beritaAcaraBmnUpdateSchema>

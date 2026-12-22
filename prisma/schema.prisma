@@ -513,7 +513,7 @@ model BeritaAcara {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  @@unique([tahun, nomorUrut])
+  @@unique([jenis, tahun, nomorUrut])
   @@index([jenis])
   @@index([status])
 }

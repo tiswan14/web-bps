@@ -4,15 +4,17 @@ import { Prisma } from '@/generated/prisma/client'
 import { ApiError } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 import type {
+  BeritaAcaraBmnInput,
+  BeritaAcaraBmnUpdateInput,
   BeritaAcaraInput,
   BeritaAcaraUpdateInput,
 } from '../schemas/berita-acara.schema'
 
 const omit = { arsipUrl: true, arsipPathname: true } as const
 
-export function getBeritaAcaraList() {
+export function getBeritaAcaraList(jenis: 'PERSEDIAAN' | 'BMN' = 'PERSEDIAAN') {
   return prisma.beritaAcara.findMany({
-    where: { jenis: 'PERSEDIAAN' },
+    where: { jenis },
     orderBy: [{ tahun: 'desc' }, { nomorUrut: 'desc' }],
     omit,
   })
@@ -34,7 +36,10 @@ async function salinPihak(pertamaId: string, keduaId: string) {
   }
 }
 
-export async function createBeritaAcara(input: BeritaAcaraInput) {
+export async function createBeritaAcara(
+  input: BeritaAcaraInput | BeritaAcaraBmnInput,
+  jenis: 'PERSEDIAAN' | 'BMN' = 'PERSEDIAAN',
+) {
   const pihak = await salinPihak(input.pertamaId, input.keduaId)
   const tanggalSurat = new Date(`${input.tanggalSurat}T00:00:00.000Z`)
   const tahun = tanggalSurat.getUTCFullYear()
@@ -44,7 +49,7 @@ export async function createBeritaAcara(input: BeritaAcaraInput) {
       return await prisma.$transaction(
         async (tx) => {
           const terakhir = await tx.beritaAcara.aggregate({
-            where: { tahun },
+            where: { jenis, tahun },
             _max: { nomorUrut: true },
           })
           const nomorUrut = (terakhir._max.nomorUrut ?? 0) + 1
@@ -53,11 +58,11 @@ export async function createBeritaAcara(input: BeritaAcaraInput) {
             data: {
               ...input,
               ...pihak,
-              jenis: 'PERSEDIAAN',
+              jenis,
               tanggalSurat,
               tahun,
               nomorUrut,
-              nomorSurat: `${String(nomorUrut).padStart(3, '0')}/32180/BAST/${tahun}`,
+              nomorSurat: `${String(nomorUrut).padStart(3, '0')}/32180/${jenis === 'BMN' ? 'BAST-BMN' : 'BAST'}/${tahun}`,
             },
             omit,
           })
@@ -85,7 +90,7 @@ async function pastikanDraft(id: string) {
   return surat
 }
 
-export async function updateBeritaAcara(id: string, input: BeritaAcaraUpdateInput) {
+export async function updateBeritaAcara(id: string, input: BeritaAcaraUpdateInput | BeritaAcaraBmnUpdateInput) {
   await pastikanDraft(id)
   const pihak = await salinPihak(input.pertamaId, input.keduaId)
 
