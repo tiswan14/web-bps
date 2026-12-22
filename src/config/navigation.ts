@@ -42,15 +42,15 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    title: 'Administrasi',
+    title: 'Persuratan',
     icon: FolderOpen,
     children: [
+      { title: 'Surat Masuk & Disposisi', href: '/administrasi/surat-disposisi', icon: Inbox },
       { title: 'Surat Undangan', href: '/administrasi/surat-undangan', icon: CalendarDays },
-      { title: 'Si Tatan', href: '/administrasi/sitatan', icon: Hash },
-      { title: 'Surat & Disposisi', href: '/administrasi/surat-disposisi', icon: Inbox },
       { title: 'Surat Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
       { title: 'Surat Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
-      { title: 'Berita Acara', href: '/administrasi/berita-acara', icon: ClipboardCheck },
+      { title: 'Si Tatan', href: '/administrasi/sitatan', icon: Hash },
+      { title: 'Serah Terima', href: '/administrasi/berita-acara', icon: ClipboardCheck },
     ],
   },
 ]
