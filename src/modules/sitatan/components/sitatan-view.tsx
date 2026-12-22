@@ -308,6 +308,7 @@ export function SitatanView() {
   title="Unduh Dokumen (.docx)"
   onClick={() =>
     void downloadSuratDocx({
+      ...(row.templateData ?? {}),
       jenisSurat: row.jenisSurat,
       nomor: row.nomor,
       perihal: row.naskahDinas,
@@ -411,7 +412,8 @@ export function SitatanView() {
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
         defaultTahun={selectedTahun}
-        nextSequence={items.length + 1}
+        existingItems={items}
+        nextSequence={Math.max(0, ...items.filter((i) => i.tahun === selectedTahun).map((i) => Number(i.nomor.match(/^(?:[A-Z]+-)?(\d+)/i)?.[1] ?? 0))) + 1}
         onAddItem={(newItem) => {
           setItems((prev) => [newItem, ...prev])
           setCurrentPage(1)

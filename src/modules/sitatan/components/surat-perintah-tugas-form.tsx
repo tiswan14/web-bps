@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { getPegawai } from "@/modules/pegawai/services/pegawai.service";
+import type { Pegawai } from "@/modules/pegawai/types/pegawai.type";
 import { CalendarClock, Check, ChevronsUpDown, X } from "lucide-react";
 
 import { cn } from "@/lib/utils";
@@ -36,6 +38,8 @@ export interface SuratPerintahTugasPayload {
   isiSurat: string;
   organikTerpilih: string[];
   mitraTerpilih: string[];
+  organikDetail?: Array<{ nama: string; nip: string; jabatan: string }>;
+  mitraDetail?: Array<{ nama: string; nik: string; pekerjaan: string }>;
   sifat: string;
   perihal: string;
   tanggalMulai: string;
@@ -57,21 +61,12 @@ const SIFAT_SPT_OPTIONS = [
   { value: "R", label: "Rahasia (R)" },
 ];
 
-const MASTER_ORGANIK = [
-  "Ir. Budi Santoso, M.Si.",
-  "Rina Marlina, S.ST., M.Stat.",
-  "Dedi Kurniawan, S.Si.",
-  "Siti Nurhaliza, S.Tr.Stat.",
-  "Ahmad Fauzi, A.Md.",
-];
-
-const MASTER_MITRA = [
-  "Hendra Wijaya",
-  "Neng Sri Rahayu",
-  "Ujang Suryana",
-  "Dewi Sartika",
-  "Rizky Pratama",
-];
+interface MitraOption {
+  id?: string;
+  nama: string;
+  nik?: string | null;
+  pekerjaan?: string | null;
+}
 
 const BULAN_ID = [
   "Januari",
@@ -117,6 +112,120 @@ export function SuratPerintahTugasForm({
   const [mitraOpen, setMitraOpen] = React.useState(false);
   const [organikTerpilih, setOrganikTerpilih] = React.useState<string[]>([]);
   const [mitraTerpilih, setMitraTerpilih] = React.useState<string[]>([]);
+  const [organikList, setOrganikList] = React.useState<Pegawai[]>([]);
+  const [mitraList, setMitraList] = React.useState<MitraOption[]>([]);
+  const [loadingOrganik, setLoadingOrganik] = React.useState(true);
+  const [loadingMitra, setLoadingMitra] = React.useState(true);
+  const [errorOrganik, setErrorOrganik] = React.useState("");
+  const [errorMitra, setErrorMitra] = React.useState("");
+
+  React.useEffect(() => {
+    const controller = new AbortController();
+    const apiBase = process.env.NEXT_PUBLIC_API_URL ?? "";
+
+    async function loadOrganik() {
+      setLoadingOrganik(true);
+      setErrorOrganik("");
+      try {
+        const all: Pegawai[] = [];
+        let page = 1;
+        let totalPages = 1;
+        do {
+          const res = await getPegawai({
+            page,
+            limit: 100,
+            signal: controller.signal,
+          });
+          all.push(...(res.data || []));
+          totalPages = res.pagination?.totalPages ?? 1;
+          page += 1;
+        } while (page <= totalPages && !controller.signal.aborted);
+        if (controller.signal.aborted) return;
+        setOrganikList(
+          all
+            .filter((item) => item.aktif)
+            .sort((a, b) => a.nama.localeCompare(b.nama))
+        );
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setErrorOrganik(
+          err instanceof Error ? err.message : "Gagal memuat data pegawai."
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoadingOrganik(false);
+      }
+    }
+
+    async function loadMitra() {
+      setLoadingMitra(true);
+      setErrorMitra("");
+      try {
+        const res = await fetch(apiBase + "/api/mitra", {
+          method: "GET",
+          headers: { "Content-Type": "application/json" },
+          cache: "no-store",
+          signal: controller.signal,
+        });
+        const json = (await res.json().catch(() => null)) as {
+          success?: boolean;
+          message?: string;
+          data?: MitraOption[];
+        } | null;
+        if (!res.ok || !json?.success) {
+          throw new Error(json?.message || "Gagal memuat data mitra.");
+        }
+        if (controller.signal.aborted) return;
+        setMitraList(json.data || []);
+      } catch (err) {
+        if (controller.signal.aborted) return;
+        setErrorMitra(
+          err instanceof Error ? err.message : "Gagal memuat data mitra."
+        );
+      } finally {
+        if (!controller.signal.aborted) setLoadingMitra(false);
+      }
+    }
+
+    void loadOrganik();
+    void loadMitra();
+    return () => controller.abort();
+  }, []);
+
+  const organikNamaList = React.useMemo(
+    () => Array.from(new Set(organikList.map((item) => item.nama))),
+    [organikList]
+  );
+
+  const mitraNamaList = React.useMemo(
+    () => Array.from(new Set(mitraList.map((item) => item.nama))),
+    [mitraList]
+  );
+
+  const organikDetail = React.useMemo(
+    () =>
+      organikTerpilih.map((nama) => {
+        const found = organikList.find((item) => item.nama === nama);
+        return {
+          nama,
+          nip: found?.nipBaru || found?.nipLama || found?.nik || "",
+          jabatan: found?.jabatan || "Pegawai Organik",
+        };
+      }),
+    [organikTerpilih, organikList]
+  );
+
+  const mitraDetail = React.useMemo(
+    () =>
+      mitraTerpilih.map((nama) => {
+        const found = mitraList.find((item) => item.nama === nama);
+        return {
+          nama,
+          nik: found?.nik || "",
+          pekerjaan: found?.pekerjaan || "Mitra Statistik",
+        };
+      }),
+    [mitraTerpilih, mitraList]
+  );
 
   const [sifat, setSifat] = React.useState("");
   const [perihal, setPerihal] = React.useState("");
@@ -139,6 +248,8 @@ export function SuratPerintahTugasForm({
       isiSurat,
       organikTerpilih,
       mitraTerpilih,
+      organikDetail,
+      mitraDetail,
       sifat,
       perihal,
       tanggalMulai,
@@ -154,6 +265,8 @@ export function SuratPerintahTugasForm({
     isiSurat,
     organikTerpilih,
     mitraTerpilih,
+    organikDetail,
+    mitraDetail,
     sifat,
     perihal,
     tanggalMulai,
@@ -179,6 +292,15 @@ export function SuratPerintahTugasForm({
 
   return (
     <div className="grid gap-4">
+      {(loadingOrganik || loadingMitra || errorOrganik || errorMitra) && (
+        <div className="rounded-md border border-border bg-muted/40 px-3 py-2 text-[11px] space-y-0.5">
+          {(loadingOrganik || loadingMitra) && (
+            <p className="text-muted-foreground">Memuat daftar pegawai &amp; mitra dari server...</p>
+          )}
+          {errorOrganik && <p className="text-destructive">Organik: {errorOrganik}</p>}
+          {errorMitra && <p className="text-destructive">Mitra: {errorMitra}</p>}
+        </div>
+      )}
       {/* Row 1: Checkbox Surat Sisip & Tanggal Surat sejajar */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:items-end">
         <div className="flex h-9 items-center space-x-2">
@@ -263,7 +385,7 @@ export function SuratPerintahTugasForm({
                 <CommandList className="max-h-56">
                   <CommandEmpty>Organik tidak ditemukan.</CommandEmpty>
                   <CommandGroup>
-                    {MASTER_ORGANIK.map((nama) => {
+                    {organikNamaList.map((nama) => {
                       const isSelected = organikTerpilih.includes(nama);
                       return (
                         <CommandItem
@@ -336,7 +458,7 @@ export function SuratPerintahTugasForm({
                 <CommandList className="max-h-56">
                   <CommandEmpty>Mitra tidak ditemukan.</CommandEmpty>
                   <CommandGroup>
-                    {MASTER_MITRA.map((nama) => {
+                    {mitraNamaList.map((nama) => {
                       const isSelected = mitraTerpilih.includes(nama);
                       return (
                         <CommandItem
