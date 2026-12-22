@@ -504,3 +504,38 @@ model SuratKeteranganOrang {
 
   @@index([suratKeteranganId])
 }
+
+model SuratPengantar {
+  id              String   @id @default(cuid())
+  nomorSurat      String   @unique
+  tempatSurat     String
+  tanggalSurat    DateTime
+  tujuan          String
+  pengirimNama    String
+  pengirimNip     String
+  pengirimJabatan String
+  penerimaJabatan String
+  penerimaNama    String
+  penerimaNip     String?
+
+  items SuratPengantarItem[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([nomorSurat])
+}
+
+model SuratPengantarItem {
+  id               String         @id @default(cuid())
+  suratPengantarId String
+  suratPengantar   SuratPengantar @relation(fields: [suratPengantarId], references: [id], onDelete: Cascade)
+
+  naskah     String
+  banyaknya  String
+  keterangan String?
+
+  createdAt DateTime @default(now())
+
+  @@index([suratPengantarId])
+}

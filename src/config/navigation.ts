@@ -1,13 +1,14 @@
 import type { LucideIcon } from 'lucide-react'
-import { FileBadge2 } from "lucide-react";
 import {
   ContactRound,
+  FileBadge2,
   FileCheck2,
   FileText,
-  Mail,
   Handshake,
   LayoutDashboard,
+  Mail,
   ReceiptText,
+  Send,
   UserRound,
   Wallet,
 } from 'lucide-react'
@@ -35,31 +36,30 @@ export const mainNavigation: NavigationItem[] = [
 
 export const navigationGroups: NavigationGroup[] = [
   {
-    title: "Data SDM",
+    title: 'Data SDM',
     icon: ContactRound,
     children: [
       {
-        title: "Organik",
-        href: "/pegawai/organik",
+        title: 'Organik',
+        href: '/pegawai/organik',
         icon: UserRound,
       },
       {
-        title: "Pengelola Anggaran",
-        href: "/pegawai/pengelola-anggaran",
+        title: 'Pengelola Anggaran',
+        href: '/pegawai/pengelola-anggaran',
         icon: Wallet,
       },
       {
-        title: "Mitra",
-        href: "/pegawai/mitra",
+        title: 'Mitra',
+        href: '/pegawai/mitra',
         icon: Handshake,
       },
     ],
   },
   {
-    title: "Administrasi",
+    title: 'Administrasi',
     icon: FileText,
     children: [
-     
       {
         title: 'Surat Tugas',
         href: '/administrasi/surat-tugas',
@@ -90,11 +90,15 @@ export const navigationGroups: NavigationGroup[] = [
         href: '/administrasi/surat-disposisi',
         icon: Mail,
       },
-
       {
-        title: "Surat Keterangan",
-        href: "/administrasi/surat-keterangan",
+        title: 'Surat Keterangan',
+        href: '/administrasi/surat-keterangan',
         icon: FileBadge2,
+      },
+      {
+        title: 'Surat Pengantar',
+        href: '/administrasi/surat-pengantar',
+        icon: Send,
       },
     ],
   },
