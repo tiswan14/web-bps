@@ -1,12 +1,14 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  ContactRound,
-  FileText,
-  Mail,
+  BadgeCheck,
+  CalendarDays,
+  ClipboardCheck,
+  FolderOpen,
   Handshake,
+  Inbox,
   LayoutDashboard,
   ReceiptText,
-  UserRound,
+  UsersRound,
   Wallet,
 } from 'lucide-react'
 
@@ -24,57 +26,27 @@ export type NavigationGroup = {
 }
 
 export const mainNavigation: NavigationItem[] = [
-  {
-    title: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
+  { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
 ]
 
 export const navigationGroups: NavigationGroup[] = [
   {
     title: 'Data SDM',
-    icon: ContactRound,
+    icon: UsersRound,
     children: [
-      {
-        title: 'Organik',
-        href: '/pegawai/organik',
-        icon: UserRound,
-      },
-      {
-        title: 'Pengelola Anggaran',
-        href: '/pegawai/pengelola-anggaran',
-        icon: Wallet,
-      },
-      {
-        title: 'Mitra',
-        href: '/pegawai/mitra',
-        icon: Handshake,
-      },
+      { title: 'Organik', href: '/pegawai/organik', icon: BadgeCheck },
+      { title: 'Pengelola Anggaran', href: '/pegawai/pengelola-anggaran', icon: Wallet },
+      { title: 'Mitra', href: '/pegawai/mitra', icon: Handshake },
     ],
   },
   {
     title: 'Administrasi',
-    icon: FileText,
+    icon: FolderOpen,
     children: [
-     
-      {
-        title: 'Surat Undangan',
-        href: '/administrasi/surat-undangan',
-        icon: Mail,
-      },
-
-      {
-        title: 'Si Tatan',
-        href: '/administrasi/sitatan',
-        icon: ReceiptText,
-      },
-      {
-        title: 'Surat & Disposisi',
-        href: '/administrasi/surat-disposisi',
-        icon: Mail,
-      },
-
+      { title: 'Surat Undangan', href: '/administrasi/surat-undangan', icon: CalendarDays },
+      { title: 'Si Tatan', href: '/administrasi/sitatan', icon: ReceiptText },
+      { title: 'Surat & Disposisi', href: '/administrasi/surat-disposisi', icon: Inbox },
+      { title: 'Berita Acara', href: '/administrasi/berita-acara', icon: ClipboardCheck },
     ],
   },
 ]

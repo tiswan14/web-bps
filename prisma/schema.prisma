@@ -32,8 +32,8 @@ model User {
   failedLoginCount Int       @default(0)
   lockedUntil      DateTime?
 
-  pegawai Pegawai?
-  suratDicatat Surat[]
+  pegawai          Pegawai?
+  suratDicatat     Surat[]
   disposisiDicatat Disposisi[]
 
   createdAt DateTime @default(now())
@@ -79,10 +79,12 @@ model Pegawai {
   suratTugasPeserta SuratTugasPeserta[]
   suratPernyataan   SuratPernyataan[]
   suratUndangan     SuratUndangan[]
+  bastPertama       BeritaAcara[]       @relation("BastPertama")
+  bastKedua         BeritaAcara[]       @relation("BastKedua")
 
   pengeluaranRiilPelaksana DaftarPengeluaranRiil[] @relation("PengeluaranRiilPelaksana")
   pengeluaranRiilPpk       DaftarPengeluaranRiil[] @relation("PengeluaranRiilPpk")
-  disposisiDiterima Disposisi[]
+  disposisiDiterima        Disposisi[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -410,21 +412,22 @@ enum SifatSurat {
 }
 
 model Surat {
-  id String @id @default(cuid())
-  jenis JenisSurat
-  nomor String @db.VarChar(150)
-  tanggal DateTime @db.Date
-  asalTujuan String @db.VarChar(255)
-  perihal String @db.Text
-  sifat SifatSurat @default(BIASA)
-  pengantaran String? @db.VarChar(100)
-  status String? @db.VarChar(50)
+  id          String      @id @default(cuid())
+  jenis       JenisSurat
+  nomor       String      @db.VarChar(150)
+  tanggal     DateTime    @db.Date
+  asalTujuan  String      @db.VarChar(255)
+  perihal     String      @db.Text
+  sifat       SifatSurat  @default(BIASA)
+  pengantaran String?     @db.VarChar(100)
+  status      String?     @db.VarChar(50)
   dicatatOleh String
-  pencatat User @relation(fields: [dicatatOleh], references: [id], onDelete: Restrict)
-  fileArsip SuratArsip?
-  disposisi Disposisi[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  pencatat    User        @relation(fields: [dicatatOleh], references: [id], onDelete: Restrict)
+  fileArsip   SuratArsip?
+  disposisi   Disposisi[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
   @@index([tanggal])
   @@index([nomor])
   @@index([jenis, tanggal])
@@ -432,32 +435,85 @@ model Surat {
 }
 
 model SuratArsip {
-  id String @id @default(cuid())
-  suratId String @unique
-  surat Surat @relation(fields: [suratId], references: [id], onDelete: Cascade)
-  pathname String @unique @db.Text
-  namaFile String @db.VarChar(255)
-  mimeType String @db.VarChar(100)
-  ukuran BigInt
+  id         String   @id @default(cuid())
+  suratId    String   @unique
+  surat      Surat    @relation(fields: [suratId], references: [id], onDelete: Cascade)
+  pathname   String   @unique @db.Text
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
   uploadedAt DateTime @default(now())
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 }
 
 model Disposisi {
-  id String @id @default(cuid())
-  suratId String
-  surat Surat @relation(fields: [suratId], references: [id], onDelete: Restrict)
+  id              String   @id @default(cuid())
+  suratId         String
+  surat           Surat    @relation(fields: [suratId], references: [id], onDelete: Restrict)
   kepadaPegawaiId String
-  kepada Pegawai @relation(fields: [kepadaPegawaiId], references: [id], onDelete: Restrict)
-  dicatatOleh String
-  pencatat User @relation(fields: [dicatatOleh], references: [id], onDelete: Restrict)
-  instruksi String @db.Text
-  tanggal DateTime @db.Date
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  kepada          Pegawai  @relation(fields: [kepadaPegawaiId], references: [id], onDelete: Restrict)
+  dicatatOleh     String
+  pencatat        User     @relation(fields: [dicatatOleh], references: [id], onDelete: Restrict)
+  instruksi       String   @db.Text
+  tanggal         DateTime @db.Date
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
   @@index([suratId])
   @@index([kepadaPegawaiId])
   @@index([dicatatOleh])
   @@index([tanggal])
+}
+
+enum JenisBeritaAcara {
+  PERSEDIAAN
+  BMN
+}
+
+enum StatusBeritaAcara {
+  DRAFT
+  DIARSIPKAN
+}
+
+model BeritaAcara {
+  id           String           @id @default(cuid())
+  jenis        JenisBeritaAcara
+  nomorUrut    Int
+  tahun        Int
+  nomorSurat   String           @unique @db.VarChar(100)
+  tanggalSurat DateTime         @db.Date
+  lokasi       String           @db.VarChar(255)
+  tempatSurat  String           @db.VarChar(100)
+
+  pertamaId      String
+  pertama        Pegawai @relation("BastPertama", fields: [pertamaId], references: [id], onDelete: Restrict)
+  namaPertama    String  @db.VarChar(200)
+  nipPertama     String  @db.VarChar(30)
+  jabatanPertama String  @db.VarChar(200)
+
+  keduaId      String
+  kedua        Pegawai @relation("BastKedua", fields: [keduaId], references: [id], onDelete: Restrict)
+  namaKedua    String  @db.VarChar(200)
+  nipKedua     String  @db.VarChar(30)
+  jabatanKedua String  @db.VarChar(200)
+
+  barang Json
+
+  status StatusBeritaAcara @default(DRAFT)
+
+  // arsip PDF di Vercel Blob
+  arsipUrl          String?   @db.Text
+  arsipPathname     String?   @db.VarChar(255)
+  arsipNamaFile     String?   @db.VarChar(255)
+  arsipTipeFile     String?   @db.VarChar(100)
+  arsipUkuran       Int?
+  arsipDiunggahPada DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tahun, nomorUrut])
+  @@index([jenis])
+  @@index([status])
 }
