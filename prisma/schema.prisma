@@ -45,7 +45,8 @@ model User {
 // ==========================================
 
 model Pegawai {
-  id String @id @default(cuid())
+  notaDinas NotaDinas[]
+  id        String      @id @default(cuid())
 
   nipLama String @unique
   nipBaru String @unique
@@ -592,4 +593,56 @@ model SuratPengantarItem {
   createdAt DateTime @default(now())
 
   @@index([suratPengantarId])
+}
+
+enum JenisNotaDinas {
+  NOTA_DINAS
+  MEMORANDUM
+}
+
+enum StatusNotaDinas {
+  DRAFT
+  DIARSIPKAN
+}
+
+model NotaDinas {
+  id              String         @id @default(cuid())
+  jenis           JenisNotaDinas
+  nomorUrut       Int
+  tahun           Int
+  nomorSurat      String         @unique @db.VarChar(100)
+  kodeKlasifikasi String         @db.VarChar(50)
+  tanggalSurat    DateTime       @db.Date
+
+  kepada        String   @db.VarChar(255)
+  dari          String?  @db.VarChar(255)
+  hal           String   @db.VarChar(255)
+  alineaPembuka String   @db.Text
+  isi           String   @db.Text
+  alineaPenutup String   @db.Text
+  tempatSurat   String?  @db.VarChar(100)
+  tembusan      String[] @default([])
+
+  penandatanganId      String
+  penandatangan        Pegawai @relation(fields: [penandatanganId], references: [id], onDelete: Restrict)
+  namaPenandatangan    String  @db.VarChar(200)
+  jabatanPenandatangan String  @db.VarChar(200)
+
+  status StatusNotaDinas @default(DRAFT)
+
+  arsipUrl          String?   @db.Text
+  arsipPathname     String?   @db.VarChar(255)
+  arsipNamaFile     String?   @db.VarChar(255)
+  arsipTipeFile     String?   @db.VarChar(100)
+  arsipUkuran       Int?
+  arsipDiunggahPada DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([tahun, nomorUrut])
+  @@index([penandatanganId])
+  @@index([jenis])
+  @@index([tanggalSurat])
+  @@index([status])
 }
