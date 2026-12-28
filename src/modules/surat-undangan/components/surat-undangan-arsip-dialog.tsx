@@ -237,6 +237,7 @@ function ArsipDetail({
       <div className="space-y-4 px-6 py-5">
         <Ringkasan item={item} />
         <BarisFile nama={namaFile} ukuran={item.arsipUkuran} />
+        <iframe src={arsipUrl(item.id)} title="Preview arsip" className="h-[50vh] w-full rounded-xl border bg-muted" />
         <p className="flex items-center gap-2 text-xs text-muted-foreground">
           <Clock className="size-3.5 shrink-0" />
           Diunggah {formatWaktu(item.arsipDiunggahPada)}
@@ -389,7 +390,7 @@ function ArsipUpload({
               if (!busy) pilih(e.dataTransfer.files);
             }}
             className={cn(
-              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-8 text-center transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
+              "flex cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-6 py-14 text-center transition-colors has-focus-visible:ring-2 has-focus-visible:ring-ring",
               dragging ? "border-primary bg-primary/5" : "border-border hover:border-primary/50 hover:bg-muted/40",
             )}
           >
@@ -451,7 +452,7 @@ export function SuratUndanganArsipDialog({ open, item, onOpenChange, onSuccess }
 
   return (
     <Dialog open={open} onOpenChange={(o) => !busy && onOpenChange(o)}>
-      <DialogContent className="max-h-[92vh] w-full max-w-2xl gap-0 overflow-y-auto p-0">
+      <DialogContent className="max-h-[92vh] w-full gap-0 sm:max-w-3xl overflow-y-auto p-0">
         {item.arsipNamaFile ? (
           <ArsipDetail key={item.arsipDiunggahPada} item={item} busy={busy} onBusyChange={setBusy} onDone={selesai} />
         ) : (

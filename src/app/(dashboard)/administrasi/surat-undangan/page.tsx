@@ -1,4 +1,6 @@
 "use client";
+import { Suspense } from "react";
+import { useSearchParams } from "next/navigation";
 
 import * as React from "react";
 import { toast } from "sonner";
@@ -40,8 +42,10 @@ async function panggil<T>(url: string, init?: RequestInit): Promise<T> {
   return (body?.data ?? body) as T;
 }
 
-export default function SuratUndanganPage() {
-  const [tab, setTab] = React.useState<Jenis>("INTERNAL");
+function IsiHalaman() {
+  const searchParams = useSearchParams();
+  const tab: Jenis = searchParams.get("tab") === "eksternal" ? "EKSTERNAL" : "INTERNAL";
+  const setTab = (v: Jenis) => window.history.replaceState(null, "", "?tab=" + v.toLowerCase());
   const [cari, setCari] = React.useState("");
   const [data, setData] = React.useState<Surat[]>([]);
   const [memuat, setMemuat] = React.useState(true);
@@ -194,8 +198,8 @@ export default function SuratUndanganPage() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <Tabs value={tab} onValueChange={(v) => setTab(v as Jenis)}>
               <TabsList>
-                <TabsTrigger className="text-xs" value="INTERNAL"><Building2 className="h-4 w-4" /> Internal</TabsTrigger>
-                <TabsTrigger className="text-xs" value="EKSTERNAL"><Send className="h-4 w-4" /> Eksternal</TabsTrigger>
+                <TabsTrigger className="text-sm px-4" value="INTERNAL"><Building2 className="h-4 w-4" /> Internal</TabsTrigger>
+                <TabsTrigger className="text-sm px-4" value="EKSTERNAL"><Send className="h-4 w-4" /> Eksternal</TabsTrigger>
               </TabsList>
             </Tabs>
             <InputGroup className="w-full sm:w-72">
@@ -216,42 +220,49 @@ export default function SuratUndanganPage() {
                   <TableHead>Sifat</TableHead>
                   <TableHead>Status</TableHead>
                   <TableHead>Arsip</TableHead>
-                  <TableHead className="w-12" />
+                  <TableHead>Dokumen</TableHead>
+                  <TableHead>Aksi</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {daftar.map((s, i) => (
                   <TableRow key={s.id}>
                     <TableCell>{i + 1}</TableCell>
-                    <TableCell className="font-mono text-xs">{s.nomorSurat}</TableCell>
-                    <TableCell>{formatTanggal(s.tanggalSurat)}</TableCell>
+                    <TableCell className="min-w-32 whitespace-normal break-all font-mono text-xs">{s.nomorSurat}</TableCell>
+                    <TableCell className="min-w-24 whitespace-normal">{formatTanggal(s.tanggalSurat)}</TableCell>
                     <TableCell className="max-w-60 truncate">{s.namaAcara}</TableCell>
                     <TableCell>{s.kepada}</TableCell>
                     <TableCell><SifatBadge sifat={s.sifat} /></TableCell>
                     <TableCell><StatusBadge status={s.status} /></TableCell>
                     <TableCell>
                       {s.arsipNamaFile ? (
-                        <Button variant="outline" size="sm" className="h-7 w-24 cursor-pointer gap-1 rounded-full px-2 text-xs border-red-500/30 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:text-red-700" onClick={() => setArsip(s)}>
+                        <Button variant="outline" size="sm" className="h-7 w-auto cursor-pointer gap-1 rounded-full px-2 text-xs border-red-500/30 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:text-red-700" onClick={() => setArsip(s)}>
                           <FileText className="size-3" /> Lihat PDF
                         </Button>
                       ) : (
-                        <Button variant="outline" size="sm" className="h-7 w-24 cursor-pointer gap-1 rounded-full px-2 text-xs border-dashed border-primary/50" onClick={() => setArsip(s)}>
+                        <Button variant="outline" size="sm" className="h-7 w-auto cursor-pointer gap-1 rounded-full px-2 text-xs border-dashed border-primary/50" onClick={() => setArsip(s)}>
                           <Upload className="size-3" /> Unggah
                         </Button>
                       )}
                     </TableCell>
                     <TableCell>
+                      <Button variant="outline" size="sm" className="h-7 w-auto cursor-pointer gap-1 rounded-full px-2 text-xs border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 hover:text-blue-700" onClick={() => downloadSuratUndanganWord(s.id)}>
+                        <Download className="size-3" /> Word
+                      </Button>
+                    </TableCell>
+                    <TableCell>
                       <DropdownMenu>
-                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label="Aksi" />}>
+                        <DropdownMenuTrigger render={<Button variant="ghost" size="icon" className="cursor-pointer" aria-label="Aksi" />}>
                           <MoreHorizontal className="h-4 w-4" />
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end" className="flex min-w-48 flex-col gap-0.5 p-1.5">
                           <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setDetail(s)}><Eye className="h-4 w-4" /> Lihat detail</DropdownMenuItem>
-                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => downloadSuratUndanganWord(s.id)}><Download className="h-4 w-4" /> Download Word</DropdownMenuItem>
                           {s.status === "DRAFT" && (
-                            <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setEdit(s)}><Pencil className="h-4 w-4" /> Edit</DropdownMenuItem>
+                            <>
+                              <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" onClick={() => setEdit(s)}><Pencil className="h-4 w-4" /> Edit</DropdownMenuItem>
+                              <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" disabled={!!s.arsipNamaFile} onClick={() => setHapus(s)}><Trash2 className="h-4 w-4" /> Hapus surat</DropdownMenuItem>
+                            </>
                           )}
-                          <DropdownMenuItem className="cursor-pointer gap-3 px-3 py-2 text-sm" disabled={!!s.arsipNamaFile} onClick={() => setHapus(s)}><Trash2 className="h-4 w-4" /> Hapus surat</DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -259,7 +270,7 @@ export default function SuratUndanganPage() {
                 ))}
                 {daftar.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={9} className="h-40 text-center text-muted-foreground">
+                    <TableCell colSpan={10} className="h-40 text-center text-muted-foreground">
                       {memuat ? <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" /> : <Inbox className="mx-auto mb-2 h-8 w-8" />}
                       {memuat ? "Memuat..." : kata ? "Surat tidak ditemukan." : "Belum ada surat. Klik Tambah Surat."}
                     </TableCell>
@@ -323,5 +334,13 @@ export default function SuratUndanganPage() {
         onSuccess={muat}
       />
     </div>
+  );
+}
+
+export default function Page() {
+  return (
+    <Suspense>
+      <IsiHalaman />
+    </Suspense>
   );
 }
