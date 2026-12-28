@@ -1,7 +1,8 @@
 'use client'
 
 import { useEffect, useMemo, useState } from 'react'
-import { FileDown, Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react'
+import { FileCheck2, FileText, Loader2, Plus, Search } from 'lucide-react'
+import { ArsipRowAction } from '@/modules/surat-keterangan/components/arsip-row-action'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -187,10 +188,12 @@ export function SuratKeteranganPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead className="w-12">NO.</TableHead>
                   <TableHead>Nomor Surat</TableHead>
                   <TableHead>Jenis</TableHead>
                   <TableHead>Pihak / Peristiwa</TableHead>
                   <TableHead>Tanggal Surat</TableHead>
+                  <TableHead>Status Arsip</TableHead>
                   <TableHead className="text-right">Aksi</TableHead>
                 </TableRow>
               </TableHeader>
@@ -198,7 +201,7 @@ export function SuratKeteranganPage() {
                 {loading ? (
                   <TableRow>
                     <TableCell
-                      colSpan={5}
+                      colSpan={7}
                       className="h-24 text-center text-muted-foreground"
                     >
                       <span className="inline-flex items-center gap-2">
@@ -210,82 +213,85 @@ export function SuratKeteranganPage() {
                 ) : filteredData.length === 0 ? (
                   <TableRow>
                     <TableCell
-                      colSpan={5}
+                      colSpan={7}
                       className="h-24 text-center text-muted-foreground"
                     >
                       Belum ada data surat keterangan.
                     </TableCell>
                   </TableRow>
                 ) : (
-                  filteredData.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell className="font-medium">
-                        {item.nomorSurat}
-                      </TableCell>
-                      <TableCell>
-                        <Badge
-                          variant={
-                            item.jenis === 'SESEORANG' ? 'default' : 'secondary'
-                          }
-                        >
-                          {item.jenis === 'SESEORANG'
-                            ? 'Seseorang'
-                            : 'Hal / Peristiwa'}
-                        </Badge>
-                      </TableCell>
-                      <TableCell>
-                        {item.jenis === 'SESEORANG' ? (
-                          <div className="text-sm">
-                            {item.daftarOrang[0]?.nama}
-                            {item.daftarOrang.length > 1 && (
-                              <span className="ml-1.5 text-xs text-muted-foreground">
-                                (+{item.daftarOrang.length - 1} orang)
-                              </span>
-                            )}
-                          </div>
-                        ) : (
-                          <span className="text-sm text-muted-foreground">
-                            {item.hariPeristiwa}, {item.tanggalPeristiwa}
-                          </span>
-                        )}
-                      </TableCell>
-                      <TableCell>{item.tanggalSurat}</TableCell>
-                      <TableCell className="text-right">
-                        <div className="flex justify-end gap-1">
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Unduh DOCX"
-                            disabled={downloadingId === item.id}
-                            onClick={() => handleDownload(item)}
+                  filteredData.map((item, index) => {
+                    const row = item as SuratKeterangan & {
+                      arsipPathname?: string | null
+                      arsipUrl?: string | null
+                      arsipFileName?: string | null
+                    }
+                    const hasArsip = Boolean(row.arsipPathname || row.arsipUrl)
+
+                    return (
+                      <TableRow key={item.id}>
+                        <TableCell className="text-muted-foreground">
+                          {index + 1}
+                        </TableCell>
+                        <TableCell className="font-medium">
+                          {item.nomorSurat}
+                        </TableCell>
+                        <TableCell>
+                          <Badge
+                            variant={
+                              item.jenis === 'SESEORANG' ? 'default' : 'secondary'
+                            }
                           >
-                            {downloadingId === item.id ? (
-                              <Loader2 className="h-4 w-4 animate-spin" />
-                            ) : (
-                              <FileDown className="h-4 w-4" />
-                            )}
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            title="Edit"
-                            onClick={() => handleEdit(item)}
-                          >
-                            <Pencil className="h-4 w-4" />
-                          </Button>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="text-destructive hover:text-destructive"
-                            title="Hapus"
-                            onClick={() => handleDelete(item.id)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </div>
-                      </TableCell>
-                    </TableRow>
-                  ))
+                            {item.jenis === 'SESEORANG'
+                              ? 'Seseorang'
+                              : 'Hal / Peristiwa'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          {item.jenis === 'SESEORANG' ? (
+                            <div className="text-sm">
+                              {item.daftarOrang[0]?.nama}
+                              {item.daftarOrang.length > 1 && (
+                                <span className="ml-1.5 text-xs text-muted-foreground">
+                                  (+{item.daftarOrang.length - 1} orang)
+                                </span>
+                              )}
+                            </div>
+                          ) : (
+                            <span className="text-sm text-muted-foreground">
+                              {item.hariPeristiwa}, {item.tanggalPeristiwa}
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell>{item.tanggalSurat}</TableCell>
+                        <TableCell>
+                          {hasArsip ? (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
+                              <FileCheck2 className="h-3.5 w-3.5" />
+                              Diarsipkan
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1.5 rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-700">
+                              <FileText className="h-3.5 w-3.5" />
+                              Draft
+                            </span>
+                          )}
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <ArsipRowAction
+                            id={row.id}
+                            hasArsip={hasArsip}
+                            fileName={row.arsipFileName}
+                            downloading={downloadingId === item.id}
+                            onDownload={() => handleDownload(item)}
+                            onEdit={() => handleEdit(item)}
+                            onDelete={() => handleDelete(item.id)}
+                            onSuccess={fetchData}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    )
+                  })
                 )}
               </TableBody>
             </Table>

@@ -7,9 +7,477 @@ datasource db {
   provider = "postgresql"
 }
 
-// ==========================================
-// USER & ROLE
-// ==========================================
+model User {
+  id               String      @id @default(cuid())
+  username         String      @unique
+  email            String      @unique
+  passwordHash     String
+  role             Role        @default(PEGAWAI)
+  isActive         Boolean     @default(true)
+  lastLoginAt      DateTime?
+  failedLoginCount Int         @default(0)
+  lockedUntil      DateTime?
+  createdAt        DateTime    @default(now())
+  updatedAt        DateTime    @updatedAt
+  disposisiDicatat Disposisi[]
+  pegawai          Pegawai?
+  suratDicatat     Surat[]
+}
+
+model Pegawai {
+  id                                         String                  @id @default(cuid())
+  nipLama                                    String                  @unique
+  nipBaru                                    String                  @unique
+  nama                                       String
+  nik                                        String                  @unique
+  jabatan                                    String
+  golongan                                   String
+  pangkat                                    String
+  pendidikan                                 String?
+  noHp                                       String?
+  email                                      String?
+  npwp                                       String?
+  rekening                                   String?
+  bank                                       String?
+  linkSkJabatan                              String?
+  linkSkPangkat                              String?
+  foto                                       String?
+  aktif                                      Boolean                 @default(true)
+  userId                                     String?                 @unique
+  createdAt                                  DateTime                @default(now())
+  updatedAt                                  DateTime                @updatedAt
+  pengelolaAnggaranId                        String?
+  BeritaAcara_BeritaAcara_keduaIdToPegawai   BeritaAcara[]           @relation("BeritaAcara_keduaIdToPegawai")
+  BeritaAcara_BeritaAcara_pertamaIdToPegawai BeritaAcara[]           @relation("BeritaAcara_pertamaIdToPegawai")
+  pengeluaranRiilPelaksana                   DaftarPengeluaranRiil[] @relation("PengeluaranRiilPelaksana")
+  pengeluaranRiilPpk                         DaftarPengeluaranRiil[] @relation("PengeluaranRiilPpk")
+  disposisiDiterima                          Disposisi[]
+  NotaDinas                                  NotaDinas[]
+  pengelolaAnggaran                          PengelolaAnggaran?      @relation(fields: [pengelolaAnggaranId], references: [id])
+  user                                       User?                   @relation(fields: [userId], references: [id], onDelete: Restrict)
+  suratPernyataan                            SuratPernyataan[]
+  suratTugasPeserta                          SuratTugasPeserta[]
+  suratUndangan                              SuratUndangan[]
+
+  @@index([nama])
+}
+
+model PengelolaAnggaran {
+  id        String    @id @default(cuid())
+  kode      String    @unique
+  nama      String
+  deskripsi String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  pegawai   Pegawai[]
+
+  @@index([nama])
+}
+
+model Mitra {
+  id                String              @id @default(cuid())
+  nik               String              @unique @db.VarChar(16)
+  nama              String              @db.VarChar(200)
+  pekerjaan         String?             @db.VarChar(100)
+  alamat            String?
+  bank              String?             @db.VarChar(50)
+  rekening          String?             @db.VarChar(30)
+  kecamatan         String              @db.VarChar(100)
+  noHp              String?             @db.VarChar(20)
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime            @updatedAt
+  suratTugasPeserta SuratTugasPeserta[]
+
+  @@index([kecamatan])
+}
+
+model SuratTugas {
+  id                   String              @id @default(cuid())
+  nomorSurat           String              @unique @db.VarChar(100)
+  tanggalSurat         DateTime            @db.Date
+  tujuan               String
+  tanggalPelaksanaan   DateTime            @db.Date
+  lokasiPelaksanaan    String
+  namaPenandatangan    String              @db.VarChar(200)
+  jabatanPenandatangan String              @db.VarChar(200)
+  status               StatusSuratTugas    @default(DRAFT)
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  menimbang            String[]            @default([])
+  mengingat            String[]            @default([])
+  fileArsip            SuratTugasArsip?
+  peserta              SuratTugasPeserta[]
+
+  @@index([tanggalSurat])
+  @@index([tanggalPelaksanaan])
+  @@index([status])
+}
+
+model SuratTugasPeserta {
+  id            String                 @id @default(cuid())
+  suratTugasId  String
+  jenisPeserta  JenisPesertaSuratTugas
+  pegawaiId     String?
+  mitraId       String?
+  nama          String                 @db.VarChar(200)
+  asalKecamatan String?                @db.VarChar(100)
+  jabatan       String                 @db.VarChar(200)
+  createdAt     DateTime               @default(now())
+  updatedAt     DateTime               @updatedAt
+  mitra         Mitra?                 @relation(fields: [mitraId], references: [id], onDelete: Restrict)
+  pegawai       Pegawai?               @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
+  suratTugas    SuratTugas             @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
+
+  @@index([suratTugasId])
+  @@index([pegawaiId])
+  @@index([mitraId])
+}
+
+model SuratTugasArsip {
+  id           String     @id @default(cuid())
+  suratTugasId String     @unique
+  pathname     String     @unique
+  namaFile     String     @db.VarChar(255)
+  mimeType     String     @db.VarChar(100)
+  ukuran       BigInt
+  uploadedAt   DateTime   @default(now())
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
+}
+
+model SuratPernyataan {
+  id                 String                @id @default(cuid())
+  jenisPerjalanan    JenisPerjalanan
+  tanggalSurat       DateTime              @db.Date
+  createdAt          DateTime              @default(now())
+  updatedAt          DateTime              @updatedAt
+  nomorSurat         String                @db.VarChar(100)
+  pegawaiId          String
+  tanggalPelaksanaan DateTime              @db.Date
+  keterangan         String?
+  status             StatusSuratPernyataan @default(DRAFT)
+  pegawai            Pegawai               @relation(fields: [pegawaiId], references: [id])
+  fileArsip          SuratPernyataanArsip?
+
+  @@index([pegawaiId])
+  @@index([tanggalSurat])
+  @@index([tanggalPelaksanaan])
+  @@index([status])
+}
+
+model SuratPernyataanArsip {
+  id                String          @id @default(cuid())
+  suratPernyataanId String          @unique
+  pathname          String          @unique
+  namaFile          String          @db.VarChar(255)
+  mimeType          String          @db.VarChar(100)
+  ukuran            BigInt
+  uploadedAt        DateTime        @default(now())
+  createdAt         DateTime        @default(now())
+  updatedAt         DateTime        @updatedAt
+  suratPernyataan   SuratPernyataan @relation(fields: [suratPernyataanId], references: [id], onDelete: Cascade)
+}
+
+model DaftarPengeluaranRiil {
+  id             String                      @id @default(cuid())
+  pegawaiId      String
+  namaPelaksana  String                      @db.VarChar(200)
+  nipPelaksana   String                      @db.VarChar(30)
+  ppkId          String
+  namaPpk        String                      @db.VarChar(200)
+  nipPpk         String                      @db.VarChar(30)
+  nomorSpd       String                      @db.VarChar(100)
+  tanggalSpd     DateTime                    @db.Date
+  asal           String                      @db.VarChar(200)
+  tujuan         String                      @db.VarChar(200)
+  jumlah         Int
+  dasarTarif     String                      @default("SK Rate Transport Lokal TA 2026 Nomor 848 Tahun 2025 tanggal 7 Oktober 2025")
+  tanggalDokumen DateTime                    @db.Date
+  status         StatusDaftarPengeluaranRiil @default(DRAFT)
+  createdAt      DateTime                    @default(now())
+  updatedAt      DateTime                    @updatedAt
+  pegawai        Pegawai                     @relation("PengeluaranRiilPelaksana", fields: [pegawaiId], references: [id])
+  ppk            Pegawai                     @relation("PengeluaranRiilPpk", fields: [ppkId], references: [id])
+  fileArsip      DaftarPengeluaranRiilArsip?
+
+  @@index([pegawaiId])
+  @@index([ppkId])
+  @@index([nomorSpd])
+  @@index([tanggalDokumen])
+  @@index([status])
+}
+
+model DaftarPengeluaranRiilArsip {
+  id                      String                @id @default(cuid())
+  daftarPengeluaranRiilId String                @unique
+  pathname                String                @unique
+  namaFile                String                @db.VarChar(255)
+  mimeType                String                @db.VarChar(100)
+  ukuran                  BigInt
+  uploadedAt              DateTime              @default(now())
+  createdAt               DateTime              @default(now())
+  updatedAt               DateTime              @updatedAt
+  daftarPengeluaranRiil   DaftarPengeluaranRiil @relation(fields: [daftarPengeluaranRiilId], references: [id], onDelete: Cascade)
+}
+
+model SuratUndangan {
+  id                   String              @id @default(cuid())
+  jenis                JenisSuratUndangan
+  nomorUrut            Int
+  tahun                Int
+  nomorSurat           String              @unique @db.VarChar(100)
+  kodeKlasifikasi      String              @db.VarChar(50)
+  isSisip              Boolean             @default(false)
+  tanggalSurat         DateTime            @db.Date
+  sifat                String              @db.VarChar(5)
+  jumlahLampiran       String?             @db.VarChar(50)
+  kepada               String              @db.VarChar(255)
+  tujuan               String
+  catatan              String?
+  useEsign             Boolean             @default(false)
+  namaAcara            String              @db.VarChar(255)
+  tanggalAcara         DateTime            @db.Date
+  waktu                String              @db.VarChar(20)
+  tempat               String              @db.VarChar(255)
+  acara                String
+  penandatanganId      String
+  namaPenandatangan    String              @db.VarChar(150)
+  nipPenandatangan     String              @db.VarChar(30)
+  jabatanPenandatangan String              @db.VarChar(150)
+  status               StatusSuratUndangan @default(DRAFT)
+  arsipUrl             String?
+  arsipPathname        String?             @db.VarChar(255)
+  arsipNamaFile        String?             @db.VarChar(255)
+  arsipTipeFile        String?             @db.VarChar(100)
+  arsipUkuran          Int?
+  arsipDiunggahPada    DateTime?
+  createdAt            DateTime            @default(now())
+  updatedAt            DateTime            @updatedAt
+  penandatangan        Pegawai             @relation(fields: [penandatanganId], references: [id])
+
+  @@index([penandatanganId])
+  @@index([jenis])
+  @@index([tahun, nomorUrut])
+  @@index([tanggalSurat])
+  @@index([status])
+}
+
+model Surat {
+  id          String      @id @default(cuid())
+  jenis       JenisSurat
+  nomor       String      @db.VarChar(150)
+  tanggal     DateTime    @db.Date
+  asalTujuan  String      @db.VarChar(255)
+  perihal     String
+  sifat       SifatSurat  @default(BIASA)
+  pengantaran String?     @db.VarChar(100)
+  status      String?     @db.VarChar(50)
+  dicatatOleh String
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  disposisi   Disposisi[]
+  pencatat    User        @relation(fields: [dicatatOleh], references: [id])
+  fileArsip   SuratArsip?
+
+  @@index([tanggal])
+  @@index([nomor])
+  @@index([jenis, tanggal])
+  @@index([dicatatOleh])
+}
+
+model SuratArsip {
+  id         String   @id @default(cuid())
+  suratId    String   @unique
+  pathname   String   @unique
+  namaFile   String   @db.VarChar(255)
+  mimeType   String   @db.VarChar(100)
+  ukuran     BigInt
+  uploadedAt DateTime @default(now())
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  surat      Surat    @relation(fields: [suratId], references: [id], onDelete: Cascade)
+}
+
+model Disposisi {
+  id              String   @id @default(cuid())
+  suratId         String
+  kepadaPegawaiId String
+  dicatatOleh     String
+  instruksi       String
+  tanggal         DateTime @db.Date
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+  pencatat        User     @relation(fields: [dicatatOleh], references: [id])
+  kepada          Pegawai  @relation(fields: [kepadaPegawaiId], references: [id])
+  surat           Surat    @relation(fields: [suratId], references: [id])
+
+  @@index([suratId])
+  @@index([kepadaPegawaiId])
+  @@index([dicatatOleh])
+  @@index([tanggal])
+}
+
+model SuratKeterangan {
+  id                   String                 @id @default(cuid())
+  nomorSurat           String                 @unique
+  jenis                JenisSuratKeterangan
+  pejabatNama          String
+  pejabatNip           String
+  pejabatJabatan       String
+  hariPeristiwa        String?
+  tanggalPeristiwa     DateTime?
+  isiKeterangan        String
+  tempatSurat          String
+  tanggalSurat         DateTime
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  status               String                 @default("DRAFT")
+  SuratKeteranganArsip SuratKeteranganArsip?
+  daftarOrang          SuratKeteranganOrang[]
+
+  @@index([nomorSurat])
+}
+
+model SuratKeteranganOrang {
+  id                String          @id @default(cuid())
+  suratKeteranganId String
+  nama              String
+  nip               String
+  pangkatGolongan   String
+  jabatan           String
+  createdAt         DateTime        @default(now())
+  suratKeterangan   SuratKeterangan @relation(fields: [suratKeteranganId], references: [id], onDelete: Cascade)
+
+  @@index([suratKeteranganId])
+}
+
+model SuratPengantar {
+  id                  String               @id @default(cuid())
+  nomorSurat          String               @unique
+  tempatSurat         String
+  tanggalSurat        DateTime
+  tujuan              String
+  pengirimNama        String
+  pengirimNip         String
+  pengirimJabatan     String
+  penerimaJabatan     String
+  penerimaNama        String
+  penerimaNip         String?
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime             @updatedAt
+  status              String               @default("DRAFT")
+  SuratPengantarArsip SuratPengantarArsip?
+  items               SuratPengantarItem[]
+
+  @@index([nomorSurat])
+}
+
+model SuratPengantarItem {
+  id               String         @id @default(cuid())
+  suratPengantarId String
+  naskah           String
+  banyaknya        String
+  keterangan       String?
+  createdAt        DateTime       @default(now())
+  suratPengantar   SuratPengantar @relation(fields: [suratPengantarId], references: [id], onDelete: Cascade)
+
+  @@index([suratPengantarId])
+}
+
+model BeritaAcara {
+  id                                     String            @id
+  jenis                                  JenisBeritaAcara
+  nomorUrut                              Int
+  tahun                                  Int
+  nomorSurat                             String            @unique @db.VarChar(100)
+  tanggalSurat                           DateTime          @db.Date
+  lokasi                                 String            @db.VarChar(255)
+  tempatSurat                            String            @db.VarChar(100)
+  pertamaId                              String
+  namaPertama                            String            @db.VarChar(200)
+  nipPertama                             String            @db.VarChar(30)
+  jabatanPertama                         String            @db.VarChar(200)
+  keduaId                                String
+  namaKedua                              String            @db.VarChar(200)
+  nipKedua                               String            @db.VarChar(30)
+  jabatanKedua                           String            @db.VarChar(200)
+  barang                                 Json
+  status                                 StatusBeritaAcara @default(DRAFT)
+  arsipUrl                               String?
+  arsipPathname                          String?           @db.VarChar(255)
+  arsipNamaFile                          String?           @db.VarChar(255)
+  arsipTipeFile                          String?           @db.VarChar(100)
+  arsipUkuran                            Int?
+  arsipDiunggahPada                      DateTime?
+  createdAt                              DateTime          @default(now())
+  updatedAt                              DateTime
+  Pegawai_BeritaAcara_keduaIdToPegawai   Pegawai           @relation("BeritaAcara_keduaIdToPegawai", fields: [keduaId], references: [id])
+  Pegawai_BeritaAcara_pertamaIdToPegawai Pegawai           @relation("BeritaAcara_pertamaIdToPegawai", fields: [pertamaId], references: [id])
+
+  @@unique([tahun, nomorUrut])
+  @@index([jenis])
+  @@index([status])
+}
+
+model NotaDinas {
+  id                   String          @id
+  jenis                JenisNotaDinas
+  nomorUrut            Int
+  tahun                Int
+  nomorSurat           String          @unique @db.VarChar(100)
+  kodeKlasifikasi      String          @db.VarChar(50)
+  tanggalSurat         DateTime        @db.Date
+  kepada               String          @db.VarChar(255)
+  dari                 String?         @db.VarChar(255)
+  hal                  String          @db.VarChar(255)
+  alineaPembuka        String
+  isi                  String
+  alineaPenutup        String
+  tempatSurat          String?         @db.VarChar(100)
+  tembusan             String[]        @default([])
+  penandatanganId      String
+  namaPenandatangan    String          @db.VarChar(200)
+  jabatanPenandatangan String          @db.VarChar(200)
+  status               StatusNotaDinas @default(DRAFT)
+  arsipUrl             String?
+  arsipPathname        String?         @db.VarChar(255)
+  arsipNamaFile        String?         @db.VarChar(255)
+  arsipTipeFile        String?         @db.VarChar(100)
+  arsipUkuran          Int?
+  arsipDiunggahPada    DateTime?
+  createdAt            DateTime        @default(now())
+  updatedAt            DateTime
+  Pegawai              Pegawai         @relation(fields: [penandatanganId], references: [id])
+
+  @@unique([tahun, nomorUrut])
+  @@index([jenis])
+  @@index([penandatanganId])
+  @@index([status])
+  @@index([tanggalSurat])
+}
+
+model SuratKeteranganArsip {
+  id                String          @id
+  suratKeteranganId String          @unique
+  pathname          String
+  namaFile          String
+  mimeType          String
+  ukuran            BigInt
+  uploadedAt        DateTime        @default(now())
+  SuratKeterangan   SuratKeterangan @relation(fields: [suratKeteranganId], references: [id], onDelete: Cascade)
+}
+
+model SuratPengantarArsip {
+  id               String         @id
+  suratPengantarId String         @unique
+  pathname         String
+  namaFile         String
+  mimeType         String
+  ukuran           BigInt
+  uploadedAt       DateTime       @default(now())
+  SuratPengantar   SuratPengantar @relation(fields: [suratPengantarId], references: [id], onDelete: Cascade)
+}
 
 enum Role {
   ADMIN
@@ -18,122 +486,6 @@ enum Role {
   BENDAHARA
   PPK
 }
-
-model User {
-  id           String @id @default(cuid())
-  username     String @unique
-  email        String @unique
-  passwordHash String
-
-  role     Role    @default(PEGAWAI)
-  isActive Boolean @default(true)
-
-  lastLoginAt      DateTime?
-  failedLoginCount Int       @default(0)
-  lockedUntil      DateTime?
-
-  pegawai          Pegawai?
-  suratDicatat     Surat[]
-  disposisiDicatat Disposisi[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-// ==========================================
-// MASTER PEGAWAI
-// ==========================================
-
-model Pegawai {
-  id String @id @default(cuid())
-
-  nipLama String @unique
-  nipBaru String @unique
-  nik     String @unique
-  nama    String
-
-  jabatan    String
-  golongan   String
-  pangkat    String
-  pendidikan String?
-
-  email String?
-  noHp  String?
-
-  npwp     String?
-  rekening String?
-  bank     String?
-
-  linkSkJabatan String?
-  linkSkPangkat String?
-  foto          String?
-
-  aktif Boolean @default(true)
-
-  userId String? @unique
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Restrict)
-
-  pengelolaAnggaranId String?
-  pengelolaAnggaran   PengelolaAnggaran? @relation(fields: [pengelolaAnggaranId], references: [id])
-
-  suratTugasPeserta SuratTugasPeserta[]
-  suratPernyataan   SuratPernyataan[]
-  suratUndangan     SuratUndangan[]
-
-  pengeluaranRiilPelaksana DaftarPengeluaranRiil[] @relation("PengeluaranRiilPelaksana")
-  pengeluaranRiilPpk       DaftarPengeluaranRiil[] @relation("PengeluaranRiilPpk")
-  disposisiDiterima        Disposisi[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nama])
-}
-
-// ==========================================
-// MASTER PENGELOLA ANGGARAN
-// ==========================================
-
-model PengelolaAnggaran {
-  id        String  @id @default(cuid())
-  kode      String  @unique
-  nama      String
-  deskripsi String?
-
-  pegawai Pegawai[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nama])
-}
-
-// ==========================================
-// MASTER MITRA
-// ==========================================
-
-model Mitra {
-  id        String  @id @default(cuid())
-  nik       String  @unique @db.VarChar(16)
-  nama      String  @db.VarChar(200)
-  pekerjaan String? @db.VarChar(100)
-  alamat    String? @db.Text
-  bank      String? @db.VarChar(50)
-  rekening  String? @db.VarChar(30)
-  kecamatan String  @db.VarChar(100)
-  noHp      String? @db.VarChar(20)
-
-  suratTugasPeserta SuratTugasPeserta[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([kecamatan])
-}
-
-// ==========================================
-// SURAT TUGAS
-// ==========================================
 
 enum StatusSuratTugas {
   DRAFT
@@ -145,84 +497,6 @@ enum JenisPesertaSuratTugas {
   MITRA
 }
 
-model SuratTugas {
-  id String @id @default(cuid())
-
-  nomorSurat   String   @unique @db.VarChar(100)
-  tanggalSurat DateTime @db.Date
-
-  menimbang String[] @default([])
-  mengingat String[] @default([])
-
-  tujuan             String   @db.Text
-  tanggalPelaksanaan DateTime @db.Date
-  lokasiPelaksanaan  String   @db.Text
-
-  namaPenandatangan    String @db.VarChar(200)
-  jabatanPenandatangan String @db.VarChar(200)
-
-  status StatusSuratTugas @default(DRAFT)
-
-  peserta   SuratTugasPeserta[]
-  fileArsip SuratTugasArsip?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([tanggalSurat])
-  @@index([tanggalPelaksanaan])
-  @@index([status])
-}
-
-// ==========================================
-// PESERTA SURAT TUGAS
-// ==========================================
-
-model SuratTugasPeserta {
-  id String @id @default(cuid())
-
-  suratTugasId String
-  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
-
-  jenisPeserta JenisPesertaSuratTugas
-
-  pegawaiId String?
-  pegawai   Pegawai? @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
-
-  mitraId String?
-  mitra   Mitra?  @relation(fields: [mitraId], references: [id], onDelete: Restrict)
-
-  nama          String  @db.VarChar(200)
-  asalKecamatan String? @db.VarChar(100)
-  jabatan       String  @db.VarChar(200)
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([suratTugasId])
-  @@index([pegawaiId])
-  @@index([mitraId])
-}
-
-model SuratTugasArsip {
-  id           String     @id @default(cuid())
-  suratTugasId String     @unique
-  suratTugas   SuratTugas @relation(fields: [suratTugasId], references: [id], onDelete: Cascade)
-
-  pathname   String   @unique @db.Text
-  namaFile   String   @db.VarChar(255)
-  mimeType   String   @db.VarChar(100)
-  ukuran     BigInt
-  uploadedAt DateTime @default(now())
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-// ==========================================
-// SURAT PERNYATAAN
-// ==========================================
-
 enum StatusSuratPernyataan {
   DRAFT
   DIARSIPKAN
@@ -233,110 +507,9 @@ enum JenisPerjalanan {
   LUAR_KOTA
 }
 
-model SuratPernyataan {
-  id String @id @default(cuid())
-
-  pegawaiId String
-  pegawai   Pegawai @relation(fields: [pegawaiId], references: [id], onDelete: Restrict)
-
-  nomorSurat         String          @db.VarChar(100)
-  jenisPerjalanan    JenisPerjalanan
-  tanggalPelaksanaan DateTime        @db.Date
-  tanggalSurat       DateTime        @db.Date
-
-  keterangan String? @db.Text
-
-  status StatusSuratPernyataan @default(DRAFT)
-
-  fileArsip SuratPernyataanArsip?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([pegawaiId])
-  @@index([tanggalSurat])
-  @@index([tanggalPelaksanaan])
-  @@index([status])
-}
-
-model SuratPernyataanArsip {
-  id String @id @default(cuid())
-
-  suratPernyataanId String          @unique
-  suratPernyataan   SuratPernyataan @relation(fields: [suratPernyataanId], references: [id], onDelete: Cascade)
-
-  pathname   String   @unique @db.Text
-  namaFile   String   @db.VarChar(255)
-  mimeType   String   @db.VarChar(100)
-  ukuran     BigInt
-  uploadedAt DateTime @default(now())
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-}
-
-// ==========================================
-// DAFTAR PENGELUARAN RIIL
-// ==========================================
-
 enum StatusDaftarPengeluaranRiil {
   DRAFT
   DIARSIPKAN
-}
-
-model DaftarPengeluaranRiil {
-  id String @id @default(cuid())
-
-  pegawaiId String
-  pegawai   Pegawai @relation("PengeluaranRiilPelaksana", fields: [pegawaiId], references: [id], onDelete: Restrict)
-
-  namaPelaksana String @db.VarChar(200)
-  nipPelaksana  String @db.VarChar(30)
-
-  ppkId String
-  ppk   Pegawai @relation("PengeluaranRiilPpk", fields: [ppkId], references: [id], onDelete: Restrict)
-
-  namaPpk String @db.VarChar(200)
-  nipPpk  String @db.VarChar(30)
-
-  nomorSpd   String   @db.VarChar(100)
-  tanggalSpd DateTime @db.Date
-
-  asal   String @db.VarChar(200)
-  tujuan String @db.VarChar(200)
-  jumlah Int
-
-  dasarTarif     String   @default("SK Rate Transport Lokal TA 2026 Nomor 848 Tahun 2025 tanggal 7 Oktober 2025") @db.Text
-  tanggalDokumen DateTime @db.Date
-
-  status StatusDaftarPengeluaranRiil @default(DRAFT)
-
-  fileArsip DaftarPengeluaranRiilArsip?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([pegawaiId])
-  @@index([ppkId])
-  @@index([nomorSpd])
-  @@index([tanggalDokumen])
-  @@index([status])
-}
-
-model DaftarPengeluaranRiilArsip {
-  id String @id @default(cuid())
-
-  daftarPengeluaranRiilId String                @unique
-  daftarPengeluaranRiil   DaftarPengeluaranRiil @relation(fields: [daftarPengeluaranRiilId], references: [id], onDelete: Cascade)
-
-  pathname   String   @unique @db.Text
-  namaFile   String   @db.VarChar(255)
-  mimeType   String   @db.VarChar(100)
-  ukuran     BigInt
-  uploadedAt DateTime @default(now())
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
 }
 
 enum JenisSuratUndangan {
@@ -349,56 +522,6 @@ enum StatusSuratUndangan {
   DIARSIPKAN
 }
 
-model SuratUndangan {
-  id String @id @default(cuid())
-
-  jenis JenisSuratUndangan
-
-  nomorUrut       Int
-  tahun           Int
-  nomorSurat      String   @unique @db.VarChar(100)
-  kodeKlasifikasi String   @db.VarChar(50)
-  isSisip         Boolean  @default(false)
-  tanggalSurat    DateTime @db.Date
-
-  sifat          String  @db.VarChar(5)
-  jumlahLampiran String? @db.VarChar(50)
-  kepada         String  @db.VarChar(255)
-  tujuan         String  @db.Text
-  catatan        String? @db.Text
-  useEsign       Boolean @default(false)
-
-  namaAcara    String   @db.VarChar(255)
-  tanggalAcara DateTime @db.Date
-  waktu        String   @db.VarChar(20)
-  tempat       String   @db.VarChar(255)
-  acara        String   @db.Text
-
-  penandatanganId      String
-  penandatangan        Pegawai @relation(fields: [penandatanganId], references: [id], onDelete: Restrict)
-  namaPenandatangan    String  @db.VarChar(150)
-  nipPenandatangan     String  @db.VarChar(30)
-  jabatanPenandatangan String  @db.VarChar(150)
-
-  status StatusSuratUndangan @default(DRAFT)
-
-  arsipUrl          String?   @db.Text
-  arsipPathname     String?   @db.VarChar(255)
-  arsipNamaFile     String?   @db.VarChar(255)
-  arsipTipeFile     String?   @db.VarChar(100)
-  arsipUkuran       Int?
-  arsipDiunggahPada DateTime?
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([penandatanganId])
-  @@index([jenis])
-  @@index([tahun, nomorUrut])
-  @@index([tanggalSurat])
-  @@index([status])
-}
-
 enum JenisSurat {
   MASUK
   KELUAR
@@ -409,133 +532,27 @@ enum SifatSurat {
   PENTING
 }
 
-model Surat {
-  id          String      @id @default(cuid())
-  jenis       JenisSurat
-  nomor       String      @db.VarChar(150)
-  tanggal     DateTime    @db.Date
-  asalTujuan  String      @db.VarChar(255)
-  perihal     String      @db.Text
-  sifat       SifatSurat  @default(BIASA)
-  pengantaran String?     @db.VarChar(100)
-  status      String?     @db.VarChar(50)
-  dicatatOleh String
-  pencatat    User        @relation(fields: [dicatatOleh], references: [id], onDelete: Restrict)
-  fileArsip   SuratArsip?
-  disposisi   Disposisi[]
-  createdAt   DateTime    @default(now())
-  updatedAt   DateTime    @updatedAt
-
-  @@index([tanggal])
-  @@index([nomor])
-  @@index([jenis, tanggal])
-  @@index([dicatatOleh])
-}
-
-model SuratArsip {
-  id         String   @id @default(cuid())
-  suratId    String   @unique
-  surat      Surat    @relation(fields: [suratId], references: [id], onDelete: Cascade)
-  pathname   String   @unique @db.Text
-  namaFile   String   @db.VarChar(255)
-  mimeType   String   @db.VarChar(100)
-  ukuran     BigInt
-  uploadedAt DateTime @default(now())
-  createdAt  DateTime @default(now())
-  updatedAt  DateTime @updatedAt
-}
-
-model Disposisi {
-  id              String   @id @default(cuid())
-  suratId         String
-  surat           Surat    @relation(fields: [suratId], references: [id], onDelete: Restrict)
-  kepadaPegawaiId String
-  kepada          Pegawai  @relation(fields: [kepadaPegawaiId], references: [id], onDelete: Restrict)
-  dicatatOleh     String
-  pencatat        User     @relation(fields: [dicatatOleh], references: [id], onDelete: Restrict)
-  instruksi       String   @db.Text
-  tanggal         DateTime @db.Date
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
-
-  @@index([suratId])
-  @@index([kepadaPegawaiId])
-  @@index([dicatatOleh])
-  @@index([tanggal])
-}
-
 enum JenisSuratKeterangan {
   SESEORANG
   PERISTIWA
 }
 
-model SuratKeterangan {
-  id               String               @id @default(cuid())
-  nomorSurat       String               @unique
-  jenis            JenisSuratKeterangan
-  pejabatNama      String
-  pejabatNip       String
-  pejabatJabatan   String
-  hariPeristiwa    String?
-  tanggalPeristiwa DateTime?
-  isiKeterangan    String               @db.Text
-  tempatSurat      String
-  tanggalSurat     DateTime
-
-  daftarOrang SuratKeteranganOrang[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nomorSurat])
+enum JenisBeritaAcara {
+  PERSEDIAAN
+  BMN
 }
 
-model SuratKeteranganOrang {
-  id                String          @id @default(cuid())
-  suratKeteranganId String
-  suratKeterangan   SuratKeterangan @relation(fields: [suratKeteranganId], references: [id], onDelete: Cascade)
-
-  nama            String
-  nip             String
-  pangkatGolongan String
-  jabatan         String
-
-  createdAt DateTime @default(now())
-
-  @@index([suratKeteranganId])
+enum JenisNotaDinas {
+  NOTA_DINAS
+  MEMORANDUM
 }
 
-model SuratPengantar {
-  id              String   @id @default(cuid())
-  nomorSurat      String   @unique
-  tempatSurat     String
-  tanggalSurat    DateTime
-  tujuan          String
-  pengirimNama    String
-  pengirimNip     String
-  pengirimJabatan String
-  penerimaJabatan String
-  penerimaNama    String
-  penerimaNip     String?
-
-  items SuratPengantarItem[]
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  @@index([nomorSurat])
+enum StatusBeritaAcara {
+  DRAFT
+  DIARSIPKAN
 }
 
-model SuratPengantarItem {
-  id               String         @id @default(cuid())
-  suratPengantarId String
-  suratPengantar   SuratPengantar @relation(fields: [suratPengantarId], references: [id], onDelete: Cascade)
-
-  naskah     String
-  banyaknya  String
-  keterangan String?
-
-  createdAt DateTime @default(now())
-
-  @@index([suratPengantarId])
+enum StatusNotaDinas {
+  DRAFT
+  DIARSIPKAN
 }

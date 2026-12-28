@@ -35,11 +35,27 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
+import klasifikasiData from '@/modules/sitatan/data/klasifikasi-arsip-bps.json'
 import type {
   JenisSuratKeterangan,
   OrangDiterangkan,
   SuratKeterangan,
 } from '../types'
+
+interface SubkodeItem {
+  kode: string
+  kode_lengkap: string
+  uraian: string
+  level: number
+}
+
+interface KodeUtamaItem {
+  kode: string
+  nama: string
+  deskripsi: string
+  kategori: string
+  subkode: SubkodeItem[]
+}
 
 interface PegawaiOption {
   id: string
@@ -86,6 +102,7 @@ const STEPS = [
   },
 ] as const
 
+
 function extractArray<T>(json: unknown): T[] {
   if (Array.isArray(json)) return json as T[]
   if (json && typeof json === 'object' && 'data' in json) {
@@ -93,6 +110,18 @@ function extractArray<T>(json: unknown): T[] {
     if (Array.isArray(inner)) return inner as T[]
   }
   return []
+}
+
+function getBulanTahun(tanggalISO: string) {
+  const parts = tanggalISO.split('-')
+  if (parts.length === 3) {
+    return { tahun: parts[0], bulan: parts[1] }
+  }
+  const now = new Date()
+  return {
+    tahun: String(now.getFullYear()),
+    bulan: String(now.getMonth() + 1).padStart(2, '0'),
+  }
 }
 
 export function SuratKeteranganModal({
@@ -105,6 +134,10 @@ export function SuratKeteranganModal({
   const [step, setStep] = useState(1)
 
   const [nomorSurat, setNomorSurat] = useState('')
+  const [nomorUrut, setNomorUrut] = useState('')
+  const [kodeSatker, setKodeSatker] = useState('32180')
+  const [kodeUtama, setKodeUtama] = useState('')
+  const [subkode, setSubkode] = useState('')
   const [jenis, setJenis] = useState<JenisSuratKeterangan>('SESEORANG')
   const [pejabatNama, setPejabatNama] = useState('')
   const [pejabatNip, setPejabatNip] = useState('')
@@ -127,6 +160,18 @@ export function SuratKeteranganModal({
   const [tabOrang, setTabOrang] = useState<'PEGAWAI' | 'MITRA'>('PEGAWAI')
   const [searchOrang, setSearchOrang] = useState('')
   const [stepError, setStepError] = useState<string | null>(null)
+
+  const daftarKlasifikasi = klasifikasiData.klasifikasi as KodeUtamaItem[]
+
+  const selectedKodeObj = useMemo(
+    () => daftarKlasifikasi.find((item) => item.kode === kodeUtama),
+    [daftarKlasifikasi, kodeUtama]
+  )
+
+  const selectedSubkodeObj = useMemo(
+    () => selectedKodeObj?.subkode.find((sub) => sub.kode === subkode),
+    [selectedKodeObj, subkode]
+  )
 
   useEffect(() => {
     if (!open) return
@@ -176,8 +221,28 @@ export function SuratKeteranganModal({
       setIsiKeterangan(initialData.isiKeterangan)
       setTempatSurat(initialData.tempatSurat)
       setTanggalSurat(initialData.tanggalSurat)
+
+      // Parse ulang format B-012/32180/KP.311/12/2026 jika cocok
+      const match = initialData.nomorSurat.match(
+        /^(?:[A-Z]-)?([^/]+)\/([^/]+)\/([A-Z0-9]+)\.([^/]+)\/(\d{2})\/(\d{4})$/i
+      )
+      if (match) {
+        setNomorUrut(match[1])
+        setKodeSatker(match[2])
+        setKodeUtama(match[3].toUpperCase())
+        setSubkode(match[4])
+      } else {
+        setNomorUrut('')
+        setKodeSatker('32180')
+        setKodeUtama('')
+        setSubkode('')
+      }
     } else {
       setNomorSurat('')
+      setNomorUrut('')
+      setKodeSatker('32180')
+      setKodeUtama('')
+      setSubkode('')
       setJenis('SESEORANG')
       setPejabatNama('')
       setPejabatNip('')
@@ -194,6 +259,19 @@ export function SuratKeteranganModal({
       active = false
     }
   }, [open, initialData])
+
+  // Susun otomatis nomorSurat saat komponen nomor diubah
+  useEffect(() => {
+    if (!nomorUrut.trim() && !kodeUtama && !subkode) return
+    const { bulan, tahun } = getBulanTahun(tanggalSurat)
+    const urut = nomorUrut.trim() || '000'
+    const satker = kodeSatker.trim() || '32180'
+    const klasifikasi = selectedSubkodeObj
+      ? selectedSubkodeObj.kode_lengkap || `${kodeUtama}.${subkode}`
+      : kodeUtama || 'XX.000'
+
+    setNomorSurat(`${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`)
+  }, [nomorUrut, kodeSatker, kodeUtama, subkode, selectedSubkodeObj, tanggalSurat])
 
   const filteredPejabat = useMemo(() => {
     const q = searchPejabat.trim().toLowerCase()
@@ -392,7 +470,6 @@ export function SuratKeteranganModal({
             </span>
           </div>
 
-          {/* Segmented Progress Bar */}
           <div className="grid grid-cols-3 gap-2">
             {STEPS.map((s) => (
               <div
@@ -404,7 +481,6 @@ export function SuratKeteranganModal({
             ))}
           </div>
 
-          {/* Step Tabs */}
           <div className="grid grid-cols-3 gap-2 border-b pb-2">
             {STEPS.map((s) => {
               const Icon = s.icon
@@ -446,31 +522,110 @@ export function SuratKeteranganModal({
         )}
 
         <form onSubmit={handleSave} className="space-y-5">
-          {/* Card Content */}
           <div className="rounded-xl border bg-card p-5 space-y-5">
             {step === 1 && (
               <>
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold">Informasi Surat</h3>
                   <p className="text-xs text-muted-foreground">
-                    Identitas dan jenis surat keterangan.
+                    Susun nomor surat berdasarkan pedoman klasifikasi arsip BPS.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="space-y-2">
+                {/* Generator Nomor Surat */}
+                <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
+                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="nomorUrut">Nomor Urut</Label>
+                      <Input
+                        id="nomorUrut"
+                        placeholder="012"
+                        className="bg-background"
+                        value={nomorUrut}
+                        onChange={(e) => setNomorUrut(e.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="kodeSatker">Kode Satker</Label>
+                      <Input
+                        id="kodeSatker"
+                        placeholder="32180"
+                        className="bg-background"
+                        value={kodeSatker}
+                        onChange={(e) => setKodeSatker(e.target.value)}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label>Kode Klasifikasi Arsip</Label>
+                      <Select
+                        value={kodeUtama}
+                        onValueChange={(val) => {
+                          setKodeUtama(val ?? "")
+                          setSubkode("")
+                        }}
+                      >
+                        <SelectTrigger className="w-full bg-background">
+                          <SelectValue placeholder="Pilih kode utama (mis. KP, KU, PS)..." />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-64">
+                          {daftarKlasifikasi.map((item) => (
+                            <SelectItem key={item.kode} value={item.kode}>
+                              {item.kode} — {item.nama}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label>Sub Kode Klasifikasi</Label>
+                      <Select
+                        value={subkode}
+                        onValueChange={(val) => setSubkode(val ?? "")}
+                        disabled={!selectedKodeObj}
+                      >
+                        <SelectTrigger className="w-full bg-background">
+                          <SelectValue
+                            placeholder={
+                              selectedKodeObj
+                                ? "Pilih sub kode..."
+                                : "Pilih kode utama dulu"
+                            }
+                          />
+                        </SelectTrigger>
+                        <SelectContent className="max-h-64">
+                          {selectedKodeObj?.subkode.map((sub) => (
+                            <SelectItem key={sub.kode} value={sub.kode}>
+                              {sub.kode_lengkap || `${kodeUtama}.${sub.kode}`} —{" "}
+                              {sub.uraian}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1.5">
                     <Label htmlFor="nomorSurat">
-                      Nomor Surat <span className="text-destructive">*</span>
+                      Nomor Surat Lengkap (Hasil Otomatis / Edit Manual){" "}
+                      <span className="text-destructive">*</span>
                     </Label>
                     <Input
                       id="nomorSurat"
-                      placeholder="Contoh: B-012/32180/KP.311/12/2026"
+                      className="bg-background font-mono font-medium"
+                      placeholder="Contoh: 012/32180/KP.311/12/2026"
                       value={nomorSurat}
                       onChange={(e) => setNomorSurat(e.target.value)}
                       required
                     />
                   </div>
+                </div>
 
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="space-y-2">
                     <Label>
                       Jenis Surat Keterangan{' '}
@@ -482,7 +637,7 @@ export function SuratKeteranganModal({
                         if (val) setJenis(val as JenisSuratKeterangan)
                       }}
                     >
-                      <SelectTrigger>
+                      <SelectTrigger className="w-full">
                         <SelectValue placeholder="Pilih jenis" />
                       </SelectTrigger>
                       <SelectContent>
@@ -859,7 +1014,6 @@ export function SuratKeteranganModal({
             )}
           </div>
 
-          {/* Footer Navigation */}
           <div className="flex items-center justify-between pt-2">
             <div>
               {step === 1 ? (
