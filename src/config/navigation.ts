@@ -4,11 +4,13 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileBadge2,
+  FileText,
   FolderOpen,
   Handshake,
   Hash,
   Inbox,
   LayoutDashboard,
+  Mail,
   Send,
   UsersRound,
   Wallet,
@@ -16,6 +18,7 @@ import {
 
 export type NavigationItem = {
   title: string
+  description?: string
   href: string
   icon?: LucideIcon
   disabled?: boolean
@@ -24,7 +27,7 @@ export type NavigationItem = {
 export type NavigationGroup = {
   title: string
   icon: LucideIcon
-  children: NavigationItem[]
+  children: Array<NavigationItem | NavigationGroup>
 }
 
 export const mainNavigation: NavigationItem[] = [
@@ -42,15 +45,42 @@ export const navigationGroups: NavigationGroup[] = [
     ],
   },
   {
-    title: 'Persuratan',
+    title: 'Administrasi',
     icon: FolderOpen,
     children: [
-      { title: 'Surat Masuk & Disposisi', href: '/administrasi/surat-disposisi', icon: Inbox },
-      { title: 'Surat Undangan', href: '/administrasi/surat-undangan', icon: CalendarDays },
-      { title: 'Surat Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
-      { title: 'Surat Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
+      {
+        title: 'Surat Masuk',
+        description: 'Surat & disposisi',
+        href: '/administrasi/surat-disposisi',
+        icon: Inbox,
+      },
+      {
+        title: 'Surat Keluar',
+        icon: Mail,
+        children: [
+          {
+            title: 'Undangan',
+            description: 'Internal, eksternal',
+            href: '/administrasi/surat-undangan',
+            icon: CalendarDays,
+          },
+          { title: 'Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
+          { title: 'Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
+          {
+            title: 'Nota',
+            description: 'Dinas, Memorandum',
+            href: '/administrasi/nota-dinas',
+            icon: FileText,
+          },
+          {
+            title: 'Serah Terima',
+            description: 'BMN, Persediaan',
+            href: '/administrasi/berita-acara',
+            icon: ClipboardCheck,
+          },
+        ],
+      },
       { title: 'Si Tatan', href: '/administrasi/sitatan', icon: Hash },
-      { title: 'Serah Terima', href: '/administrasi/berita-acara', icon: ClipboardCheck },
     ],
   },
 ]

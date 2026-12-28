@@ -1,6 +1,6 @@
-
 'use client'
 
+import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 
@@ -11,88 +11,105 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from '@/components/ui/sidebar'
+import type { NavigationGroup, NavigationItem } from '@/config/navigation'
+import { cn } from '@/lib/utils'
 
-import type { NavigationGroup } from '@/config/navigation'
+type Entry = NavigationItem | NavigationGroup
 
-type SidebarNavigationGroupProps = {
+type Props = {
   group: NavigationGroup
   pathname: string
   isOpen: boolean
   onToggle: (title: string) => void
 }
 
-export function SidebarNavigationGroup({
-  group,
-  pathname,
-  isOpen,
-  onToggle,
-}: SidebarNavigationGroupProps) {
+const buttonClass =
+  'h-auto min-h-10 cursor-pointer gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-accent hover:text-accent-foreground [&>span:last-child]:whitespace-normal'
+
+function isEntryActive(entry: Entry, pathname: string): boolean {
+  if ('children' in entry) {
+    return entry.children.some((child) => isEntryActive(child, pathname))
+  }
+
+  return pathname === entry.href || pathname.startsWith(`${entry.href}/`)
+}
+
+function GroupMenu({ group, pathname, isOpen, onToggle }: Props) {
   const Icon = group.icon
 
-  const hasActiveChild = group.children.some(
-    (item) =>
-      pathname === item.href ||
-      pathname.startsWith(`${item.href}/`),
-  )
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        onClick={() => onToggle(group.title)}
+        aria-expanded={isOpen}
+        className={buttonClass}
+      >
+        <Icon className='size-4 shrink-0' />
+        <span className='flex-1 text-left leading-tight'>{group.title}</span>
+        <ChevronDown
+          className={cn('size-4 shrink-0 transition-transform', isOpen && 'rotate-180')}
+        />
+      </SidebarMenuButton>
 
-  const isExpanded = isOpen || hasActiveChild
+      {isOpen && (
+        <SidebarMenu className='ml-3 mt-1.5 w-auto gap-1.5 border-l border-sidebar-border pl-1'>
+          {group.children.map((child) =>
+            'children' in child ? (
+              <SubGroup key={child.title} group={child} pathname={pathname} />
+            ) : (
+              <MenuLink key={child.href} item={child} pathname={pathname} />
+            ),
+          )}
+        </SidebarMenu>
+      )}
+    </SidebarMenuItem>
+  )
+}
+
+function SubGroup({ group, pathname }: { group: NavigationGroup; pathname: string }) {
+  const [isOpen, setIsOpen] = useState(() => isEntryActive(group, pathname))
 
   return (
-    <SidebarGroup className='py-1'>
-      <SidebarGroupContent>
-        <SidebarMenu>
-          <SidebarMenuItem>
-            <SidebarMenuButton
-              tooltip={group.title}
-              aria-expanded={isExpanded}
-              onClick={() => onToggle(group.title)}
-              className={`cursor-pointer transition-colors hover:bg-accent hover:text-accent-foreground ${hasActiveChild ? 'font-semibold text-primary' : ''
-                }`}
-            >
-              <Icon className='size-4' />
-              <span className='flex-1'>{group.title}</span>
+    <GroupMenu
+      group={group}
+      pathname={pathname}
+      isOpen={isOpen}
+      onToggle={() => setIsOpen((current) => !current)}
+    />
+  )
+}
 
-              <ChevronDown
-                className={`size-4 transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''
-                  }`}
-              />
-            </SidebarMenuButton>
-          </SidebarMenuItem>
+function MenuLink({ item, pathname }: { item: NavigationItem; pathname: string }) {
+  const Icon = item.icon
 
-          {isExpanded && (
-            <div className='flex flex-col gap-1 pb-3 group-data-[collapsible=icon]:hidden'>
-              {group.children.map((item) => {
-                const ItemIcon = item.icon
-
-                const isActive =
-                  pathname === item.href ||
-                  pathname.startsWith(`${item.href}/`)
-
-                return (
-                  <SidebarMenuItem key={item.href}>
-                    <SidebarMenuButton
-                      isActive={isActive}
-                      disabled={item.disabled ?? false}
-                      tooltip={item.title}
-                      render={
-                        item.disabled
-                          ? undefined
-                          : <Link href={item.href} />
-                      }
-                      className={`cursor-pointer pl-9 transition-colors hover:bg-accent hover:text-accent-foreground ${isActive ? 'font-medium' : ''
-                        }`}
-                    >
-                      {ItemIcon && (
-                        <ItemIcon className='size-4 shrink-0' />
-                      )}
-
-                      <span>{item.title}</span>
-                    </SidebarMenuButton>
-                  </SidebarMenuItem>
-                )
-              })}
-            </div>
+  return (
+    <SidebarMenuItem>
+      <SidebarMenuButton
+        isActive={isEntryActive(item, pathname)}
+        disabled={item.disabled}
+        render={item.disabled ? undefined : <Link href={item.href} />}
+        className={buttonClass}
+      >
+        {Icon && <Icon className='size-4 shrink-0' />}
+        <span className='flex min-w-0 flex-col leading-tight'>
+          <span>{item.title}</span>
+          {item.description && (
+            <span className='mt-0.5 text-xs font-normal text-muted-foreground'>
+              {item.description}
+            </span>
           )}
+        </span>
+      </SidebarMenuButton>
+    </SidebarMenuItem>
+  )
+}
+
+export function SidebarNavigationGroup(props: Props) {
+  return (
+    <SidebarGroup className='px-2 py-1'>
+      <SidebarGroupContent>
+        <SidebarMenu className='gap-1.5'>
+          <GroupMenu {...props} />
         </SidebarMenu>
       </SidebarGroupContent>
     </SidebarGroup>
