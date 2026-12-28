@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import {
   BadgeCheck,
+  Building2,
   CalendarDays,
   ClipboardCheck,
   FileBadge2,
@@ -66,6 +67,12 @@ export const navigationGroups: NavigationGroup[] = [
           },
           { title: 'Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
           { title: 'Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
+          {
+            title: 'Dinas',
+            description: 'Naskah dinas keluar',
+            href: '/administrasi/surat-dinas',
+            icon: Building2,
+          },
           {
             title: 'Nota',
             description: 'Dinas, Memorandum',
