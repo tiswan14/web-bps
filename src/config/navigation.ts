@@ -11,6 +11,7 @@ import {
   Inbox,
   LayoutDashboard,
   Mail,
+  ScrollText,
   Send,
   UsersRound,
   Wallet,
@@ -58,6 +59,12 @@ export const navigationGroups: NavigationGroup[] = [
         title: 'Surat Keluar',
         icon: Mail,
         children: [
+          {
+            title: 'Keputusan',
+            description: 'Penetapan, perubahan',
+            href: '/administrasi/surat-keputusan',
+            icon: ScrollText,
+          },
           {
             title: 'Undangan',
             description: 'Internal, eksternal',
