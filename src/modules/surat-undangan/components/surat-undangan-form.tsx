@@ -461,6 +461,15 @@ export function SuratUndanganForm({
                 </SelectContent>
               </Select>
             </Field>
+            {subkodeObj && v.sifat && (
+              <div className="min-w-0 self-end rounded-md border border-dashed border-primary/50 bg-primary/5 px-3 py-1.5">
+                <p className="text-[11px] text-muted-foreground">Preview nomor surat (urut otomatis)</p>
+                <p className="break-all font-mono text-xs font-semibold">
+                  {jenis === "EKSTERNAL" ? `${v.sifat}-` : ""}
+                  ___{v.isSisip ? ".__" : ""}/32180/{subkodeObj.kode_lengkap || subkodeObj.kode}/{tahunSurat}
+                </p>
+              </div>
+            )}
           </Section>
         )}
 

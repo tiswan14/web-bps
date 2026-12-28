@@ -1,20 +1,24 @@
 import type { LucideIcon } from 'lucide-react'
 import {
-  ContactRound,
+  BadgeCheck,
+  CalendarDays,
+  ClipboardCheck,
   FileBadge2,
-  FileCheck2,
   FileText,
+  FolderOpen,
   Handshake,
+  Hash,
+  Inbox,
   LayoutDashboard,
   Mail,
-  ReceiptText,
   Send,
-  UserRound,
+  UsersRound,
   Wallet,
 } from 'lucide-react'
 
 export type NavigationItem = {
   title: string
+  description?: string
   href: string
   icon?: LucideIcon
   disabled?: boolean
@@ -23,83 +27,60 @@ export type NavigationItem = {
 export type NavigationGroup = {
   title: string
   icon: LucideIcon
-  children: NavigationItem[]
+  children: Array<NavigationItem | NavigationGroup>
 }
 
 export const mainNavigation: NavigationItem[] = [
-  {
-    title: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
+  { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
 ]
 
 export const navigationGroups: NavigationGroup[] = [
   {
     title: 'Data SDM',
-    icon: ContactRound,
+    icon: UsersRound,
     children: [
-      {
-        title: 'Organik',
-        href: '/pegawai/organik',
-        icon: UserRound,
-      },
-      {
-        title: 'Pengelola Anggaran',
-        href: '/pegawai/pengelola-anggaran',
-        icon: Wallet,
-      },
-      {
-        title: 'Mitra',
-        href: '/pegawai/mitra',
-        icon: Handshake,
-      },
+      { title: 'Organik', href: '/pegawai/organik', icon: BadgeCheck },
+      { title: 'Pengelola Anggaran', href: '/pegawai/pengelola-anggaran', icon: Wallet },
+      { title: 'Mitra', href: '/pegawai/mitra', icon: Handshake },
     ],
   },
   {
     title: 'Administrasi',
-    icon: FileText,
+    icon: FolderOpen,
     children: [
       {
-        title: 'Surat Tugas',
-        href: '/administrasi/surat-tugas',
-        icon: FileText,
-      },
-      {
-        title: 'Surat Pernyataan',
-        href: '/administrasi/surat-pernyataan',
-        icon: FileCheck2,
-      },
-      {
-        title: 'Surat Undangan',
-        href: '/administrasi/surat-undangan',
-        icon: Mail,
-      },
-      {
-        title: 'DPR',
-        href: '/administrasi/daftar-pengeluaran-riil',
-        icon: ReceiptText,
-      },
-      {
-        title: 'Si Tatan',
-        href: '/administrasi/sitatan',
-        icon: ReceiptText,
-      },
-      {
-        title: 'Surat & Disposisi',
+        title: 'Surat Masuk',
+        description: 'Surat & disposisi',
         href: '/administrasi/surat-disposisi',
+        icon: Inbox,
+      },
+      {
+        title: 'Surat Keluar',
         icon: Mail,
+        children: [
+          {
+            title: 'Undangan',
+            description: 'Internal, eksternal',
+            href: '/administrasi/surat-undangan',
+            icon: CalendarDays,
+          },
+          { title: 'Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
+          { title: 'Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
+          {
+            title: 'Nota',
+            description: 'Dinas, Memorandum',
+            href: '/administrasi/nota-dinas',
+            icon: FileText,
+          },
+          {
+            title: 'Serah Terima',
+            description: 'BMN, Persediaan',
+            href: '/administrasi/berita-acara',
+            icon: ClipboardCheck,
+          },
+        ],
       },
-      {
-        title: 'Surat Keterangan',
-        href: '/administrasi/surat-keterangan',
-        icon: FileBadge2,
-      },
-      {
-        title: 'Surat Pengantar',
-        href: '/administrasi/surat-pengantar',
-        icon: Send,
-      },
+      { title: 'Si Tatan', href: '/administrasi/sitatan', icon: Hash },
     ],
   },
 ]
