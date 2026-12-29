@@ -12,6 +12,7 @@ import {
   LayoutDashboard,
   ListChecks,
   Mail,
+  ScrollText,
   Send,
   UsersRound,
   Wallet,
@@ -78,6 +79,12 @@ export const navigationGroups: NavigationGroup[] = [
             description: 'Dinas, Memorandum',
             href: '/administrasi/nota-dinas',
             icon: FileText,
+          },
+          {
+            title: 'Laporan',
+            description: 'Laporan kegiatan',
+            href: '/administrasi/laporan',
+            icon: ScrollText,
           },
           {
             title: 'Serah Terima',
