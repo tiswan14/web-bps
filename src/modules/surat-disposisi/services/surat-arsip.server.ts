@@ -3,7 +3,7 @@ import { Prisma } from '@/generated/prisma/client'
 import { ApiError } from '@/lib/api'
 import { prisma } from '@/lib/prisma'
 
-export const SURAT_ARSIP_MAX_SIZE = 10 * 1024 * 1024
+export const SURAT_ARSIP_MAX_SIZE = 4 * 1024 * 1024
 type ArsipDef = { extension: string; signature: readonly number[] }
 const ALLOWED_TYPES = new Map<string, ArsipDef>([
   ['application/pdf', { extension: 'pdf', signature: [0x25, 0x50, 0x44, 0x46] }],
@@ -28,7 +28,7 @@ function cleanName(name: string, ext: string) {
 
 export async function uploadSuratArsip(suratId: string, file: File) {
   if (file.size <= 0) throw new ApiError(400, 'FILE_EMPTY', 'File arsip tidak boleh kosong.')
-  if (file.size > SURAT_ARSIP_MAX_SIZE) throw new ApiError(413, 'FILE_TOO_LARGE', 'Ukuran file maksimal 10 MB.')
+  if (file.size > SURAT_ARSIP_MAX_SIZE) throw new ApiError(413, 'FILE_TOO_LARGE', 'Ukuran file maksimal 4 MB.')
   const def = ALLOWED_TYPES.get(file.type)
   if (!def) throw new ApiError(415, 'FILE_TYPE_NOT_ALLOWED', 'Format didukung: PDF, DOC, DOCX, JPG, PNG.')
   const head = new Uint8Array(await file.slice(0, 8).arrayBuffer())
