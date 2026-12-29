@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
   Download,
@@ -35,25 +35,35 @@ import type { SuratKeterangan } from './types'
 
 type FilterJenis = 'ALL' | 'SESEORANG' | 'PERISTIWA'
 
+interface SuratKeteranganRow extends SuratKeterangan {
+  arsipPathname?: string | null
+  arsipUrl?: string | null
+  arsipFileName?: string | null
+}
+
 export function SuratKeteranganPage() {
-  const [data, setData] = useState<SuratKeterangan[]>([])
+  const [data, setData] = useState<SuratKeteranganRow[]>([])
   const [loading, setLoading] = useState(true)
   const [search, setSearch] = useState('')
   const [filterJenis, setFilterJenis] = useState<FilterJenis>('ALL')
   const [modalOpen, setModalOpen] = useState(false)
   const [editingItem, setEditingItem] = useState<SuratKeterangan | null>(null)
   const [downloadingId, setDownloadingId] = useState<string | null>(null)
-  const [detailItem, setDetailItem] = useState<SuratKeterangan | null>(null)
-  const [deleteItem, setDeleteItem] = useState<SuratKeterangan | null>(null)
+  const [uploadingId, setUploadingId] = useState<string | null>(null)
+  const [detailItem, setDetailItem] = useState<SuratKeteranganRow | null>(null)
+  const [deleteItem, setDeleteItem] = useState<SuratKeteranganRow | null>(null)
   const [deleting, setDeleting] = useState(false)
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const pendingUploadItemRef = useRef<SuratKeteranganRow | null>(null)
 
   const fetchData = async () => {
     setLoading(true)
     try {
       const res = await fetch('/api/surat-keterangan')
       if (!res.ok) throw new Error('Gagal memuat data')
-      const json: SuratKeterangan[] = await res.json()
+      const json: SuratKeteranganRow[] = await res.json()
       setData(json)
     } catch (err) {
       console.error(err)
@@ -114,19 +124,85 @@ export function SuratKeteranganPage() {
         return
       }
 
-      const saved: SuratKeterangan = await res.json()
+      const saved: SuratKeteranganRow = await res.json()
       setData((prev) => {
         if (isEdit) return prev.map((row) => (row.id === saved.id ? saved : row))
         return [saved, ...prev]
       })
       setEditingItem(null)
       setToastMessage(
-        isEdit
-          ? 'Surat keterangan diperbarui.'
-          : 'Surat keterangan disimpan.'
+        isEdit ? 'Surat keterangan diperbarui.' : 'Surat keterangan disimpan.'
       )
     } catch {
       alert('Terjadi kesalahan saat menghubungi server.')
+    }
+  }
+
+  const handleTriggerUploadArsip = (item: SuratKeteranganRow) => {
+    pendingUploadItemRef.current = item
+    if (fileInputRef.current) {
+      fileInputRef.current.value = ''
+      fileInputRef.current.click()
+    }
+  }
+
+  const handleFileChangeArsip = async (
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0]
+    const targetItem = pendingUploadItemRef.current
+    pendingUploadItemRef.current = null
+    if (!file || !targetItem) return
+
+    const isPdf =
+      file.type === 'application/pdf' ||
+      file.name.toLowerCase().endsWith('.pdf')
+    if (!isPdf) {
+      alert('Pilih file PDF untuk diunggah ke arsip.')
+      return
+    }
+
+    setUploadingId(targetItem.id)
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+
+      const res = await fetch(`/api/surat-keterangan/${targetItem.id}/arsip`, {
+        method: 'POST',
+        body: formData,
+      })
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => null)
+        alert(err?.message || 'Gagal mengunggah arsip PDF.')
+        return
+      }
+
+      const updated = await res.json().catch(() => null)
+      setData((prev) =>
+        prev.map((row) => {
+          if (row.id !== targetItem.id) return row
+          return {
+            ...row,
+            ...(updated && typeof updated === 'object' ? updated : {}),
+            arsipPathname:
+              updated?.arsipPathname ??
+              updated?.pathname ??
+              row.arsipPathname ??
+              file.name,
+            arsipUrl:
+              updated?.arsipUrl ??
+              updated?.url ??
+              `/api/surat-keterangan/${targetItem.id}/arsip`,
+            arsipFileName: updated?.arsipFileName ?? file.name,
+          }
+        })
+      )
+      setToastMessage('Arsip PDF surat keterangan berhasil diunggah.')
+    } catch {
+      alert('Terjadi kesalahan saat mengunggah arsip PDF.')
+    } finally {
+      setUploadingId(null)
     }
   }
 
@@ -181,6 +257,14 @@ export function SuratKeteranganPage() {
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-5 py-5 sm:px-7 sm:py-6">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept="application/pdf,.pdf"
+        className="hidden"
+        onChange={handleFileChangeArsip}
+      />
+
       {/* Header */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-3">
@@ -351,12 +435,13 @@ export function SuratKeteranganPage() {
                   </TableRow>
                 ) : (
                   filteredData.map((item, index) => {
-                    const row = item as SuratKeterangan & {
-                      arsipPathname?: string | null
-                      arsipUrl?: string | null
-                      arsipFileName?: string | null
-                    }
-                    const hasArsip = Boolean(row.arsipPathname || row.arsipUrl)
+                    const hasArsip = Boolean(item.arsipPathname || item.arsipUrl)
+                    const arsipHref =
+                      item.arsipUrl ||
+                      (item.arsipPathname
+                        ? `/api/surat-keterangan/${item.id}/arsip`
+                        : null)
+                    const isUploading = uploadingId === item.id
 
                     return (
                       <TableRow key={item.id}>
@@ -412,9 +497,9 @@ export function SuratKeteranganPage() {
                           )}
                         </TableCell>
                         <TableCell>
-                          {hasArsip && row.arsipUrl ? (
+                          {hasArsip && arsipHref ? (
                             <a
-                              href={row.arsipUrl}
+                              href={arsipHref}
                               target="_blank"
                               rel="noreferrer"
                               className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
@@ -425,13 +510,15 @@ export function SuratKeteranganPage() {
                           ) : (
                             <button
                               type="button"
-                              onClick={() => {
-                                setEditingItem(item)
-                                setModalOpen(true)
-                              }}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-blue-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 hover:bg-blue-50/60"
+                              disabled={isUploading}
+                              onClick={() => handleTriggerUploadArsip(item)}
+                              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-blue-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 hover:bg-blue-50/60 disabled:opacity-60"
                             >
-                              <Upload className="h-3.5 w-3.5 text-blue-600" />
+                              {isUploading ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
+                              ) : (
+                                <Upload className="h-3.5 w-3.5 text-blue-600" />
+                              )}
                               Unggah
                             </button>
                           )}
