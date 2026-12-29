@@ -10,7 +10,9 @@ import {
   Hash,
   Inbox,
   LayoutDashboard,
+  ListChecks,
   Mail,
+  ScrollText,
   Send,
   UsersRound,
   Wallet,
@@ -64,6 +66,12 @@ export const navigationGroups: NavigationGroup[] = [
             href: '/administrasi/surat-undangan',
             icon: CalendarDays,
           },
+          {
+            title: 'Permintaan',
+            description: 'Formulir permintaan',
+            href: '/administrasi/formulir-permintaan',
+            icon: ListChecks,
+          },
           { title: 'Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
           { title: 'Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
           {
@@ -71,6 +79,12 @@ export const navigationGroups: NavigationGroup[] = [
             description: 'Dinas, Memorandum',
             href: '/administrasi/nota-dinas',
             icon: FileText,
+          },
+          {
+            title: 'Laporan',
+            description: 'Laporan kegiatan',
+            href: '/administrasi/laporan',
+            icon: ScrollText,
           },
           {
             title: 'Serah Terima',

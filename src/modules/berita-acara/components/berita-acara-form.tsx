@@ -1,5 +1,6 @@
 "use client";
 
+import { NomorPreview } from "./nomor-preview";
 import * as React from "react";
 import { toast } from "sonner";
 import { ClipboardCheck, Loader2, Minus, Package, Plus, Save, Trash2, UserCheck, UserRound } from "lucide-react";
@@ -76,7 +77,7 @@ export function BeritaAcaraForm({ initial, pegawai, menyimpan, onSubmit, onBatal
           <div className="rounded-xl border border-dashed border-primary/50 bg-primary/5 px-4 py-3">
             <p className="text-xs text-muted-foreground">Preview nomor surat</p>
             <p className="break-all font-mono text-sm font-semibold">
-              [urut]/32180/{bmn ? "BAST-BMN" : "BAST"}/{v.tanggalSurat?.slice(0, 4) || "[tahun]"}
+              <NomorPreview bmn={bmn} tanggal={v.tanggalSurat} />
             </p>
           </div>
         )}
