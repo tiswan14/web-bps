@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { prisma } from '@/lib/prisma'
 import {
   createSuratKeterangan,
   listSuratKeterangan,
@@ -6,8 +7,36 @@ import {
 
 export async function GET() {
   try {
-    const data = await listSuratKeterangan()
-    return NextResponse.json(data)
+    const [data, arsipList] = await Promise.all([
+      listSuratKeterangan(),
+      prisma.suratKeteranganArsip.findMany(),
+    ])
+
+    const arsipMap = new Map(
+      arsipList.map((a) => [
+        a.suratKeteranganId,
+        {
+          id: a.id,
+          pathname: a.pathname,
+          namaFile: a.namaFile,
+          mimeType: a.mimeType,
+          ukuran: Number(a.ukuran),
+          uploadedAt: a.uploadedAt,
+        },
+      ])
+    )
+
+    const merged = data.map((item) => {
+      const arsip = arsipMap.get(item.id) ?? null
+      return {
+        ...item,
+        arsipPathname: arsip?.pathname ?? null,
+        arsipFileName: arsip?.namaFile ?? null,
+        arsip,
+      }
+    })
+
+    return NextResponse.json(merged)
   } catch (error) {
     console.error('GET /api/surat-keterangan error:', error)
     return NextResponse.json(

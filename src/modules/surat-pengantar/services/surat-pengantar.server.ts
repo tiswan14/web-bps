@@ -1,30 +1,56 @@
 import { prisma } from '@/lib/prisma'
 import type { SuratPengantar } from '../types'
 
-function toDTO(record: {
-  id: string
-  nomorSurat: string
-  tempatSurat: string
-  tanggalSurat: Date
-  tujuan: string
-  pengirimNama: string
-  pengirimNip: string
-  pengirimJabatan: string
-  penerimaJabatan: string
-  penerimaNama: string
-  penerimaNip: string | null
+const suratPengantarInclude = {
   items: {
+    orderBy: { createdAt: 'asc' as const },
+  },
+  SuratPengantarArsip: true,
+}
+
+function parseDateSafe(value: unknown): Date {
+  if (value instanceof Date && !Number.isNaN(value.getTime())) {
+    return value
+  }
+  if (typeof value === 'string' && value.trim()) {
+    const parsed = new Date(value.trim())
+    if (!Number.isNaN(parsed.getTime())) {
+      return parsed
+    }
+  }
+  return new Date()
+}
+
+function cleanStr(value: unknown, fallback = ''): string {
+  return typeof value === 'string' ? value.trim() : fallback
+}
+
+function toDTO(record: any): SuratPengantar & {
+  status: string
+  arsipPathname: string | null
+  arsipFileName: string | null
+  arsipUrl: string | null
+  SuratPengantarArsip: {
     id: string
-    naskah: string
-    banyaknya: string
-    keterangan: string | null
-  }[]
-}): SuratPengantar {
+    pathname: string
+    namaFile: string
+    mimeType: string
+    ukuran: number
+    uploadedAt: string
+  } | null
+} {
+  const arsip = record.SuratPengantarArsip ?? null
+  const computedStatus =
+    arsip || record.status === 'DIARSIPKAN' ? 'DIARSIPKAN' : 'DRAFT'
+
   return {
     id: record.id,
     nomorSurat: record.nomorSurat,
     tempatSurat: record.tempatSurat,
-    tanggalSurat: record.tanggalSurat.toISOString().split('T')[0],
+    tanggalSurat:
+      record.tanggalSurat instanceof Date
+        ? record.tanggalSurat.toISOString().slice(0, 10)
+        : String(record.tanggalSurat).slice(0, 10),
     tujuan: record.tujuan,
     pengirimNama: record.pengirimNama,
     pengirimNip: record.pengirimNip,
@@ -32,7 +58,24 @@ function toDTO(record: {
     penerimaJabatan: record.penerimaJabatan,
     penerimaNama: record.penerimaNama,
     penerimaNip: record.penerimaNip ?? undefined,
-    items: record.items.map((item) => ({
+    status: computedStatus,
+    arsipPathname: arsip?.pathname ?? null,
+    arsipFileName: arsip?.namaFile ?? null,
+    arsipUrl: arsip ? `/api/surat-pengantar/${record.id}/arsip` : null,
+    SuratPengantarArsip: arsip
+      ? {
+          id: arsip.id,
+          pathname: arsip.pathname,
+          namaFile: arsip.namaFile,
+          mimeType: arsip.mimeType,
+          ukuran: Number(arsip.ukuran),
+          uploadedAt:
+            arsip.uploadedAt instanceof Date
+              ? arsip.uploadedAt.toISOString()
+              : String(arsip.uploadedAt),
+        }
+      : null,
+    items: (record.items ?? []).map((item: any) => ({
       id: item.id,
       naskah: item.naskah,
       banyaknya: item.banyaknya,
@@ -41,13 +84,20 @@ function toDTO(record: {
   }
 }
 
+function mapItemsInput(items: unknown) {
+  if (!Array.isArray(items)) return []
+  return items
+    .map((item: any) => ({
+      naskah: cleanStr(item?.naskah),
+      banyaknya: cleanStr(item?.banyaknya),
+      keterangan: cleanStr(item?.keterangan) || null,
+    }))
+    .filter((item) => item.naskah || item.banyaknya || item.keterangan)
+}
+
 export async function getAllSuratPengantar(): Promise<SuratPengantar[]> {
   const rows = await prisma.suratPengantar.findMany({
-    include: {
-      items: {
-        orderBy: { createdAt: 'asc' },
-      },
-    },
+    include: suratPengantarInclude,
     orderBy: { createdAt: 'desc' },
   })
   return rows.map(toDTO)
@@ -58,25 +108,21 @@ export async function createSuratPengantar(
 ): Promise<SuratPengantar> {
   const created = await prisma.suratPengantar.create({
     data: {
-      nomorSurat: input.nomorSurat.trim(),
-      tempatSurat: input.tempatSurat.trim(),
-      tanggalSurat: new Date(input.tanggalSurat),
-      tujuan: input.tujuan.trim(),
-      pengirimNama: input.pengirimNama.trim(),
-      pengirimNip: input.pengirimNip.trim(),
-      pengirimJabatan: input.pengirimJabatan.trim(),
-      penerimaJabatan: input.penerimaJabatan.trim(),
-      penerimaNama: input.penerimaNama.trim(),
-      penerimaNip: input.penerimaNip?.trim() || null,
+      nomorSurat: cleanStr(input.nomorSurat),
+      tempatSurat: cleanStr(input.tempatSurat),
+      tanggalSurat: parseDateSafe(input.tanggalSurat),
+      tujuan: cleanStr(input.tujuan),
+      pengirimNama: cleanStr(input.pengirimNama),
+      pengirimNip: cleanStr(input.pengirimNip),
+      pengirimJabatan: cleanStr(input.pengirimJabatan),
+      penerimaJabatan: cleanStr(input.penerimaJabatan),
+      penerimaNama: cleanStr(input.penerimaNama),
+      penerimaNip: cleanStr(input.penerimaNip) || null,
       items: {
-        create: input.items.map((item) => ({
-          naskah: item.naskah.trim(),
-          banyaknya: item.banyaknya.trim(),
-          keterangan: item.keterangan?.trim() || null,
-        })),
+        create: mapItemsInput(input.items),
       },
     },
-    include: { items: true },
+    include: suratPengantarInclude,
   })
   return toDTO(created)
 }
@@ -85,30 +131,38 @@ export async function updateSuratPengantar(
   id: string,
   input: Omit<SuratPengantar, 'id'>
 ): Promise<SuratPengantar> {
-  const updated = await prisma.suratPengantar.update({
-    where: { id },
-    data: {
-      nomorSurat: input.nomorSurat.trim(),
-      tempatSurat: input.tempatSurat.trim(),
-      tanggalSurat: new Date(input.tanggalSurat),
-      tujuan: input.tujuan.trim(),
-      pengirimNama: input.pengirimNama.trim(),
-      pengirimNip: input.pengirimNip.trim(),
-      pengirimJabatan: input.pengirimJabatan.trim(),
-      penerimaJabatan: input.penerimaJabatan.trim(),
-      penerimaNama: input.penerimaNama.trim(),
-      penerimaNip: input.penerimaNip?.trim() || null,
-      items: {
-        deleteMany: {},
-        create: input.items.map((item) => ({
-          naskah: item.naskah.trim(),
-          banyaknya: item.banyaknya.trim(),
-          keterangan: item.keterangan?.trim() || null,
-        })),
+  const mappedItems = mapItemsInput(input.items)
+
+  const updated = await prisma.$transaction(async (tx) => {
+    await tx.suratPengantarItem.deleteMany({
+      where: { suratPengantarId: id },
+    })
+
+    return tx.suratPengantar.update({
+      where: { id },
+      data: {
+        nomorSurat: cleanStr(input.nomorSurat),
+        tempatSurat: cleanStr(input.tempatSurat),
+        tanggalSurat: parseDateSafe(input.tanggalSurat),
+        tujuan: cleanStr(input.tujuan),
+        pengirimNama: cleanStr(input.pengirimNama),
+        pengirimNip: cleanStr(input.pengirimNip),
+        pengirimJabatan: cleanStr(input.pengirimJabatan),
+        penerimaJabatan: cleanStr(input.penerimaJabatan),
+        penerimaNama: cleanStr(input.penerimaNama),
+        penerimaNip: cleanStr(input.penerimaNip) || null,
+        ...(mappedItems.length > 0
+          ? {
+              items: {
+                create: mappedItems,
+              },
+            }
+          : {}),
       },
-    },
-    include: { items: true },
+      include: suratPengantarInclude,
+    })
   })
+
   return toDTO(updated)
 }
 
