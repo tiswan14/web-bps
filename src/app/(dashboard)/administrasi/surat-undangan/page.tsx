@@ -4,7 +4,7 @@ import { useSearchParams } from "next/navigation";
 
 import * as React from "react";
 import { toast } from "sonner";
-import { Upload, Building2, Download, FileText, Eye, Inbox, Loader2, Mail, MoreHorizontal, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
+import { Upload, Building2, Download, FileText, Eye, Inbox, Mail, MoreHorizontal, Pencil, Plus, Search, Send, Trash2 } from "lucide-react";
 
 import { SifatBadge, StatusBadge } from "@/modules/surat-undangan/components/surat-undangan-badges";
 import { DetailDialog, HapusDialog } from "@/modules/surat-undangan/components/surat-undangan-dialogs";
@@ -17,6 +17,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { downloadSuratUndanganWord } from "@/modules/surat-undangan/services/surat-undangan-download";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/table-skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 
@@ -185,7 +186,7 @@ function IsiHalaman() {
             <CardContent className="flex items-center justify-between px-5">
               <div>
                 <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-semibold">{nilai}</p>
+                {memuat ? <div className="mt-1 h-7 w-10 animate-pulse rounded bg-muted" /> : <p className="text-2xl font-semibold">{nilai}</p>}
               </div>
               <Icon className="h-5 w-5 text-primary/60" />
             </CardContent>
@@ -268,11 +269,12 @@ function IsiHalaman() {
                     </TableCell>
                   </TableRow>
                 ))}
-                {daftar.length === 0 && (
+                {memuat && <TableSkeleton lebar={["w-6", "w-32", "w-24", "w-40", "w-24", "w-16", "w-20", "w-24", "w-20", "w-10"]} />}
+                {!memuat && daftar.length === 0 && (
                   <TableRow>
                     <TableCell colSpan={10} className="h-40 text-center text-muted-foreground">
-                      {memuat ? <Loader2 className="mx-auto mb-2 h-8 w-8 animate-spin" /> : <Inbox className="mx-auto mb-2 h-8 w-8" />}
-                      {memuat ? "Memuat..." : kata ? "Surat tidak ditemukan." : "Belum ada surat. Klik Tambah Surat."}
+                      <Inbox className="mx-auto mb-2 h-8 w-8" />
+                      {kata ? "Surat tidak ditemukan." : "Belum ada surat. Klik Tambah Surat."}
                     </TableCell>
                   </TableRow>
                 )}

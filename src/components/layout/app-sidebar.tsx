@@ -1,7 +1,7 @@
 
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { usePathname } from 'next/navigation'
 
 import {
@@ -22,12 +22,30 @@ export function AppSidebar() {
       .map((group) => group.title),
   )
 
+  const contentRef = useRef<HTMLDivElement>(null)
+
+  useEffect(() => {
+    let frame = requestAnimationFrame(() => {
+      const saved = sessionStorage.getItem('sidebar-groups')
+      if (saved) {
+        const groups: string[] = JSON.parse(saved)
+        setOpenGroups((current) => [...new Set([...current, ...groups])])
+      }
+      frame = requestAnimationFrame(() => {
+        if (contentRef.current) {
+          contentRef.current.scrollTop = Number(sessionStorage.getItem('sidebar-scroll'))
+        }
+      })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [])
+
   function toggleGroup(title: string) {
-    setOpenGroups((current) =>
-      current.includes(title)
-        ? current.filter((item) => item !== title)
-        : [...current, title],
-    )
+    const next = openGroups.includes(title)
+      ? openGroups.filter((item) => item !== title)
+      : [...openGroups, title]
+    setOpenGroups(next)
+    sessionStorage.setItem('sidebar-groups', JSON.stringify(next))
   }
 
   return (
@@ -38,7 +56,11 @@ export function AppSidebar() {
     >
       <SidebarBrand />
 
-      <SidebarContent className='min-h-0 flex-1 overflow-y-auto'>
+      <SidebarContent
+        ref={contentRef}
+        onScroll={(e) => sessionStorage.setItem('sidebar-scroll', String(e.currentTarget.scrollTop))}
+        className='min-h-0 flex-1 overflow-y-auto'
+      >
         <SidebarMainMenu />
 
         {navigationGroups.map((group) => (

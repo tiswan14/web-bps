@@ -18,6 +18,7 @@ import { StatusBadge } from "@/modules/surat-undangan/components/surat-undangan-
 import { Card, CardContent } from "@/components/ui/card";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/table-skeleton";
 import { BeritaAcaraArsipDialog } from "@/modules/berita-acara/components/berita-acara-arsip-dialog";
 import { BeritaAcaraForm, type Pegawai } from "@/modules/berita-acara/components/berita-acara-form";
 import type { BeritaAcaraInput } from "@/modules/berita-acara/schemas/berita-acara.schema";
@@ -228,13 +229,7 @@ export function BeritaAcaraPersediaan() {
                 </TableCell>
               </TableRow>
             ))}
-            {memuat && Array.from({ length: 5 }, (_, baris) => (
-              <TableRow key={`memuat-${baris}`}>
-                {["w-40", "w-20", "w-32", "w-32", "w-20", "w-24", "w-24", "w-10"].map((lebar, kolom) => (
-                  <TableCell key={kolom}><div className={`h-5 animate-pulse rounded bg-muted ${lebar}`} /></TableCell>
-                ))}
-              </TableRow>
-            ))}
+            {memuat && <TableSkeleton lebar={["w-40", "w-20", "w-32", "w-32", "w-20", "w-24", "w-24", "w-10"]} />}
             {!memuat && daftar.length === 0 && (
               <TableRow><TableCell colSpan={8} className="h-24 text-center text-muted-foreground">{gagalMuat ? "Gagal memuat data. Coba muat ulang halaman." : "Belum ada data."}</TableCell></TableRow>
             )}

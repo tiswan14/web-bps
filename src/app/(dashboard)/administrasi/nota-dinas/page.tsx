@@ -12,6 +12,7 @@ import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableSkeleton } from "@/components/table-skeleton";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { StatusBadge } from "@/modules/surat-undangan/components/surat-undangan-badges";
 import type { Pegawai } from "@/modules/berita-acara/components/berita-acara-form";
@@ -113,7 +114,7 @@ function Halaman() {
             <CardContent className="flex items-center justify-between px-5">
               <div>
                 <p className="text-sm text-muted-foreground">{label}</p>
-                <p className="text-2xl font-semibold">{memuat || muatan.error ? "-" : nilai}</p>
+                {memuat ? <div className="mt-1 h-7 w-10 animate-pulse rounded bg-muted" /> : <p className="text-2xl font-semibold">{muatan.error ? "-" : nilai}</p>}
               </div>
               <Icon className="h-5 w-5 text-primary/60" />
             </CardContent>
@@ -176,8 +177,9 @@ function Halaman() {
                     </TableCell>
                   </TableRow>
                 ))}
-                {daftar.length === 0 && (
-                  <TableRow><TableCell colSpan={8} className="h-24 text-center text-muted-foreground">{memuat ? "Memuat..." : muatan.error ? "Gagal memuat data." : "Belum ada data."}</TableCell></TableRow>
+                {memuat && <TableSkeleton lebar={["w-40", "w-20", "w-32", "w-32", "w-20", "w-24", "w-24", "w-10"]} />}
+                {!memuat && daftar.length === 0 && (
+                  <TableRow><TableCell colSpan={8} className="h-24 text-center text-muted-foreground">{muatan.error ? "Gagal memuat data." : "Belum ada data."}</TableCell></TableRow>
                 )}
               </TableBody>
             </Table>
