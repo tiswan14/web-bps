@@ -13,6 +13,15 @@ export interface SuratKeluarItem {
   hasHistory?: boolean
   status: 'aktif' | 'batal'
   alasanBatal?: string
+  skData?: {
+    nomorSk?: string
+    tahunAnggaran?: string
+    tentang?: string
+    tanggalMulai?: string
+    tanggalSelesai?: string
+    rincianHonor?: Array<{ uraian: string; besaran: string; satuan: string }>
+    petugas?: Array<{ no: string | number; nama: string; jabatan: string; status: string }>
+  }
 }
 
 export const JENIS_SURAT_OPTIONS: string[] = [

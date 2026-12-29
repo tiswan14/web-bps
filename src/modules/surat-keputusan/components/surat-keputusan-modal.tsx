@@ -32,6 +32,20 @@ const BULAN_ID = [
   'Mei', 'Juni', 'Juli', 'Agustus',
   'September', 'Oktober', 'November', 'Desember',
 ]
+function formatTanggalIndo(iso: string): string {
+  const d = new Date(`${iso}T00:00:00`)
+  if (Number.isNaN(d.getTime())) return iso
+  return `${d.getDate()} ${BULAN_ID[d.getMonth()]} ${d.getFullYear()}`
+}
+
+function formatRupiah(raw: string): string {
+  const digits = raw.trim().replace(/[.,]00$/, '').replace(/[^\d]/g, '')
+  if (!digits) return raw.trim()
+  const num = Number.parseInt(digits, 10)
+  if (Number.isNaN(num)) return raw.trim()
+  return `Rp${num.toLocaleString('id-ID')}`
+}
+
 function getNextSequence(items: SuratKeluarItem[], tahun: string): number {
   let max = 0
   for (const item of items) {
@@ -113,7 +127,17 @@ export function SuratKeputusanModal({
     const tanggalDisplay = `${baseDate.getDate()} ${BULAN_ID[baseDate.getMonth()]} ${tahunSk}`
     const urut = String(getNextSequence(existingItems, tahunSk)).padStart(3, '0')
     const sisip = skPayload.isSisip ? '.1' : ''
-    const nomorResmi = `${urut}${sisip}/32180/KP.300/${tahunSk}`
+    const nomorSk = `${urut}${sisip}`
+    const nomorResmi = `${nomorSk}/32180/KP.300/${tahunSk}`
+    const rincianHonor = skPayload.kegiatanList.map((k) => ({
+      uraian: k.namaKegiatan.trim(),
+      besaran: formatRupiah(k.harga),
+      satuan: k.satuan.trim(),
+    }))
+    const petugas = [
+      ...skPayload.organikTerpilih.map((nama) => ({ nama: nama.trim(), jabatan: 'Pegawai Organik', status: 'Organik' })),
+      ...skPayload.mitraTerpilih.map((nama) => ({ nama: nama.trim(), jabatan: 'Mitra Statistik', status: 'Mitra' })),
+    ].map((p, idx) => ({ no: `${idx + 1}.`, ...p }))
     const total = skPayload.organikTerpilih.length + skPayload.mitraTerpilih.length
 
     onAddItem({
@@ -128,6 +152,15 @@ export function SuratKeputusanModal({
       kepada: `${total} Pelaksana Kegiatan`,
       penginput: 'admin3218',
       status: 'aktif',
+      skData: {
+        nomorSk,
+        tahunAnggaran: tahunSk,
+        tentang: skPayload.tentang.trim(),
+        tanggalMulai: formatTanggalIndo(skPayload.tanggalMulai),
+        tanggalSelesai: formatTanggalIndo(skPayload.tanggalSelesai),
+        rincianHonor,
+        petugas,
+      },
     })
     toast.success(`Surat Keputusan berhasil disimpan (${nomorResmi}).`)
     onClose()
