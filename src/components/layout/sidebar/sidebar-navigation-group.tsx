@@ -26,7 +26,7 @@ type Props = {
 const buttonClass =
   'h-auto min-h-10 cursor-pointer gap-2 rounded-lg px-2 py-2 transition-colors hover:bg-accent hover:text-accent-foreground [&>span:last-child]:whitespace-normal'
 
-function isEntryActive(entry: Entry, pathname: string): boolean {
+export function isEntryActive(entry: Entry, pathname: string): boolean {
   if ('children' in entry) {
     return entry.children.some((child) => isEntryActive(child, pathname))
   }
