@@ -61,7 +61,6 @@ export const navigationGroups: NavigationGroup[] = [
         children: [
           {
             title: 'Keputusan',
-            description: 'Penetapan, perubahan',
             href: '/administrasi/surat-keputusan',
             icon: ScrollText,
           },
