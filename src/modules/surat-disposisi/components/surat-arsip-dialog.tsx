@@ -32,7 +32,7 @@ export function SuratArsipDialog({ open, item, onOpenChange, onSuccess }: SuratA
     setError(null)
     if (!(SURAT_ARSIP_ACCEPTED_TYPES as readonly string[]).includes(file.type)) { setError('Format tidak didukung. Pilih PDF, DOC, DOCX, JPG, atau PNG.'); return }
     if (file.size <= 0) { setError('File kosong tidak dapat diunggah.'); return }
-    if (file.size > SURAT_ARSIP_MAX_SIZE) { setError('Ukuran file maksimal 10 MB.'); return }
+    if (file.size > SURAT_ARSIP_MAX_SIZE) { setError('Ukuran file maksimal 4 MB.'); return }
     setUploading(true)
     try {
       await uploadSuratArsipFile(item.id, file)
@@ -122,7 +122,7 @@ export function SuratArsipDialog({ open, item, onOpenChange, onSuccess }: SuratA
           <div className='flex size-10 items-center justify-center rounded-full bg-primary/10 text-primary'>{uploading ? <LoaderCircle className='size-5 animate-spin' /> : <CloudUpload className='size-5' />}</div>
           <div className='space-y-0.5'>
             <p className='text-sm font-medium text-foreground'>{uploading ? 'Sedang mengunggah file...' : arsip ? 'Seret file baru ke sini untuk mengganti arsip' : 'Klik atau seret file arsip ke sini'}</p>
-            <p className='text-xs text-muted-foreground'>PDF, DOC, DOCX, JPG, atau PNG — maksimal 10 MB</p>
+            <p className='text-xs text-muted-foreground'>PDF, DOC, DOCX, JPG, atau PNG — maksimal 4 MB</p>
           </div>
         </div>
       </DialogContent>

@@ -49,7 +49,7 @@ function SuratFormBody({ mode, defaultJenis, item, saving, setSaving, onDone, on
     setError(null)
     if (!(SURAT_ARSIP_ACCEPTED_TYPES as readonly string[]).includes(picked.type)) { setError('Format file didukung: PDF, DOC, DOCX, JPG, atau PNG.'); return }
     if (picked.size <= 0) { setError('File kosong tidak dapat diunggah.'); return }
-    if (picked.size > SURAT_ARSIP_MAX_SIZE) { setError('Ukuran file arsip maksimal 10 MB.'); return }
+    if (picked.size > SURAT_ARSIP_MAX_SIZE) { setError('Ukuran file arsip maksimal 4 MB.'); return }
     setFile(picked)
   }
 
@@ -146,7 +146,7 @@ function SuratFormBody({ mode, defaultJenis, item, saving, setSaving, onDone, on
               <Button type='button' variant='ghost' size='icon-sm' disabled={saving} onClick={() => setFile(null)} aria-label='Hapus lampiran' className='cursor-pointer'><X className='size-4' /></Button>
             </div>
           ) : (
-            <Button type='button' variant='outline' disabled={saving} onClick={() => fileRef.current?.click()} className='w-full cursor-pointer justify-start gap-2 border-dashed text-muted-foreground'><Paperclip className='size-4 text-primary' /><span>Pilih PDF, DOC, DOCX, JPG, atau PNG (maks 10 MB)</span></Button>
+            <Button type='button' variant='outline' disabled={saving} onClick={() => fileRef.current?.click()} className='w-full cursor-pointer justify-start gap-2 border-dashed text-muted-foreground'><Paperclip className='size-4 text-primary' /><span>Pilih PDF, DOC, DOCX, JPG, atau PNG (maks 4 MB)</span></Button>
           )}
         </div>
       )}
