@@ -1,3 +1,4 @@
+
 import type { LucideIcon } from 'lucide-react'
 import {
   BadgeCheck,
@@ -5,13 +6,13 @@ import {
   CalendarDays,
   ClipboardCheck,
   FileBadge2,
-  FileText,
   FolderOpen,
   Handshake,
   Hash,
   Inbox,
   LayoutDashboard,
   Mail,
+  NotebookPen,
   Send,
   UsersRound,
   Wallet,
@@ -32,7 +33,11 @@ export type NavigationGroup = {
 }
 
 export const mainNavigation: NavigationItem[] = [
-  { title: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  {
+    title: 'Dashboard',
+    href: '/dashboard',
+    icon: LayoutDashboard,
+  },
 ]
 
 export const navigationGroups: NavigationGroup[] = [
@@ -40,9 +45,21 @@ export const navigationGroups: NavigationGroup[] = [
     title: 'Data SDM',
     icon: UsersRound,
     children: [
-      { title: 'Organik', href: '/pegawai/organik', icon: BadgeCheck },
-      { title: 'Pengelola Anggaran', href: '/pegawai/pengelola-anggaran', icon: Wallet },
-      { title: 'Mitra', href: '/pegawai/mitra', icon: Handshake },
+      {
+        title: 'Organik',
+        href: '/pegawai/organik',
+        icon: BadgeCheck,
+      },
+      {
+        title: 'Pengelola Anggaran',
+        href: '/pegawai/pengelola-anggaran',
+        icon: Wallet,
+      },
+      {
+        title: 'Mitra',
+        href: '/pegawai/mitra',
+        icon: Handshake,
+      },
     ],
   },
   {
@@ -60,24 +77,31 @@ export const navigationGroups: NavigationGroup[] = [
         icon: Mail,
         children: [
           {
-            title: 'Undangan',
-            description: 'Internal, eksternal',
-            href: '/administrasi/surat-undangan',
-            icon: CalendarDays,
-          },
-          { title: 'Keterangan', href: '/administrasi/surat-keterangan', icon: FileBadge2 },
-          { title: 'Pengantar', href: '/administrasi/surat-pengantar', icon: Send },
-          {
             title: 'Dinas',
-            description: 'Naskah dinas keluar',
             href: '/administrasi/surat-dinas',
             icon: Building2,
+          },
+          {
+            title: 'Keterangan',
+            href: '/administrasi/surat-keterangan',
+            icon: FileBadge2,
+          },
+          {
+            title: 'Pengantar',
+            href: '/administrasi/surat-pengantar',
+            icon: Send,
+          },
+          {
+            title: 'Undangan',
+            description: 'Internal, Eksternal',
+            href: '/administrasi/surat-undangan',
+            icon: CalendarDays,
           },
           {
             title: 'Nota',
             description: 'Dinas, Memorandum',
             href: '/administrasi/nota-dinas',
-            icon: FileText,
+            icon: NotebookPen,
           },
           {
             title: 'Serah Terima',
@@ -87,7 +111,11 @@ export const navigationGroups: NavigationGroup[] = [
           },
         ],
       },
-      { title: 'Si Tatan', href: '/administrasi/sitatan', icon: Hash },
+      {
+        title: 'Si Tatan',
+        href: '/administrasi/sitatan',
+        icon: Hash,
+      },
     ],
   },
 ]
