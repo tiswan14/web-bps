@@ -60,6 +60,12 @@ export const navigationGroups: NavigationGroup[] = [
         icon: Mail,
         children: [
           {
+            title: 'Keputusan',
+            description: 'Penetapan, perubahan',
+            href: '/administrasi/surat-keputusan',
+            icon: ScrollText,
+          },
+          {
             title: 'Undangan',
             description: 'Internal, eksternal',
             href: '/administrasi/surat-undangan',
