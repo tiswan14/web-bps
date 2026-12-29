@@ -6,6 +6,7 @@ import {
   Check,
   ChevronLeft,
   ChevronRight,
+  FilePlus2,
   FileText,
   ListOrdered,
   Plus,
@@ -281,24 +282,35 @@ export function SuratPengantarModal({
     )
     if (!found) return []
 
+    const rootData = klasifikasiData as Record<string, unknown>
+    const lookup =
+      (rootData.subkodeMap as Record<string, string> | undefined) ||
+      (rootData.uraianSubkode as Record<string, string> | undefined) ||
+      {}
+
+    const fallbackDesc = (found.nama || found.deskripsi || '').trim()
     const list: SubkodeOption[] = []
+
     if (Array.isArray(found.subkode) && found.subkode.length > 0) {
       for (const s of found.subkode) {
         if (typeof s === 'string') {
           const k = s.trim()
-          if (k) list.push({ kode: k, label: k })
+          if (!k) continue
+          const desc = (lookup[k] || fallbackDesc).trim()
+          list.push({ kode: k, label: desc ? `${k} — ${desc}` : k })
         } else if (s && typeof s === 'object') {
           const k = String(s.kode || '').trim()
-          const n = String(s.nama || s.deskripsi || '').trim()
+          const n = String(s.nama || s.deskripsi || fallbackDesc).trim()
           if (k) list.push({ kode: k, label: n ? `${k} — ${n}` : k })
         }
       }
     }
+
     if (list.length === 0 && found.kode) {
       const k = found.kode.trim()
-      const n = (found.nama || found.deskripsi || '').trim()
-      list.push({ kode: k, label: n ? `${k} — ${n}` : k })
+      list.push({ kode: k, label: fallbackDesc ? `${k} — ${fallbackDesc}` : k })
     }
+
     return list
   }, [kodeUtama])
 
@@ -436,13 +448,24 @@ export function SuratPengantarModal({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto rounded-2xl p-0">
         <DialogHeader className="border-b border-slate-100 px-6 py-5">
-          <DialogTitle className="text-lg font-semibold text-slate-900">
-            {isEdit ? 'Edit Surat Pengantar' : 'Buat Surat Pengantar'}
-          </DialogTitle>
-          <DialogDescription>
-            Lengkapi informasi surat, daftar lampiran naskah, serta pengirim dan
-            penerima.
-          </DialogDescription>
+          <div className="flex items-start gap-3.5 pr-6">
+            <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-600">
+              {isEdit ? (
+                <FileText className="h-5 w-5" />
+              ) : (
+                <FilePlus2 className="h-5 w-5" />
+              )}
+            </div>
+            <div className="min-w-0">
+              <DialogTitle className="text-lg font-semibold text-slate-900">
+                {isEdit ? 'Edit Surat Pengantar' : 'Buat Surat Pengantar'}
+              </DialogTitle>
+              <DialogDescription className="mt-0.5">
+                Lengkapi informasi surat, daftar lampiran naskah, serta pengirim
+                dan penerima.
+              </DialogDescription>
+            </div>
+          </div>
 
           {/* Stepper */}
           <div className="mt-4 grid grid-cols-3 gap-2">
@@ -788,7 +811,7 @@ export function SuratPengantarModal({
                         className="h-9 rounded-xl pl-9"
                       />
                     </div>
-                    <div className="divide-y divide-slate-100 max-h-44 overflow-y-auto rounded-xl border border-slate-200/80">
+                    <div className="max-h-44 divide-y divide-slate-100 overflow-y-auto rounded-xl border border-slate-200/80">
                       {loadingPegawai ? (
                         <p className="p-3 text-center text-xs text-slate-500">
                           Memuat daftar pegawai...
