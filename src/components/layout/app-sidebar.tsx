@@ -12,11 +12,15 @@ import { navigationGroups } from '@/config/navigation'
 import { SidebarBrand } from './sidebar/sidebar-brand'
 import { SidebarFooter } from './sidebar/sidebar-footer'
 import { SidebarMainMenu } from './sidebar/sidebar-main-menu'
-import { SidebarNavigationGroup } from './sidebar/sidebar-navigation-group'
+import { isEntryActive, SidebarNavigationGroup } from './sidebar/sidebar-navigation-group'
 
 export function AppSidebar() {
   const pathname = usePathname()
-  const [openGroups, setOpenGroups] = useState<string[]>([])
+  const [openGroups, setOpenGroups] = useState<string[]>(() =>
+    navigationGroups
+      .filter((group) => isEntryActive(group, pathname))
+      .map((group) => group.title),
+  )
 
   function toggleGroup(title: string) {
     setOpenGroups((current) =>

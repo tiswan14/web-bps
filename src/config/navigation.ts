@@ -81,7 +81,6 @@ export const navigationGroups: NavigationGroup[] = [
           },
           {
             title: 'Tugas',
-            description: 'Perintah, penugasan',
             href: '/administrasi/surat-tugas',
             icon: ClipboardList,
           },
