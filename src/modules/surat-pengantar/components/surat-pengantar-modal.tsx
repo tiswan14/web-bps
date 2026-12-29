@@ -2,22 +2,19 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import {
-  ArrowLeft,
-  ArrowRight,
+  Building2,
   Check,
-  FilePlus2,
+  ChevronLeft,
+  ChevronRight,
   FileText,
-  ListChecks,
-  Loader2,
-  Pencil,
+  ListOrdered,
   Plus,
   Search,
   Trash2,
-  User,
   UserCheck,
+  X,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
 import {
   Dialog,
   DialogContent,
@@ -27,7 +24,7 @@ import {
 } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
+import klasifikasiData from '@/modules/sitatan/data/klasifikasi-arsip-bps.json'
 import type { SuratPengantar, SuratPengantarItem } from '../types'
 
 interface PegawaiOption {
@@ -49,6 +46,44 @@ interface SuratPengantarModalProps {
   onSubmit: (data: SuratPengantar) => void
 }
 
+interface KlasifikasiItemRaw {
+  kode?: string
+  nama?: string
+  deskripsi?: string
+  kategori?: string
+  subkode?: Array<string | { kode?: string; nama?: string; deskripsi?: string }>
+}
+
+interface SubkodeOption {
+  kode: string
+  label: string
+}
+
+const SIFAT_SURAT_OPTIONS = [
+  { value: 'B', label: 'B (Biasa)' },
+  { value: 'T', label: 'T (Terbatas)' },
+  { value: 'R', label: 'R (Rahasia)' },
+  { value: 'SR', label: 'SR (Sangat Rahasia)' },
+  { value: 'S', label: 'S (Segera)' },
+]
+
+const KLASIFIKASI_LIST: KlasifikasiItemRaw[] = Array.isArray(
+  (klasifikasiData as { klasifikasi?: unknown })?.klasifikasi
+)
+  ? ((klasifikasiData as { klasifikasi: KlasifikasiItemRaw[] }).klasifikasi ?? [])
+  : []
+
+function getBulanTahun(tanggalSurat: string): { bulan: string; tahun: string } {
+  const isoMatch = tanggalSurat.match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (isoMatch) return { bulan: isoMatch[2], tahun: isoMatch[1] }
+  const d = new Date(tanggalSurat)
+  const fallback = Number.isNaN(d.getTime()) ? new Date() : d
+  return {
+    bulan: String(fallback.getMonth() + 1).padStart(2, '0'),
+    tahun: String(fallback.getFullYear()),
+  }
+}
+
 const STEPS = [
   {
     id: 1,
@@ -59,25 +94,16 @@ const STEPS = [
   {
     id: 2,
     title: 'Daftar Naskah',
-    subtitle: 'Naskah dinas atau barang yang dikirimkan.',
-    icon: ListChecks,
+    subtitle: 'Rincian naskah atau barang yang dikirim.',
+    icon: ListOrdered,
   },
   {
     id: 3,
     title: 'Pengirim & Penerima',
-    subtitle: 'Pengirim dari pegawai dan penerima instansi lain.',
-    icon: User,
+    subtitle: 'Penandatangan pengirim dan tujuan penerima.',
+    icon: UserCheck,
   },
-] as const
-
-function extractArray<T>(json: unknown): T[] {
-  if (Array.isArray(json)) return json as T[]
-  if (json && typeof json === 'object' && 'data' in json) {
-    const inner = (json as { data: unknown }).data
-    if (Array.isArray(inner)) return inner as T[]
-  }
-  return []
-}
+]
 
 function getPegawaiNip(p: PegawaiOption): string {
   return (p.nipBaru || p.nip || '').trim()
@@ -88,9 +114,19 @@ function getPegawaiJabatan(p: PegawaiOption): string {
     p.jabatan ||
     p.namaJabatan ||
     p.jabatanFungsional ||
-    p.pangkat ||
-    ''
+    'Pegawai BPS Kabupaten Pangandaran'
   ).trim()
+}
+
+function extractArray<T>(raw: unknown): T[] {
+  if (Array.isArray(raw)) return raw as T[]
+  if (raw && typeof raw === 'object') {
+    const obj = raw as Record<string, unknown>
+    for (const key of ['data', 'items', 'pegawai', 'rows', 'results']) {
+      if (Array.isArray(obj[key])) return obj[key] as T[]
+    }
+  }
+  return []
 }
 
 function createEmptyItem(): SuratPengantarItem {
@@ -112,6 +148,11 @@ export function SuratPengantarModal({
   const [step, setStep] = useState(1)
 
   // Step 1
+  const [sifatSurat, setSifatSurat] = useState('B')
+  const [nomorUrut, setNomorUrut] = useState('')
+  const [kodeSatker, setKodeSatker] = useState('32180')
+  const [kodeUtama, setKodeUtama] = useState('')
+  const [subkode, setSubkode] = useState('')
   const [nomorSurat, setNomorSurat] = useState('')
   const [tempatSurat, setTempatSurat] = useState('Pangandaran')
   const [tanggalSurat, setTanggalSurat] = useState(
@@ -166,6 +207,23 @@ export function SuratPengantarModal({
 
     if (initialData) {
       setNomorSurat(initialData.nomorSurat)
+      const match = initialData.nomorSurat.match(
+        /^(?:([A-Z]{1,2})-)?([^/]+)\/([^/]+)\/([^/]+)\/(\d{2})\/(\d{4})$/i
+      )
+      if (match) {
+        setSifatSurat((match[1] || 'B').toUpperCase())
+        setNomorUrut(match[2])
+        setKodeSatker(match[3])
+        const kodeFull = match[4].toUpperCase()
+        setSubkode(kodeFull)
+        setKodeUtama(kodeFull.split('.')[0] || '')
+      } else {
+        setSifatSurat('B')
+        setNomorUrut('')
+        setKodeSatker('32180')
+        setKodeUtama('')
+        setSubkode('')
+      }
       setTempatSurat(initialData.tempatSurat)
       setTanggalSurat(initialData.tanggalSurat)
       setTujuan(initialData.tujuan)
@@ -180,6 +238,11 @@ export function SuratPengantarModal({
       setPenerimaNip(initialData.penerimaNip || '')
       setShowPegawaiPicker(false)
     } else {
+      setSifatSurat('B')
+      setNomorUrut('')
+      setKodeSatker('32180')
+      setKodeUtama('')
+      setSubkode('')
       setNomorSurat('')
       setTempatSurat('Pangandaran')
       setTanggalSurat(new Date().toISOString().split('T')[0])
@@ -198,6 +261,58 @@ export function SuratPengantarModal({
       active = false
     }
   }, [open, initialData])
+
+  const kodeUtamaOptions = useMemo(() => {
+    const map = new Map<string, string>()
+    for (const item of KLASIFIKASI_LIST) {
+      const kode = (item.kode || '').trim()
+      if (!kode) continue
+      if (!map.has(kode)) {
+        map.set(kode, (item.nama || item.deskripsi || '').trim())
+      }
+    }
+    return Array.from(map.entries()).map(([kode, nama]) => ({ kode, nama }))
+  }, [])
+
+  const subkodeOptions = useMemo<SubkodeOption[]>(() => {
+    if (!kodeUtama) return []
+    const found = KLASIFIKASI_LIST.find(
+      (item) => (item.kode || '').trim().toUpperCase() === kodeUtama.toUpperCase()
+    )
+    if (!found) return []
+
+    const list: SubkodeOption[] = []
+    if (Array.isArray(found.subkode) && found.subkode.length > 0) {
+      for (const s of found.subkode) {
+        if (typeof s === 'string') {
+          const k = s.trim()
+          if (k) list.push({ kode: k, label: k })
+        } else if (s && typeof s === 'object') {
+          const k = String(s.kode || '').trim()
+          const n = String(s.nama || s.deskripsi || '').trim()
+          if (k) list.push({ kode: k, label: n ? `${k} — ${n}` : k })
+        }
+      }
+    }
+    if (list.length === 0 && found.kode) {
+      const k = found.kode.trim()
+      const n = (found.nama || found.deskripsi || '').trim()
+      list.push({ kode: k, label: n ? `${k} — ${n}` : k })
+    }
+    return list
+  }, [kodeUtama])
+
+  useEffect(() => {
+    if (!open) return
+    if (!nomorUrut.trim() && !kodeUtama && !subkode) return
+    const { bulan, tahun } = getBulanTahun(tanggalSurat)
+    const sifat = (sifatSurat || 'B').trim().toUpperCase()
+    const urut = nomorUrut.trim() || '000'
+    const satker = kodeSatker.trim() || '32180'
+    const klasifikasi = (subkode || kodeUtama || 'XX.000').trim()
+    const nextNomor = `${sifat}-${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`
+    setNomorSurat((prev) => (prev === nextNomor ? prev : nextNomor))
+  }, [open, sifatSurat, nomorUrut, kodeSatker, kodeUtama, subkode, tanggalSurat])
 
   const filteredPegawai = useMemo(() => {
     const q = searchPegawai.trim().toLowerCase()
@@ -243,33 +358,31 @@ export function SuratPengantarModal({
 
   const handleRemoveRow = (id: string) => {
     setItems((prev) =>
-      prev.length > 1 ? prev.filter((i) => i.id !== id) : prev
+      prev.length <= 1 ? prev : prev.filter((i) => i.id !== id)
     )
   }
 
-  const validateStep = (targetStep: number) => {
+  const validateStep = (targetStep: number): boolean => {
     setStepError(null)
-    if (targetStep === 1) {
+    if (targetStep >= 1) {
       if (
         !nomorSurat.trim() ||
+        !tujuan.trim() ||
         !tempatSurat.trim() ||
-        !tanggalSurat.trim() ||
-        !tujuan.trim()
+        !tanggalSurat.trim()
       ) {
         setStepError(
-          'Lengkapi Nomor Surat, Tujuan (Yth.), Tempat, dan Tanggal Surat.'
+          'Lengkapi nomor surat, tujuan, tempat, dan tanggal surat terlebih dahulu.'
         )
         return false
       }
     }
-    if (targetStep === 2) {
-      const hasEmpty = items.some(
-        (i) => !i.naskah.trim() || !i.banyaknya.trim()
+    if (targetStep >= 2) {
+      const validItems = items.filter(
+        (i) => i.naskah.trim() || i.banyaknya.trim() || i.keterangan.trim()
       )
-      if (items.length === 0 || hasEmpty) {
-        setStepError(
-          'Setiap baris wajib mengisi kolom Naskah Dinas/Barang dan Banyaknya.'
-        )
+      if (validItems.length === 0 || validItems.some((i) => !i.naskah.trim())) {
+        setStepError('Isi minimal satu baris naskah yang dikirim.')
         return false
       }
     }
@@ -278,540 +391,518 @@ export function SuratPengantarModal({
 
   const handleNext = () => {
     if (!validateStep(step)) return
-    setStep((prev) => Math.min(prev + 1, STEPS.length))
+    setStep((s) => Math.min(3, s + 1))
   }
 
-  const handlePrev = () => {
-    setStepError(null)
-    setStep((prev) => Math.max(prev - 1, 1))
-  }
-
-  const handleSave = (e: React.FormEvent) => {
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    if (!validateStep(1) || !validateStep(2)) return
-    if (
-      !pengirimNama.trim() ||
-      !pengirimNip.trim() ||
-      !pengirimJabatan.trim()
-    ) {
-      setStepError('Pilih atau lengkapi data Pengirim (Nama, NIP, Jabatan).')
+    if (!validateStep(2)) return
+    if (!pengirimNama.trim() || !penerimaNama.trim() || !penerimaJabatan.trim()) {
+      setStepError(
+        'Pilih pengirim dari daftar pegawai serta lengkapi nama dan jabatan penerima.'
+      )
       return
     }
-    if (!penerimaJabatan.trim() || !penerimaNama.trim()) {
-      setStepError('Lengkapi Nama Jabatan dan Nama Lengkap Penerima.')
-      return
-    }
+
+    const cleanedItems = items
+      .filter(
+        (i) => i.naskah.trim() || i.banyaknya.trim() || i.keterangan.trim()
+      )
+      .map((i) => ({
+        id: i.id,
+        naskah: i.naskah.trim(),
+        banyaknya: i.banyaknya.trim() || '1 berkas',
+        keterangan: i.keterangan.trim(),
+      }))
 
     onSubmit({
       id: initialData?.id ?? crypto.randomUUID(),
-      nomorSurat,
-      tempatSurat,
+      nomorSurat: nomorSurat.trim(),
+      tempatSurat: tempatSurat.trim(),
       tanggalSurat,
-      tujuan,
-      items,
-      pengirimNama,
-      pengirimNip,
-      pengirimJabatan,
-      penerimaJabatan,
-      penerimaNama,
-      penerimaNip: penerimaNip || undefined,
+      tujuan: tujuan.trim(),
+      pengirimNama: pengirimNama.trim(),
+      pengirimNip: pengirimNip.trim(),
+      pengirimJabatan: pengirimJabatan.trim(),
+      penerimaJabatan: penerimaJabatan.trim(),
+      penerimaNama: penerimaNama.trim(),
+      penerimaNip: penerimaNip.trim() || undefined,
+      items: cleanedItems,
     })
     onOpenChange(false)
   }
 
-  const currentStep = STEPS[step - 1]
-  const CurrentIcon = currentStep.icon
-  const progressPercent = Math.round((step / STEPS.length) * 100)
-
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-4xl">
-        <DialogHeader className="pr-8">
-          <div className="flex items-center gap-3">
-            <div className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-              {isEdit ? (
-                <Pencil className="size-5" />
-              ) : (
-                <FilePlus2 className="size-5" />
-              )}
-            </div>
-            <div className="min-w-0 space-y-1">
-              <DialogTitle>
-                {isEdit ? 'Edit Surat Pengantar' : 'Buat Surat Pengantar'}
-              </DialogTitle>
-              <DialogDescription>
-                {isEdit
-                  ? 'Perbarui informasi surat pengantar dan daftar naskah yang dikirimkan.'
-                  : 'Lengkapi informasi surat, daftar naskah/barang, serta data pengirim dan penerima.'}
-              </DialogDescription>
-            </div>
-          </div>
-        </DialogHeader>
+      <DialogContent className="max-h-[92vh] max-w-3xl overflow-y-auto rounded-2xl p-0">
+        <DialogHeader className="border-b border-slate-100 px-6 py-5">
+          <DialogTitle className="text-lg font-semibold text-slate-900">
+            {isEdit ? 'Edit Surat Pengantar' : 'Buat Surat Pengantar'}
+          </DialogTitle>
+          <DialogDescription>
+            Lengkapi informasi surat, daftar lampiran naskah, serta pengirim dan
+            penerima.
+          </DialogDescription>
 
-        {/* Step Header & Progress */}
-        <div className="space-y-3">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
-                <CurrentIcon className="size-4" />
-              </div>
-              <div>
-                <div className="text-sm font-semibold">
-                  Langkah {step} dari {STEPS.length}
-                </div>
-                <div className="text-xs text-muted-foreground">
-                  {currentStep.subtitle}
-                </div>
-              </div>
-            </div>
-            <span className="text-xs font-medium text-muted-foreground">
-              {progressPercent}%
-            </span>
-          </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {STEPS.map((s) => (
-              <div
-                key={s.id}
-                className={`h-1 rounded-full transition-colors ${
-                  s.id <= step ? 'bg-primary' : 'bg-muted'
-                }`}
-              />
-            ))}
-          </div>
-
-          <div className="grid grid-cols-3 gap-2 border-b pb-2">
+          {/* Stepper */}
+          <div className="mt-4 grid grid-cols-3 gap-2">
             {STEPS.map((s) => {
               const Icon = s.icon
-              const active = s.id === step
-              const completed = s.id < step
+              const active = step === s.id
+              const done = step > s.id
               return (
                 <button
                   key={s.id}
                   type="button"
-                  onClick={() => {
-                    if (s.id < step || validateStep(step)) {
-                      setStepError(null)
-                      setStep(s.id)
-                    }
-                  }}
-                  className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
+                  onClick={() => setStep(s.id)}
+                  className={`flex items-center gap-2.5 rounded-xl border px-3 py-2.5 text-left transition ${
                     active
-                      ? 'text-primary'
-                      : completed
-                        ? 'text-foreground hover:bg-muted/50'
-                        : 'text-muted-foreground hover:bg-muted/50'
+                      ? 'border-blue-200 bg-blue-50/70 text-blue-900'
+                      : done
+                        ? 'border-emerald-200 bg-emerald-50/50 text-emerald-800'
+                        : 'border-slate-200/80 bg-white text-slate-500 hover:bg-slate-50'
                   }`}
                 >
-                  <Icon className="size-4" />
-                  <span>{s.title}</span>
+                  <div
+                    className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg ${
+                      active
+                        ? 'bg-blue-600 text-white'
+                        : done
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-slate-100 text-slate-500'
+                    }`}
+                  >
+                    {done ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Icon className="h-4 w-4" />
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <p className="truncate text-xs font-semibold">{s.title}</p>
+                    <p className="hidden truncate text-[11px] text-slate-500 sm:block">
+                      {s.subtitle}
+                    </p>
+                  </div>
                 </button>
               )
             })}
           </div>
-        </div>
+        </DialogHeader>
 
-        {stepError && (
-          <div
-            role="alert"
-            className="rounded-lg border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"
-          >
-            {stepError}
-          </div>
-        )}
+        <form onSubmit={handleSubmit} className="space-y-5 px-6 py-5">
+          {stepError && (
+            <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-sm text-rose-700">
+              {stepError}
+            </div>
+          )}
 
-        <form onSubmit={handleSave} className="space-y-5">
-          <div className="rounded-xl border bg-card p-5 space-y-5">
-            {step === 1 && (
-              <>
-                <div className="space-y-1">
-                  <h3 className="text-sm font-semibold">Informasi Surat</h3>
-                  <p className="text-xs text-muted-foreground">
-                    Identitas, tujuan pengiriman, dan tanggal surat pengantar.
+          {step === 1 && (
+            <div className="space-y-4">
+              {/* Susun Nomor Surat ala Surat Keterangan + Sifat Surat */}
+              <div className="space-y-3.5 rounded-xl border border-slate-200/80 bg-white p-4">
+                <div>
+                  <p className="text-sm font-semibold text-slate-900">
+                    Informasi Surat
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Susun nomor surat berdasarkan pedoman klasifikasi arsip BPS.
                   </p>
                 </div>
 
-                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="nomorSurat">
-                      Nomor Surat <span className="text-destructive">*</span>
-                    </Label>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="sifatSurat">Sifat Surat</Label>
+                    <select
+                      id="sifatSurat"
+                      value={sifatSurat}
+                      onChange={(e) => setSifatSurat(e.target.value)}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                    >
+                      {SIFAT_SURAT_OPTIONS.map((opt) => (
+                        <option key={opt.value} value={opt.value}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="nomorUrut">Nomor Urut</Label>
                     <Input
-                      id="nomorSurat"
-                      placeholder="Contoh: 030/DSC-BPS/XII/2026"
-                      value={nomorSurat}
-                      onChange={(e) => setNomorSurat(e.target.value)}
-                      required
+                      id="nomorUrut"
+                      value={nomorUrut}
+                      onChange={(e) => setNomorUrut(e.target.value)}
+                      placeholder="012"
+                      className="h-10 rounded-xl"
                     />
                   </div>
 
-                  <div className="space-y-2 md:col-span-2">
-                    <Label htmlFor="tujuan">
-                      Yth. (Tujuan Surat){' '}
-                      <span className="text-destructive">*</span>
-                    </Label>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="kodeSatker">Kode Satker</Label>
                     <Input
-                      id="tujuan"
-                      placeholder="Contoh: Kepala Desa Wonoharjo"
-                      value={tujuan}
-                      onChange={(e) => setTujuan(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="tempatSurat">
-                      Tempat <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="tempatSurat"
-                      placeholder="Pangandaran"
-                      value={tempatSurat}
-                      onChange={(e) => setTempatSurat(e.target.value)}
-                      required
-                    />
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="tanggalSurat">
-                      Tanggal Surat <span className="text-destructive">*</span>
-                    </Label>
-                    <Input
-                      id="tanggalSurat"
-                      type="date"
-                      value={tanggalSurat}
-                      onChange={(e) => setTanggalSurat(e.target.value)}
-                      required
+                      id="kodeSatker"
+                      value={kodeSatker}
+                      onChange={(e) => setKodeSatker(e.target.value)}
+                      placeholder="32180"
+                      className="h-10 rounded-xl"
                     />
                   </div>
                 </div>
-              </>
-            )}
 
-            {step === 2 && (
-              <div className="space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-semibold">
-                      Daftar Naskah Dinas / Barang
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Tambahkan baris sesuai jumlah naskah atau barang yang
-                      dikirimkan.
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="kodeUtama">Kode Klasifikasi Arsip</Label>
+                    <select
+                      id="kodeUtama"
+                      value={kodeUtama}
+                      onChange={(e) => {
+                        const next = e.target.value
+                        setKodeUtama(next)
+                        setSubkode('')
+                      }}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900"
+                    >
+                      <option value="">Pilih kode utama...</option>
+                      {kodeUtamaOptions.map((opt) => (
+                        <option key={opt.kode} value={opt.kode}>
+                          {opt.kode} {opt.nama ? `— ${opt.nama}` : ''}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="subkode">Sub Kode Klasifikasi</Label>
+                    <select
+                      id="subkode"
+                      value={subkode}
+                      onChange={(e) => setSubkode(e.target.value)}
+                      disabled={!kodeUtama}
+                      className="h-10 w-full rounded-xl border border-slate-200 bg-white px-3 text-sm text-slate-900 disabled:bg-slate-50 disabled:text-slate-400"
+                    >
+                      <option value="">
+                        {kodeUtama ? 'Pilih sub kode...' : 'Pilih kode utama dulu'}
+                      </option>
+                      {subkodeOptions.map((opt) => (
+                        <option key={opt.kode} value={opt.kode}>
+                          {opt.label}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="nomorSurat">
+                    Nomor Surat Lengkap (Hasil Otomatis / Edit Manual) *
+                  </Label>
+                  <Input
+                    id="nomorSurat"
+                    value={nomorSurat}
+                    onChange={(e) => setNomorSurat(e.target.value)}
+                    placeholder="Contoh: B-012/32180/KP.311/12/2026"
+                    className="h-10 rounded-xl font-mono text-sm"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div className="space-y-1.5">
+                  <Label htmlFor="tempatSurat">Tempat Surat *</Label>
+                  <Input
+                    id="tempatSurat"
+                    value={tempatSurat}
+                    onChange={(e) => setTempatSurat(e.target.value)}
+                    placeholder="Pangandaran"
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="tanggalSurat">Tanggal Surat *</Label>
+                  <Input
+                    id="tanggalSurat"
+                    type="date"
+                    value={tanggalSurat}
+                    onChange={(e) => setTanggalSurat(e.target.value)}
+                    className="h-10 rounded-xl"
+                  />
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="tujuan">Tujuan Surat *</Label>
+                <Input
+                  id="tujuan"
+                  value={tujuan}
+                  onChange={(e) => setTujuan(e.target.value)}
+                  placeholder="Contoh: Kepala Dinas Komunikasi dan Informatika Kabupaten Pangandaran"
+                  className="h-10 rounded-xl"
+                />
+              </div>
+            </div>
+          )}
+
+          {step === 2 && (
+            <div className="space-y-3">
+              <div className="flex items-center justify-between">
+                <div>
+                  <p className="text-sm font-medium text-slate-900">
+                    Daftar Naskah / Lampiran
+                  </p>
+                  <p className="text-xs text-slate-500">
+                    Tambahkan satu atau lebih baris dokumen yang dikirim.
+                  </p>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleAddRow}
+                  className="rounded-xl"
+                >
+                  <Plus className="mr-1 h-4 w-4" />
+                  Tambah Baris
+                </Button>
+              </div>
+
+              <div className="space-y-3">
+                {items.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="grid grid-cols-1 gap-3 rounded-xl border border-slate-200/80 bg-slate-50/40 p-3.5 sm:grid-cols-12"
+                  >
+                    <div className="sm:col-span-5">
+                      <Label className="text-xs text-slate-500">
+                        Naskah #{idx + 1} *
+                      </Label>
+                      <Input
+                        value={item.naskah}
+                        onChange={(e) =>
+                          handleItemChange(item.id, 'naskah', e.target.value)
+                        }
+                        placeholder="Nama dokumen / berkas"
+                        className="mt-1 h-9 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="sm:col-span-3">
+                      <Label className="text-xs text-slate-500">Banyaknya</Label>
+                      <Input
+                        value={item.banyaknya}
+                        onChange={(e) =>
+                          handleItemChange(item.id, 'banyaknya', e.target.value)
+                        }
+                        placeholder="1 berkas"
+                        className="mt-1 h-9 rounded-lg bg-white"
+                      />
+                    </div>
+                    <div className="flex items-end gap-2 sm:col-span-4">
+                      <div className="flex-1">
+                        <Label className="text-xs text-slate-500">
+                          Keterangan
+                        </Label>
+                        <Input
+                          value={item.keterangan}
+                          onChange={(e) =>
+                            handleItemChange(
+                              item.id,
+                              'keterangan',
+                              e.target.value
+                            )
+                          }
+                          placeholder="Opsional"
+                          className="mt-1 h-9 rounded-lg bg-white"
+                        />
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
+                        disabled={items.length <= 1}
+                        onClick={() => handleRemoveRow(item.id)}
+                        className="h-9 w-9 shrink-0 rounded-lg text-slate-400 hover:text-rose-600"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {step === 3 && (
+            <div className="space-y-5">
+              {/* Pengirim dari DB */}
+              <div className="space-y-3 rounded-xl border border-slate-200/80 p-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <Building2 className="h-4 w-4 text-blue-600" />
+                    <p className="text-sm font-medium text-slate-900">
+                      Pengirim (Pegawai BPS)
                     </p>
                   </div>
                   <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="sm"
-                    onClick={handleAddRow}
+                    onClick={() => setShowPegawaiPicker((v) => !v)}
+                    className="h-7 text-xs text-blue-600"
                   >
-                    <Plus className="mr-1.5 h-4 w-4" />
-                    Tambah Baris
+                    {showPegawaiPicker ? 'Sembunyikan Daftar' : 'Pilih Pegawai'}
                   </Button>
                 </div>
 
-                <div className="space-y-3">
-                  {items.map((item, index) => (
-                    <div
-                      key={item.id}
-                      className="rounded-lg border bg-muted/20 p-4 space-y-3"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="text-xs font-semibold text-muted-foreground">
-                          Baris #{index + 1}
-                        </span>
-                        <Button
-                          type="button"
-                          variant="ghost"
-                          size="icon"
-                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                          disabled={items.length === 1}
-                          onClick={() => handleRemoveRow(item.id)}
-                          title="Hapus baris"
-                        >
-                          <Trash2 className="h-4 w-4" />
-                        </Button>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3 md:grid-cols-12">
-                        <div className="space-y-1.5 md:col-span-6">
-                          <Label htmlFor={`naskah-${item.id}`}>
-                            Naskah Dinas / Barang{' '}
-                            <span className="text-destructive">*</span>
-                          </Label>
-                          <Textarea
-                            id={`naskah-${item.id}`}
-                            rows={2}
-                            placeholder="Contoh: Dokumen Desa Cinta Statistik Desa Wonoharjo Tahun 2026"
-                            value={item.naskah}
-                            onChange={(e) =>
-                              handleItemChange(item.id, 'naskah', e.target.value)
-                            }
-                            required
-                          />
-                        </div>
-
-                        <div className="space-y-1.5 md:col-span-3">
-                          <Label htmlFor={`banyaknya-${item.id}`}>
-                            Banyaknya{' '}
-                            <span className="text-destructive">*</span>
-                          </Label>
-                          <Input
-                            id={`banyaknya-${item.id}`}
-                            placeholder="2 eksemplar"
-                            value={item.banyaknya}
-                            onChange={(e) =>
-                              handleItemChange(
-                                item.id,
-                                'banyaknya',
-                                e.target.value
-                              )
-                            }
-                            required
-                          />
-                        </div>
-
-                        <div className="space-y-1.5 md:col-span-3">
-                          <Label htmlFor={`keterangan-${item.id}`}>
-                            Keterangan
-                          </Label>
-                          <Input
-                            id={`keterangan-${item.id}`}
-                            placeholder="Dokumen cetak"
-                            value={item.keterangan}
-                            onChange={(e) =>
-                              handleItemChange(
-                                item.id,
-                                'keterangan',
-                                e.target.value
-                              )
-                            }
-                          />
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {step === 3 && (
-              <div className="space-y-6">
-                {/* PENGIRIM (Dari Data Pegawai) */}
-                <div className="space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                {pengirimNama && (
+                  <div className="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/60 px-3.5 py-2.5 text-sm">
                     <div>
-                      <h3 className="text-sm font-semibold">
-                        Pengirim (Data Pegawai)
-                      </h3>
-                      <p className="text-xs text-muted-foreground">
-                        Pilih pengirim dari data pegawai BPS dengan mencentang
-                        kotak di bawah.
+                      <p className="font-medium text-slate-900">
+                        {pengirimNama}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        NIP: {pengirimNip || '-'} • {pengirimJabatan}
                       </p>
                     </div>
-                    <Button
+                    <button
                       type="button"
-                      variant="outline"
-                      size="sm"
-                      onClick={() => setShowPegawaiPicker((prev) => !prev)}
+                      onClick={() => {
+                        setPengirimNama('')
+                        setPengirimNip('')
+                        setPengirimJabatan('')
+                      }}
+                      className="rounded-lg p-1 text-slate-400 hover:bg-white hover:text-slate-700"
                     >
-                      <UserCheck className="mr-1.5 h-4 w-4" />
-                      {showPegawaiPicker
-                        ? 'Tutup Daftar'
-                        : pengirimNama
-                          ? 'Ganti Pengirim'
-                          : 'Pilih dari Pegawai'}
-                    </Button>
+                      <X className="h-4 w-4" />
+                    </button>
                   </div>
+                )}
 
-                  {showPegawaiPicker && (
-                    <div className="space-y-2 rounded-lg border bg-muted/20 p-3">
-                      <div className="relative">
-                        <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-                        <Input
-                          placeholder="Cari nama atau NIP pegawai..."
-                          className="pl-9 bg-background"
-                          value={searchPegawai}
-                          onChange={(e) => setSearchPegawai(e.target.value)}
-                        />
-                      </div>
-                      <div className="max-h-48 overflow-y-auto divide-y rounded-md border bg-background">
-                        {loadingPegawai ? (
-                          <div className="flex items-center justify-center py-6 text-xs text-muted-foreground">
-                            <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                            Memuat data pegawai...
-                          </div>
-                        ) : filteredPegawai.length === 0 ? (
-                          <div className="py-6 text-center text-xs text-muted-foreground">
-                            Pegawai tidak ditemukan.
-                          </div>
-                        ) : (
-                          filteredPegawai.map((p) => {
-                            const nip = getPegawaiNip(p)
-                            const jabatan = getPegawaiJabatan(p)
-                            const checked =
-                              pengirimNip === nip && pengirimNama === p.nama
-                            return (
-                              <label
-                                key={p.id}
-                                className={`flex cursor-pointer items-center gap-3 px-3 py-2.5 transition-colors hover:bg-muted/50 ${
-                                  checked ? 'bg-muted/60' : ''
-                                }`}
-                              >
-                                <Checkbox
-                                  checked={checked}
-                                  onCheckedChange={() =>
-                                    handleTogglePengirim(p)
-                                  }
-                                />
-                                <div className="flex-1 min-w-0">
-                                  <div className="text-sm font-medium truncate">
-                                    {p.nama}
-                                  </div>
-                                  <div className="text-xs text-muted-foreground">
-                                    {nip || '-'} • {jabatan || '-'}
-                                  </div>
-                                </div>
-                                {checked && (
-                                  <Check className="h-4 w-4 shrink-0 text-primary" />
-                                )}
-                              </label>
-                            )
-                          })
-                        )}
-                      </div>
-                    </div>
-                  )}
-
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="pengirimNama">
-                        Nama Pengirim{' '}
-                        <span className="text-destructive">*</span>
-                      </Label>
+                {showPegawaiPicker && (
+                  <div className="space-y-2">
+                    <div className="relative">
+                      <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
                       <Input
-                        id="pengirimNama"
-                        value={pengirimNama}
-                        onChange={(e) => setPengirimNama(e.target.value)}
-                        placeholder="Terisi otomatis dari pegawai"
-                        required
+                        value={searchPegawai}
+                        onChange={(e) => setSearchPegawai(e.target.value)}
+                        placeholder="Cari nama, NIP, atau jabatan pegawai..."
+                        className="h-9 rounded-xl pl-9"
                       />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="pengirimNip">
-                        NIP Pengirim <span className="text-destructive">*</span>
-                      </Label>
-                      <Input
-                        id="pengirimNip"
-                        value={pengirimNip}
-                        onChange={(e) => setPengirimNip(e.target.value)}
-                        placeholder="Terisi otomatis dari pegawai"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="pengirimJabatan">
-                        Jabatan Pengirim{' '}
-                        <span className="text-destructive">*</span>
-                      </Label>
-                      <Input
-                        id="pengirimJabatan"
-                        value={pengirimJabatan}
-                        onChange={(e) => setPengirimJabatan(e.target.value)}
-                        placeholder="Terisi otomatis dari pegawai"
-                        required
-                      />
+                    <div className="divide-y divide-slate-100 max-h-44 overflow-y-auto rounded-xl border border-slate-200/80">
+                      {loadingPegawai ? (
+                        <p className="p-3 text-center text-xs text-slate-500">
+                          Memuat daftar pegawai...
+                        </p>
+                      ) : filteredPegawai.length === 0 ? (
+                        <p className="p-3 text-center text-xs text-slate-500">
+                          Tidak ada pegawai yang cocok.
+                        </p>
+                      ) : (
+                        filteredPegawai.map((p) => {
+                          const nip = getPegawaiNip(p)
+                          const selected =
+                            pengirimNama === p.nama && pengirimNip === nip
+                          return (
+                            <button
+                              key={p.id}
+                              type="button"
+                              onClick={() => handleTogglePengirim(p)}
+                              className={`flex w-full items-center justify-between px-3.5 py-2 text-left text-sm transition ${
+                                selected
+                                  ? 'bg-blue-50 text-blue-900'
+                                  : 'hover:bg-slate-50'
+                              }`}
+                            >
+                              <div>
+                                <p className="font-medium">{p.nama}</p>
+                                <p className="text-xs text-slate-500">
+                                  {nip || '-'} • {getPegawaiJabatan(p)}
+                                </p>
+                              </div>
+                              {selected && (
+                                <Check className="h-4 w-4 text-blue-600" />
+                              )}
+                            </button>
+                          )
+                        })
+                      )}
                     </div>
                   </div>
-                </div>
+                )}
+              </div>
 
-                {/* PENERIMA (Manual Instansi Lain) */}
-                <div className="border-t pt-5 space-y-4">
-                  <div>
-                    <h3 className="text-sm font-semibold">
-                      Penerima (Instansi Lain)
-                    </h3>
-                    <p className="text-xs text-muted-foreground">
-                      Isi manual karena penerima berasal dari luar instansi BPS.
-                    </p>
+              {/* Penerima manual */}
+              <div className="space-y-3 rounded-xl border border-slate-200/80 p-4">
+                <p className="text-sm font-medium text-slate-900">
+                  Penerima (Input Manual)
+                </p>
+                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="penerimaJabatan">Jabatan Penerima *</Label>
+                    <Input
+                      id="penerimaJabatan"
+                      value={penerimaJabatan}
+                      onChange={(e) => setPenerimaJabatan(e.target.value)}
+                      placeholder="Kepala Dinas ..."
+                      className="h-10 rounded-xl"
+                    />
                   </div>
-
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-                    <div className="space-y-2 md:col-span-2">
-                      <Label htmlFor="penerimaJabatan">
-                        Nama Jabatan Penerima{' '}
-                        <span className="text-destructive">*</span>
-                      </Label>
-                      <Input
-                        id="penerimaJabatan"
-                        value={penerimaJabatan}
-                        onChange={(e) => setPenerimaJabatan(e.target.value)}
-                        placeholder="Contoh: Kepala Desa Wonoharjo"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="penerimaNama">
-                        Nama Lengkap Penerima{' '}
-                        <span className="text-destructive">*</span>
-                      </Label>
-                      <Input
-                        id="penerimaNama"
-                        value={penerimaNama}
-                        onChange={(e) => setPenerimaNama(e.target.value)}
-                        placeholder="Nama lengkap penerima"
-                        required
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="penerimaNip">
-                        NIP Penerima (Opsional)
-                      </Label>
-                      <Input
-                        id="penerimaNip"
-                        value={penerimaNip}
-                        onChange={(e) => setPenerimaNip(e.target.value)}
-                        placeholder="Kosongkan jika bukan ASN"
-                      />
-                    </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="penerimaNama">Nama Penerima *</Label>
+                    <Input
+                      id="penerimaNama"
+                      value={penerimaNama}
+                      onChange={(e) => setPenerimaNama(e.target.value)}
+                      placeholder="Nama lengkap penerima"
+                      className="h-10 rounded-xl"
+                    />
+                  </div>
+                  <div className="space-y-1.5 sm:col-span-2">
+                    <Label htmlFor="penerimaNip">NIP Penerima (Opsional)</Label>
+                    <Input
+                      id="penerimaNip"
+                      value={penerimaNip}
+                      onChange={(e) => setPenerimaNip(e.target.value)}
+                      placeholder="Kosongkan jika bukan PNS/PPPK"
+                      className="h-10 rounded-xl"
+                    />
                   </div>
                 </div>
               </div>
+            </div>
+          )}
+
+          {/* Footer navigasi */}
+          <div className="flex items-center justify-between border-t border-slate-100 pt-4">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() =>
+                step === 1 ? onOpenChange(false) : setStep((s) => s - 1)
+              }
+              className="rounded-xl"
+            >
+              <ChevronLeft className="mr-1 h-4 w-4" />
+              {step === 1 ? 'Batal' : 'Sebelumnya'}
+            </Button>
+
+            {step < 3 ? (
+              <Button
+                type="button"
+                onClick={handleNext}
+                className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"
+              >
+                Lanjut
+                <ChevronRight className="ml-1 h-4 w-4" />
+              </Button>
+            ) : (
+              <Button
+                type="submit"
+                className="rounded-xl bg-blue-600 text-white hover:bg-blue-700"
+              >
+                {isEdit ? 'Simpan Perubahan' : 'Simpan Surat'}
+              </Button>
             )}
-          </div>
-
-          {/* Footer Navigation */}
-          <div className="flex items-center justify-between pt-2">
-            <div>
-              {step === 1 ? (
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onOpenChange(false)}
-                >
-                  Batal
-                </Button>
-              ) : (
-                <Button type="button" variant="outline" onClick={handlePrev}>
-                  <ArrowLeft className="mr-1.5 h-4 w-4" />
-                  Kembali
-                </Button>
-              )}
-            </div>
-
-            <div>
-              {step < STEPS.length ? (
-                <Button type="button" onClick={handleNext}>
-                  Lanjut
-                  <ArrowRight className="ml-1.5 h-4 w-4" />
-                </Button>
-              ) : (
-                <Button type="submit">
-                  {isEdit ? 'Simpan Perubahan' : 'Simpan Surat'}
-                </Button>
-              )}
-            </div>
           </div>
         </form>
       </DialogContent>

@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarDays,
   ClipboardCheck,
+  ClipboardList,
   FileBadge2,
   FolderOpen,
   Handshake,
@@ -13,6 +14,7 @@ import {
   LayoutDashboard,
   Mail,
   NotebookPen,
+  ScrollText,
   Send,
   UsersRound,
   Wallet,
@@ -90,6 +92,21 @@ export const navigationGroups: NavigationGroup[] = [
             title: 'Pengantar',
             href: '/administrasi/surat-pengantar',
             icon: Send,
+          },
+          {
+            title: 'Keputusan',
+            href: '/administrasi/surat-keputusan',
+            icon: ScrollText,
+          },
+          {
+            title: 'Laporan',
+            href: '/administrasi/laporan',
+            icon: ScrollText,
+          },
+          {
+            title: 'Tugas',
+            href: '/administrasi/surat-tugas',
+            icon: ClipboardList,
           },
           {
             title: 'Undangan',

@@ -8,6 +8,7 @@ import { Loader2 as IkonMuat, TriangleAlert as IkonPeringatan } from "lucide-rea
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import * as React from "react";
 import { toast } from "sonner";
+import { downloadWord } from '@/lib/download-word'
 import { FileText, Laptop, Package, Search, Upload, Archive, ClipboardCheck, FileClock, Download, Pencil, Plus, Trash2 } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -205,7 +206,7 @@ export function BeritaAcaraPersediaan() {
                   </Button>
                 </TableCell>
                 <TableCell>
-                  <Button variant="outline" size="sm" className="h-5 cursor-pointer gap-1 rounded-full border-blue-500/30 bg-blue-500/10 px-2 text-xs text-blue-600 hover:bg-blue-500/20 hover:text-blue-700" onClick={() => window.open(`${API}/${s.id}/document`, "_self")}>
+                  <Button variant="outline" size="sm" className="h-5 cursor-pointer gap-1 rounded-full border-blue-500/30 bg-blue-500/10 px-2 text-xs text-blue-600 hover:bg-blue-500/20 hover:text-blue-700" onClick={() => downloadWord(`${API}/${s.id}/document`)}>
                     <Download className="size-3" /> Word
                   </Button>
                 </TableCell>

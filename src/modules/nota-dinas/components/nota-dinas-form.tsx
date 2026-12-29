@@ -1,5 +1,6 @@
 "use client";
 
+import { NomorUrut } from "./nomor-urut";
 import * as React from "react";
 import { toast } from "sonner";
 import { AlignLeft, Archive, ChevronsUpDown, Copy, FileText, Hash, ListChecks, Loader2, Mail, MapPin, PenLine, Save, Send, StickyNote, Type, UserRound } from "lucide-react";
@@ -94,7 +95,7 @@ export function NotaDinasForm({ memo, nomor, initial, pegawai, menyimpan, onSubm
               </Field>
             <div className="rounded-xl border border-dashed border-primary/50 bg-primary/5 px-4 py-3 sm:col-span-2">
               <p className="text-xs text-muted-foreground">Preview nomor surat</p>
-              <p className="break-all font-mono text-sm font-semibold">[urut]/32180/{v.kodeKlasifikasi || "[klasifikasi]"}/{new Date().getFullYear()}</p>
+              <p className="break-all font-mono text-sm font-semibold"><NomorUrut />/32180/{v.kodeKlasifikasi || "[klasifikasi]"}/{new Date().getFullYear()}</p>
             </div>
           </Bagian>
         )}

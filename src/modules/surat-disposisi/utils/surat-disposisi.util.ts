@@ -1,6 +1,6 @@
 import type { JenisSurat, SifatSurat } from '../types/surat-disposisi.type'
 
-export const SURAT_ARSIP_MAX_SIZE = 10 * 1024 * 1024
+export const SURAT_ARSIP_MAX_SIZE = 4 * 1024 * 1024
 export const SURAT_ARSIP_ACCEPTED_TYPES = [
   'application/pdf',
   'application/msword',
