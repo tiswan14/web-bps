@@ -386,7 +386,7 @@ model SuratPengantarItem {
 }
 
 model BeritaAcara {
-  id                                     String            @id
+  id                                     String            @id @default(cuid())
   jenis                                  JenisBeritaAcara
   nomorUrut                              Int
   tahun                                  Int
@@ -411,7 +411,7 @@ model BeritaAcara {
   arsipUkuran                            Int?
   arsipDiunggahPada                      DateTime?
   createdAt                              DateTime          @default(now())
-  updatedAt                              DateTime
+  updatedAt                              DateTime          @updatedAt
   Pegawai_BeritaAcara_keduaIdToPegawai   Pegawai           @relation("BeritaAcara_keduaIdToPegawai", fields: [keduaId], references: [id])
   Pegawai_BeritaAcara_pertamaIdToPegawai Pegawai           @relation("BeritaAcara_pertamaIdToPegawai", fields: [pertamaId], references: [id])
 
@@ -420,45 +420,8 @@ model BeritaAcara {
   @@index([status])
 }
 
-model NotaDinas {
-  id                   String          @id
-  jenis                JenisNotaDinas
-  nomorUrut            Int
-  tahun                Int
-  nomorSurat           String          @unique @db.VarChar(100)
-  kodeKlasifikasi      String          @db.VarChar(50)
-  tanggalSurat         DateTime        @db.Date
-  kepada               String          @db.VarChar(255)
-  dari                 String?         @db.VarChar(255)
-  hal                  String          @db.VarChar(255)
-  alineaPembuka        String
-  isi                  String
-  alineaPenutup        String
-  tempatSurat          String?         @db.VarChar(100)
-  tembusan             String[]        @default([])
-  penandatanganId      String
-  namaPenandatangan    String          @db.VarChar(200)
-  jabatanPenandatangan String          @db.VarChar(200)
-  status               StatusNotaDinas @default(DRAFT)
-  arsipUrl             String?
-  arsipPathname        String?         @db.VarChar(255)
-  arsipNamaFile        String?         @db.VarChar(255)
-  arsipTipeFile        String?         @db.VarChar(100)
-  arsipUkuran          Int?
-  arsipDiunggahPada    DateTime?
-  createdAt            DateTime        @default(now())
-  updatedAt            DateTime
-  Pegawai              Pegawai         @relation(fields: [penandatanganId], references: [id])
-
-  @@unique([tahun, nomorUrut])
-  @@index([jenis])
-  @@index([penandatanganId])
-  @@index([status])
-  @@index([tanggalSurat])
-}
-
 model SuratKeteranganArsip {
-  id                String          @id
+  id                String          @id @default(cuid())
   suratKeteranganId String          @unique
   pathname          String
   namaFile          String
@@ -469,7 +432,7 @@ model SuratKeteranganArsip {
 }
 
 model SuratPengantarArsip {
-  id               String         @id
+  id               String         @id @default(cuid())
   suratPengantarId String         @unique
   pathname         String
   namaFile         String
@@ -542,17 +505,7 @@ enum JenisBeritaAcara {
   BMN
 }
 
-enum JenisNotaDinas {
-  NOTA_DINAS
-  MEMORANDUM
-}
-
 enum StatusBeritaAcara {
-  DRAFT
-  DIARSIPKAN
-}
-
-enum StatusNotaDinas {
   DRAFT
   DIARSIPKAN
 }
