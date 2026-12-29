@@ -65,16 +65,6 @@ type TodoItem = {
 
 const TODOS: TodoItem[] = [
   {
-    label: 'Surat pernyataan masih Draft',
-    count: 5,
-    href: '/administrasi/surat-pernyataan',
-  },
-  {
-    label: 'Pengeluaran riil belum diarsipkan',
-    count: 3,
-    href: '/administrasi/daftar-pengeluaran-riil',
-  },
-  {
     label: 'Surat tugas belum diarsipkan',
     count: 2,
     href: '/administrasi/surat-tugas',
@@ -134,11 +124,6 @@ type ShortcutItem = {
 
 const SHORTCUTS: ShortcutItem[] = [
   { label: 'Buat Surat Tugas', href: '/administrasi/surat-tugas' },
-  { label: 'Buat Surat Pernyataan', href: '/administrasi/surat-pernyataan' },
-  {
-    label: 'Buat Pengeluaran Riil',
-    href: '/administrasi/daftar-pengeluaran-riil',
-  },
 ]
 
 export default async function DashboardPage() {
