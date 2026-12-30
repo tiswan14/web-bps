@@ -25,7 +25,11 @@ function cleanStr(value: unknown, fallback = ''): string {
   return typeof value === 'string' ? value.trim() : fallback
 }
 
-function toDTO(record: any): SuratPengantar & {
+type SuratPengantarRecord = Awaited<
+  ReturnType<typeof prisma.suratPengantar.findMany<{ include: typeof suratPengantarInclude }>>
+>[number]
+
+function toDTO(record: SuratPengantarRecord): SuratPengantar & {
   status: string
   arsipPathname: string | null
   arsipFileName: string | null
@@ -75,7 +79,7 @@ function toDTO(record: any): SuratPengantar & {
               : String(arsip.uploadedAt),
         }
       : null,
-    items: (record.items ?? []).map((item: any) => ({
+    items: (record.items ?? []).map((item) => ({
       id: item.id,
       naskah: item.naskah,
       banyaknya: item.banyaknya,
@@ -86,8 +90,8 @@ function toDTO(record: any): SuratPengantar & {
 
 function mapItemsInput(items: unknown) {
   if (!Array.isArray(items)) return []
-  return items
-    .map((item: any) => ({
+  return (items as Array<Record<string, unknown> | null>)
+    .map((item) => ({
       naskah: cleanStr(item?.naskah),
       banyaknya: cleanStr(item?.banyaknya),
       keterangan: cleanStr(item?.keterangan) || null,

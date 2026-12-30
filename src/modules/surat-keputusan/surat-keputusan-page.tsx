@@ -56,7 +56,7 @@ export function SuratKeputusanPage() {
       const saved = JSON.parse(savedRaw) as SuratKeluarItem[]
       if (!Array.isArray(saved)) return
       const ids = new Set(DEFAULT_SK.map((d) => d.id))
-      setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_SK])
+      queueMicrotask(() => setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_SK]))
     } catch {}
   }, [])
 

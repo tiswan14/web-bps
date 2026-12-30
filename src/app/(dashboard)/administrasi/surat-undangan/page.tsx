@@ -31,7 +31,6 @@ type Surat = {
 };
 
 const API = "/api/surat-undangan";
-const NAMA: Record<Jenis, string> = { INTERNAL: "Internal", EKSTERNAL: "Eksternal" };
 
 const formatTanggal = (iso: string) =>
   new Date(iso).toLocaleDateString("id-ID", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" });

@@ -7,7 +7,7 @@ export function NomorUrut({ sisip, tanggal }: { sisip?: boolean; tanggal?: strin
 
   useEffect(() => {
     let aktif = true;
-    setUrut(null);
+    queueMicrotask(() => aktif && setUrut(null));
     fetch(`/api/surat-undangan/nomor-berikutnya?sisip=${sisip ? 1 : 0}&tanggal=${tanggal ?? ""}`, { cache: "no-store" })
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => aktif && setUrut(data?.urut ?? null))

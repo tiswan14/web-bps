@@ -64,7 +64,17 @@ export function SuratPengantarPage() {
   }
 
   useEffect(() => {
-    fetchData()
+    fetch('/api/surat-pengantar')
+      .then((res) => {
+        if (!res.ok) throw new Error('Gagal memuat data')
+        return res.json()
+      })
+      .then((json: SuratPengantar[]) => setData(json))
+      .catch((err) => {
+        console.error(err)
+        alert('Gagal memuat data surat pengantar dari server.')
+      })
+      .finally(() => setLoading(false))
   }, [])
 
   const stats = useMemo(() => {

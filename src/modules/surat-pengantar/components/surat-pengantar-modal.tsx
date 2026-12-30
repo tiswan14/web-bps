@@ -201,62 +201,64 @@ export function SuratPengantarModal({
 
     fetchPegawai()
 
-    setStep(1)
-    setStepError(null)
-    setSearchPegawai('')
+    queueMicrotask(() => {
+      setStep(1)
+      setStepError(null)
+      setSearchPegawai('')
 
-    if (initialData) {
-      setNomorSurat(initialData.nomorSurat)
-      const match = initialData.nomorSurat.match(
-        /^(?:([A-Z]{1,2})-)?([^/]+)\/([^/]+)\/([^/]+)\/(\d{2})\/(\d{4})$/i
-      )
-      if (match) {
-        setSifatSurat((match[1] || 'B').toUpperCase())
-        setNomorUrut(match[2])
-        setKodeSatker(match[3])
-        const kodeFull = match[4].toUpperCase()
-        setSubkode(kodeFull)
-        setKodeUtama(kodeFull.split('.')[0] || '')
+      if (initialData) {
+        setNomorSurat(initialData.nomorSurat)
+        const match = initialData.nomorSurat.match(
+          /^(?:([A-Z]{1,2})-)?([^/]+)\/([^/]+)\/([^/]+)\/(\d{2})\/(\d{4})$/i
+        )
+        if (match) {
+          setSifatSurat((match[1] || 'B').toUpperCase())
+          setNomorUrut(match[2])
+          setKodeSatker(match[3])
+          const kodeFull = match[4].toUpperCase()
+          setSubkode(kodeFull)
+          setKodeUtama(kodeFull.split('.')[0] || '')
+        } else {
+          setSifatSurat('B')
+          setNomorUrut('')
+          setKodeSatker('32180')
+          setKodeUtama('')
+          setSubkode('')
+        }
+        setTempatSurat(initialData.tempatSurat)
+        setTanggalSurat(initialData.tanggalSurat)
+        setTujuan(initialData.tujuan)
+        setItems(
+          initialData.items.length > 0 ? initialData.items : [createEmptyItem()]
+        )
+        setPengirimNama(initialData.pengirimNama)
+        setPengirimNip(initialData.pengirimNip)
+        setPengirimJabatan(initialData.pengirimJabatan)
+        setPenerimaJabatan(initialData.penerimaJabatan)
+        setPenerimaNama(initialData.penerimaNama)
+        setPenerimaNip(initialData.penerimaNip || '')
+        setShowPegawaiPicker(false)
       } else {
         setSifatSurat('B')
         setNomorUrut('')
         setKodeSatker('32180')
         setKodeUtama('')
         setSubkode('')
+        setNomorSurat('')
+        setTempatSurat('Pangandaran')
+        setTanggalSurat(new Date().toISOString().split('T')[0])
+        setTujuan('')
+        setItems([createEmptyItem()])
+        setPengirimNama('')
+        setPengirimNip('')
+        setPengirimJabatan('')
+        setPenerimaJabatan('')
+        setPenerimaNama('')
+        setPenerimaNip('')
+        setShowPegawaiPicker(true)
       }
-      setTempatSurat(initialData.tempatSurat)
-      setTanggalSurat(initialData.tanggalSurat)
-      setTujuan(initialData.tujuan)
-      setItems(
-        initialData.items.length > 0 ? initialData.items : [createEmptyItem()]
-      )
-      setPengirimNama(initialData.pengirimNama)
-      setPengirimNip(initialData.pengirimNip)
-      setPengirimJabatan(initialData.pengirimJabatan)
-      setPenerimaJabatan(initialData.penerimaJabatan)
-      setPenerimaNama(initialData.penerimaNama)
-      setPenerimaNip(initialData.penerimaNip || '')
-      setShowPegawaiPicker(false)
-    } else {
-      setSifatSurat('B')
-      setNomorUrut('')
-      setKodeSatker('32180')
-      setKodeUtama('')
-      setSubkode('')
-      setNomorSurat('')
-      setTempatSurat('Pangandaran')
-      setTanggalSurat(new Date().toISOString().split('T')[0])
-      setTujuan('')
-      setItems([createEmptyItem()])
-      setPengirimNama('')
-      setPengirimNip('')
-      setPengirimJabatan('')
-      setPenerimaJabatan('')
-      setPenerimaNama('')
-      setPenerimaNip('')
-      setShowPegawaiPicker(true)
-    }
 
+    })
     return () => {
       active = false
     }
@@ -303,15 +305,17 @@ export function SuratPengantarModal({
   }, [kodeUtama])
 
   useEffect(() => {
-    if (!open) return
-    if (!nomorUrut.trim() && !kodeUtama && !subkode) return
-    const { bulan, tahun } = getBulanTahun(tanggalSurat)
-    const sifat = (sifatSurat || 'B').trim().toUpperCase()
-    const urut = nomorUrut.trim() || '000'
-    const satker = kodeSatker.trim() || '32180'
-    const klasifikasi = (subkode || kodeUtama || 'XX.000').trim()
-    const nextNomor = `${sifat}-${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`
-    setNomorSurat((prev) => (prev === nextNomor ? prev : nextNomor))
+    queueMicrotask(() => {
+      if (!open) return
+      if (!nomorUrut.trim() && !kodeUtama && !subkode) return
+      const { bulan, tahun } = getBulanTahun(tanggalSurat)
+      const sifat = (sifatSurat || 'B').trim().toUpperCase()
+      const urut = nomorUrut.trim() || '000'
+      const satker = kodeSatker.trim() || '32180'
+      const klasifikasi = (subkode || kodeUtama || 'XX.000').trim()
+      const nextNomor = `${sifat}-${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`
+      setNomorSurat((prev) => (prev === nextNomor ? prev : nextNomor))
+    })
   }, [open, sifatSurat, nomorUrut, kodeSatker, kodeUtama, subkode, tanggalSurat])
 
   const filteredPegawai = useMemo(() => {

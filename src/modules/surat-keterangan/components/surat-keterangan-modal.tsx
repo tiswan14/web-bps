@@ -202,59 +202,61 @@ export function SuratKeteranganModal({
 
     fetchMasterData()
 
-    setStep(1)
-    setStepError(null)
-    setSearchPejabat('')
-    setShowPejabatPicker(false)
-    setSearchOrang('')
-    setTabOrang('PEGAWAI')
+    queueMicrotask(() => {
+      setStep(1)
+      setStepError(null)
+      setSearchPejabat('')
+      setShowPejabatPicker(false)
+      setSearchOrang('')
+      setTabOrang('PEGAWAI')
 
-    if (initialData) {
-      setNomorSurat(initialData.nomorSurat)
-      setJenis(initialData.jenis)
-      setPejabatNama(initialData.pejabatNama)
-      setPejabatNip(initialData.pejabatNip || '')
-      setPejabatJabatan(initialData.pejabatJabatan)
-      setDaftarOrang(initialData.daftarOrang || [])
-      setHariPeristiwa(initialData.hariPeristiwa || '')
-      setTanggalPeristiwa(initialData.tanggalPeristiwa || '')
-      setIsiKeterangan(initialData.isiKeterangan)
-      setTempatSurat(initialData.tempatSurat)
-      setTanggalSurat(initialData.tanggalSurat)
+      if (initialData) {
+        setNomorSurat(initialData.nomorSurat)
+        setJenis(initialData.jenis)
+        setPejabatNama(initialData.pejabatNama)
+        setPejabatNip(initialData.pejabatNip || '')
+        setPejabatJabatan(initialData.pejabatJabatan)
+        setDaftarOrang(initialData.daftarOrang || [])
+        setHariPeristiwa(initialData.hariPeristiwa || '')
+        setTanggalPeristiwa(initialData.tanggalPeristiwa || '')
+        setIsiKeterangan(initialData.isiKeterangan)
+        setTempatSurat(initialData.tempatSurat)
+        setTanggalSurat(initialData.tanggalSurat)
 
-      // Parse ulang format B-012/32180/KP.311/12/2026 jika cocok
-      const match = initialData.nomorSurat.match(
-        /^(?:[A-Z]-)?([^/]+)\/([^/]+)\/([A-Z0-9]+)\.([^/]+)\/(\d{2})\/(\d{4})$/i
-      )
-      if (match) {
-        setNomorUrut(match[1])
-        setKodeSatker(match[2])
-        setKodeUtama(match[3].toUpperCase())
-        setSubkode(match[4])
+        // Parse ulang format B-012/32180/KP.311/12/2026 jika cocok
+        const match = initialData.nomorSurat.match(
+          /^(?:[A-Z]-)?([^/]+)\/([^/]+)\/([A-Z0-9]+)\.([^/]+)\/(\d{2})\/(\d{4})$/i
+        )
+        if (match) {
+          setNomorUrut(match[1])
+          setKodeSatker(match[2])
+          setKodeUtama(match[3].toUpperCase())
+          setSubkode(match[4])
+        } else {
+          setNomorUrut('')
+          setKodeSatker('32180')
+          setKodeUtama('')
+          setSubkode('')
+        }
       } else {
+        setNomorSurat('')
         setNomorUrut('')
         setKodeSatker('32180')
         setKodeUtama('')
         setSubkode('')
+        setJenis('SESEORANG')
+        setPejabatNama('')
+        setPejabatNip('')
+        setPejabatJabatan('Kepala Badan Pusat Statistik Kabupaten Pangandaran')
+        setDaftarOrang([])
+        setHariPeristiwa('')
+        setTanggalPeristiwa('')
+        setIsiKeterangan('')
+        setTempatSurat('Parigi')
+        setTanggalSurat(new Date().toISOString().split('T')[0])
       }
-    } else {
-      setNomorSurat('')
-      setNomorUrut('')
-      setKodeSatker('32180')
-      setKodeUtama('')
-      setSubkode('')
-      setJenis('SESEORANG')
-      setPejabatNama('')
-      setPejabatNip('')
-      setPejabatJabatan('Kepala Badan Pusat Statistik Kabupaten Pangandaran')
-      setDaftarOrang([])
-      setHariPeristiwa('')
-      setTanggalPeristiwa('')
-      setIsiKeterangan('')
-      setTempatSurat('Parigi')
-      setTanggalSurat(new Date().toISOString().split('T')[0])
-    }
 
+    })
     return () => {
       active = false
     }
@@ -262,15 +264,17 @@ export function SuratKeteranganModal({
 
   // Susun otomatis nomorSurat saat komponen nomor diubah
   useEffect(() => {
-    if (!nomorUrut.trim() && !kodeUtama && !subkode) return
-    const { bulan, tahun } = getBulanTahun(tanggalSurat)
-    const urut = nomorUrut.trim() || '000'
-    const satker = kodeSatker.trim() || '32180'
-    const klasifikasi = selectedSubkodeObj
-      ? selectedSubkodeObj.kode_lengkap || `${kodeUtama}.${subkode}`
-      : kodeUtama || 'XX.000'
+    queueMicrotask(() => {
+      if (!nomorUrut.trim() && !kodeUtama && !subkode) return
+      const { bulan, tahun } = getBulanTahun(tanggalSurat)
+      const urut = nomorUrut.trim() || '000'
+      const satker = kodeSatker.trim() || '32180'
+      const klasifikasi = selectedSubkodeObj
+        ? selectedSubkodeObj.kode_lengkap || `${kodeUtama}.${subkode}`
+        : kodeUtama || 'XX.000'
 
-    setNomorSurat(`${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`)
+      setNomorSurat(`${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`)
+    })
   }, [nomorUrut, kodeSatker, kodeUtama, subkode, selectedSubkodeObj, tanggalSurat])
 
   const filteredPejabat = useMemo(() => {

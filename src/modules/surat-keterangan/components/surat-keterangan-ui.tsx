@@ -44,7 +44,9 @@ export function TopRightToast({
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
+    queueMicrotask(() => {
+      setMounted(true)
+    })
   }, [])
 
   useEffect(() => {
@@ -88,7 +90,9 @@ export function SuratKeteranganRowActions({
   const [mounted, setMounted] = useState(false)
 
   useEffect(() => {
-    setMounted(true)
+    queueMicrotask(() => {
+      setMounted(true)
+    })
   }, [])
 
   const handleToggle = (e: React.MouseEvent<HTMLButtonElement>) => {

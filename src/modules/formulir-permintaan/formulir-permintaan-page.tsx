@@ -74,7 +74,7 @@ export function FormulirPermintaanPage() {
       const saved = JSON.parse(raw) as FormulirPermintaanItem[]
       if (!Array.isArray(saved)) return
       const ids = new Set(DEFAULT_FP.map((d) => d.id))
-      setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_FP])
+      queueMicrotask(() => setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_FP]))
     } catch {}
   }, [])
 

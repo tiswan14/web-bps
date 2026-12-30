@@ -75,7 +75,7 @@ export function SuratDinasPage() {
       const saved = JSON.parse(raw) as SuratDinasItem[]
       if (!Array.isArray(saved)) return
       const ids = new Set(DEFAULT_SD.map((d) => d.id))
-      setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_SD])
+      queueMicrotask(() => setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_SD]))
     } catch {}
   }, [])
 

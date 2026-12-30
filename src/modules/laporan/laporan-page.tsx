@@ -60,7 +60,7 @@ export function LaporanPage() {
       const saved = JSON.parse(raw) as LaporanItem[]
       if (!Array.isArray(saved)) return
       const ids = new Set(DEFAULT_LAP.map((d) => d.id))
-      setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_LAP])
+      queueMicrotask(() => setItems([...saved.filter((x) => !ids.has(x.id)), ...DEFAULT_LAP]))
     } catch {}
   }, [])
 

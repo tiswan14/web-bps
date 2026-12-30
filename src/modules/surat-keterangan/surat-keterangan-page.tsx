@@ -74,7 +74,7 @@ export function SuratKeteranganPage() {
   }
 
   useEffect(() => {
-    fetchData()
+    queueMicrotask(() => void fetchData())
   }, [])
 
   const stats = useMemo(() => {
@@ -564,7 +564,7 @@ export function SuratKeteranganPage() {
       />
 
       <SuratKeteranganDetailModal
-        data={detailItem as any}
+        data={detailItem}
         onClose={() => setDetailItem(null)}
       />
 
