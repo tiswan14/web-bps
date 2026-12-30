@@ -140,6 +140,13 @@ export function SuratKeputusanPage() {
         perihal: item.naskahDinas,
         tanggal: item.tanggal,
         kepada: kosong ? 'Tujuan Terlampir' : item.kepada,
+        nomor_sk: item.skData?.nomorSk,
+        tahun_anggaran: item.skData?.tahunAnggaran,
+        tentang: item.skData?.tentang ?? item.naskahDinas,
+        tanggal_mulai: item.skData?.tanggalMulai,
+        tanggal_selesai: item.skData?.tanggalSelesai,
+        rincian_honor: item.skData?.rincianHonor,
+        petugas: item.skData?.petugas,
       })
       toast.success(`Mengunduh dokumen: ${item.nomor}`)
     } catch (err) {
