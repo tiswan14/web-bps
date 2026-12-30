@@ -1,13 +1,14 @@
 'use client'
-import { Loader2, Mail, Trash2 } from 'lucide-react'
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogMedia, AlertDialogTitle } from '@/components/ui/alert-dialog'
+import { LoaderCircle, Trash2, TriangleAlert, X } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 
 type SuratDeleteDialogProps = {
   open: boolean
   title: string
   description: string
   label: string
-  sublabel?: string
+  sublabel: string
   deleting: boolean
   onOpenChange: (open: boolean) => void
   onConfirm: () => void
@@ -15,32 +16,26 @@ type SuratDeleteDialogProps = {
 
 export function SuratDeleteDialog({ open, title, description, label, sublabel, deleting, onOpenChange, onConfirm }: SuratDeleteDialogProps) {
   return (
-    <AlertDialog open={open} onOpenChange={(next) => { if (!deleting) onOpenChange(next) }}>
-      <AlertDialogContent size='default' className='gap-5'>
-        <AlertDialogHeader className='gap-3'>
-          <AlertDialogMedia className='size-12 rounded-xl bg-destructive/10 text-destructive'><Trash2 className='size-6' /></AlertDialogMedia>
-          <div className='space-y-1.5'>
-            <AlertDialogTitle className='text-lg font-semibold'>{title}</AlertDialogTitle>
-            <AlertDialogDescription className='text-sm leading-relaxed'>{description}</AlertDialogDescription>
-          </div>
-        </AlertDialogHeader>
-        {label && (
-          <div className='flex items-start gap-3 rounded-xl border bg-muted/40 p-3.5'>
-            <div className='flex size-9 shrink-0 items-center justify-center rounded-lg border bg-background'><Mail className='size-4 text-primary' /></div>
-            <div className='min-w-0 space-y-0.5'>
-              <p className='truncate text-sm font-medium text-foreground'>{label}</p>
-              {sublabel && <p className='line-clamp-2 text-xs text-muted-foreground'>{sublabel}</p>}
-            </div>
-          </div>
-        )}
-        <AlertDialogFooter>
-          <AlertDialogCancel disabled={deleting} className='cursor-pointer'>Batal</AlertDialogCancel>
-          <AlertDialogAction disabled={deleting} onClick={(e) => { e.preventDefault(); onConfirm() }} className='cursor-pointer gap-2 bg-destructive text-white hover:bg-destructive/90'>
-            {deleting && <Loader2 className='size-4 animate-spin' />}
-            <span>{deleting ? 'Menghapus...' : 'Ya, Hapus'}</span>
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className='sm:max-w-3xl'>
+        <DialogHeader className='items-center text-center'>
+          <div className='flex size-14 items-center justify-center rounded-full bg-destructive/10 text-destructive ring-8 ring-destructive/5'><Trash2 className='size-6' /></div>
+          <DialogTitle className='pt-3'>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+        <div className='rounded-xl border bg-muted/40 p-3 text-sm'>
+          <p className='break-all font-mono font-medium'>{label}</p>
+          <p className='mt-1 line-clamp-2 text-muted-foreground'>{sublabel}</p>
+        </div>
+        <p className='flex items-center justify-center gap-1.5 text-xs text-destructive'><TriangleAlert className='size-3.5' />Tindakan ini tidak dapat dibatalkan.</p>
+        <div className='grid grid-cols-2 gap-2'>
+          <Button type='button' variant='outline' disabled={deleting} onClick={() => onOpenChange(false)} className='cursor-pointer gap-2'><X className='size-4' />Batal</Button>
+          <Button type='button' variant='destructive' disabled={deleting} onClick={onConfirm} className='cursor-pointer gap-2'>
+            {deleting ? <LoaderCircle className='size-4 animate-spin' /> : <Trash2 className='size-4' />}
+            {deleting ? 'Menghapus...' : 'Ya, Hapus'}
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
   )
 }
