@@ -237,17 +237,17 @@ function IsiHalaman() {
                     <TableCell><StatusBadge status={s.status} /></TableCell>
                     <TableCell>
                       {s.arsipNamaFile ? (
-                        <Button variant="outline" size="sm" className="h-7 w-auto cursor-pointer gap-1 rounded-full px-2 text-xs border-red-500/30 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:text-red-700" onClick={() => setArsip(s)}>
+                        <Button variant="outline" size="sm" className="h-5 cursor-pointer gap-1 rounded-full px-2 text-xs border-red-500/30 bg-red-500/10 text-red-600 hover:bg-red-500/20 hover:text-red-700" onClick={() => setArsip(s)}>
                           <FileText className="size-3" /> Lihat PDF
                         </Button>
                       ) : (
-                        <Button variant="outline" size="sm" className="h-7 w-auto cursor-pointer gap-1 rounded-full px-2 text-xs border-dashed border-primary/50" onClick={() => setArsip(s)}>
+                        <Button variant="outline" size="sm" className="h-5 cursor-pointer gap-1 rounded-full px-2 text-xs border-dashed border-primary/50" onClick={() => setArsip(s)}>
                           <Upload className="size-3" /> Unggah
                         </Button>
                       )}
                     </TableCell>
                     <TableCell>
-                      <Button variant="outline" size="sm" className="h-7 w-auto cursor-pointer gap-1 rounded-full px-2 text-xs border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 hover:text-blue-700" onClick={() => downloadSuratUndanganWord(s.id)}>
+                      <Button variant="outline" size="sm" className="h-5 cursor-pointer gap-1 rounded-full px-2 text-xs border-blue-500/30 bg-blue-500/10 text-blue-600 hover:bg-blue-500/20 hover:text-blue-700" onClick={() => downloadSuratUndanganWord(s.id)}>
                         <Download className="size-3" /> Word
                       </Button>
                     </TableCell>

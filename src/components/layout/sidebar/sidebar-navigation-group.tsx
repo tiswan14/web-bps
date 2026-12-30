@@ -1,6 +1,5 @@
 'use client'
 
-import { useState } from 'react'
 import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 
@@ -19,7 +18,7 @@ type Entry = NavigationItem | NavigationGroup
 type Props = {
   group: NavigationGroup
   pathname: string
-  isOpen: boolean
+  openGroups: string[]
   onToggle: (title: string) => void
 }
 
@@ -34,7 +33,16 @@ export function isEntryActive(entry: Entry, pathname: string): boolean {
   return pathname === entry.href || pathname.startsWith(`${entry.href}/`)
 }
 
-function GroupMenu({ group, pathname, isOpen, onToggle }: Props) {
+export function getActiveTitles(entries: Entry[], pathname: string): string[] {
+  return entries.flatMap((entry) =>
+    'children' in entry && isEntryActive(entry, pathname)
+      ? [entry.title, ...getActiveTitles(entry.children, pathname)]
+      : [],
+  )
+}
+
+function GroupMenu({ group, pathname, openGroups, onToggle }: Props) {
+  const isOpen = openGroups.includes(group.title)
   const Icon = group.icon
 
   return (
@@ -55,7 +63,13 @@ function GroupMenu({ group, pathname, isOpen, onToggle }: Props) {
         <SidebarMenu className='ml-3 mt-1.5 w-auto gap-1.5 border-l border-sidebar-border pl-1'>
           {group.children.map((child) =>
             'children' in child ? (
-              <SubGroup key={child.title} group={child} pathname={pathname} />
+              <GroupMenu
+                key={child.title}
+                group={child}
+                pathname={pathname}
+                openGroups={openGroups}
+                onToggle={onToggle}
+              />
             ) : (
               <MenuLink key={child.href} item={child} pathname={pathname} />
             ),
@@ -63,19 +77,6 @@ function GroupMenu({ group, pathname, isOpen, onToggle }: Props) {
         </SidebarMenu>
       )}
     </SidebarMenuItem>
-  )
-}
-
-function SubGroup({ group, pathname }: { group: NavigationGroup; pathname: string }) {
-  const [isOpen, setIsOpen] = useState(() => isEntryActive(group, pathname))
-
-  return (
-    <GroupMenu
-      group={group}
-      pathname={pathname}
-      isOpen={isOpen}
-      onToggle={() => setIsOpen((current) => !current)}
-    />
   )
 }
 

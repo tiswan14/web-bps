@@ -12,33 +12,32 @@ import { navigationGroups } from '@/config/navigation'
 import { SidebarBrand } from './sidebar/sidebar-brand'
 import { SidebarFooter } from './sidebar/sidebar-footer'
 import { SidebarMainMenu } from './sidebar/sidebar-main-menu'
-import { isEntryActive, SidebarNavigationGroup } from './sidebar/sidebar-navigation-group'
+import { getActiveTitles, SidebarNavigationGroup } from './sidebar/sidebar-navigation-group'
 
 export function AppSidebar() {
   const pathname = usePathname()
   const [openGroups, setOpenGroups] = useState<string[]>(() =>
-    navigationGroups
-      .filter((group) => isEntryActive(group, pathname))
-      .map((group) => group.title),
+    getActiveTitles(navigationGroups, pathname),
   )
-
+  const [restored, setRestored] = useState(false)
   const contentRef = useRef<HTMLDivElement>(null)
 
+  // 1. pulihkan menu yang terbuka
   useEffect(() => {
-    let frame = requestAnimationFrame(() => {
+    const frame = requestAnimationFrame(() => {
       const saved = sessionStorage.getItem('sidebar-groups')
-      if (saved) {
-        const groups: string[] = JSON.parse(saved)
-        setOpenGroups((current) => [...new Set([...current, ...groups])])
-      }
-      frame = requestAnimationFrame(() => {
-        if (contentRef.current) {
-          contentRef.current.scrollTop = Number(sessionStorage.getItem('sidebar-scroll'))
-        }
-      })
+      if (saved) setOpenGroups(JSON.parse(saved))
+      setRestored(true)
     })
     return () => cancelAnimationFrame(frame)
   }, [])
+
+  // 2. setelah menu terbuka, pulihkan posisi scroll
+  useEffect(() => {
+    if (restored && contentRef.current) {
+      contentRef.current.scrollTop = Number(sessionStorage.getItem('sidebar-scroll'))
+    }
+  }, [restored])
 
   function toggleGroup(title: string) {
     const next = openGroups.includes(title)
@@ -68,7 +67,7 @@ export function AppSidebar() {
             key={group.title}
             group={group}
             pathname={pathname}
-            isOpen={openGroups.includes(group.title)}
+            openGroups={openGroups}
             onToggle={toggleGroup}
           />
         ))}

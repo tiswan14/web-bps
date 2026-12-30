@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   CalendarDays,
   Download,
-  FileCheck2,
   FileText,
   Loader2,
   Plus,
@@ -14,6 +13,7 @@ import {
 } from 'lucide-react'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
+import { StatusBadge } from '@/modules/surat-undangan/components/surat-undangan-badges'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import {
@@ -28,9 +28,9 @@ import { SuratKeteranganModal } from './components/surat-keterangan-modal'
 import {
   DeleteSuratKeteranganModal,
   SuratKeteranganDetailModal,
-  SuratKeteranganRowActions,
   TopRightToast,
 } from './components/surat-keterangan-ui'
+import { SuratKeteranganRowActions } from './components/surat-keterangan-row-actions'
 import type { SuratKeterangan } from './types'
 
 type FilterJenis = 'ALL' | 'SESEORANG' | 'PERISTIWA'
@@ -457,6 +457,11 @@ export function SuratKeteranganPage() {
                               item.jenis === 'SESEORANG' ? 'default' : 'secondary'
                             }
                           >
+                            {item.jenis === 'SESEORANG' ? (
+                              <Users className="size-3" />
+                            ) : (
+                              <CalendarDays className="size-3" />
+                            )}
                             {item.jenis === 'SESEORANG'
                               ? 'Perorangan'
                               : 'Peristiwa'}
@@ -484,44 +489,30 @@ export function SuratKeteranganPage() {
                           {item.tanggalSurat}
                         </TableCell>
                         <TableCell>
-                          {hasArsip ? (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-700">
-                              <FileCheck2 className="h-3.5 w-3.5" />
-                              Diarsipkan
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-xs font-medium text-amber-700">
-                              <FileText className="h-3.5 w-3.5" />
-                              Draft
-                            </span>
-                          )}
+                          <StatusBadge status={hasArsip ? 'DIARSIPKAN' : 'DRAFT'} />
                         </TableCell>
                         <TableCell>
-                          {hasArsip && arsipHref ? (
-                            <a
-                              href={arsipHref}
-                              target="_blank"
-                              rel="noreferrer"
-                              className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50/70 px-3 py-1 text-xs font-medium text-emerald-700 hover:bg-emerald-100"
-                            >
-                              <FileCheck2 className="h-3.5 w-3.5" />
-                              Arsip
-                            </a>
-                          ) : (
-                            <button
-                              type="button"
-                              disabled={isUploading}
-                              onClick={() => handleTriggerUploadArsip(item)}
-                              className="inline-flex items-center gap-1.5 rounded-full border border-dashed border-blue-300 bg-white px-3 py-1 text-xs font-medium text-slate-900 hover:bg-blue-50/60 disabled:opacity-60"
-                            >
-                              {isUploading ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin text-blue-600" />
-                              ) : (
-                                <Upload className="h-3.5 w-3.5 text-blue-600" />
-                              )}
-                              Unggah
-                            </button>
-                          )}
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            disabled={isUploading}
+                            onClick={() =>
+                              hasArsip && arsipHref
+                                ? window.open(arsipHref, '_blank', 'noopener,noreferrer')
+                                : handleTriggerUploadArsip(item)
+                            }
+                            className={`h-5 cursor-pointer gap-1 rounded-full px-2 text-xs ${hasArsip && arsipHref ? 'border-red-500/30 bg-red-500/10 text-red-600' : 'border-dashed border-primary/50'}`}
+                          >
+                            {isUploading ? (
+                              <Loader2 className="size-3 animate-spin" />
+                            ) : hasArsip && arsipHref ? (
+                              <FileText className="size-3" />
+                            ) : (
+                              <Upload className="size-3" />
+                            )}
+                            {hasArsip && arsipHref ? 'Lihat PDF' : 'Unggah'}
+                          </Button>
                         </TableCell>
                         <TableCell>
                           <Button
@@ -530,12 +521,12 @@ export function SuratKeteranganPage() {
                             size="sm"
                             disabled={downloadingId === item.id}
                             onClick={() => handleDownload(item)}
-                            className="h-8 rounded-full border-blue-200 bg-blue-50/70 px-3 text-xs font-medium text-blue-700 hover:bg-blue-100"
+                            className="h-5 cursor-pointer gap-1 rounded-full border-blue-500/30 bg-blue-500/10 px-2 text-xs text-blue-600"
                           >
                             {downloadingId === item.id ? (
-                              <Loader2 className="mr-1 h-3.5 w-3.5 animate-spin" />
+                              <Loader2 className="size-3 animate-spin" />
                             ) : (
-                              <Download className="mr-1 h-3.5 w-3.5" />
+                              <Download className="size-3" />
                             )}
                             Word
                           </Button>
