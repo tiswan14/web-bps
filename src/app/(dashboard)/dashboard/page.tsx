@@ -3,15 +3,21 @@ import Link from 'next/link'
 import {
   ArrowRight,
   CalendarClock,
-  FileCheck2,
-  FileText,
+  ClipboardList,
+  FileBadge2,
+  Gavel,
+  Handshake,
+  Inbox,
+  Mail,
+  PackageCheck,
   Plus,
-  ReceiptText,
-  UserRound,
+  Send,
+  UsersRound,
   type LucideIcon,
 } from 'lucide-react'
 
 import { Badge } from '@/components/ui/badge'
+import { navigationGroups, type NavigationItem } from '@/config/navigation'
 import { requireUser } from '@/lib/auth'
 
 export const metadata: Metadata = {
@@ -23,52 +29,41 @@ export const metadata: Metadata = {
 // Ganti dengan data asli dari database kalau nanti dibutuhkan.
 // ---------------------------------------------------------------------------
 
-type StatItem = {
-  title: string
-  value: number
-  hint: string
-  icon: LucideIcon
-}
+type StatItem = { title: string; value: number; hint: string; icon: LucideIcon }
 
 const STATS: StatItem[] = [
-  {
-    title: 'Surat Tugas',
-    value: 24,
-    hint: '+3 bulan ini',
-    icon: FileText,
-  },
-  {
-    title: 'Surat Pernyataan',
-    value: 18,
-    hint: '+2 bulan ini',
-    icon: FileCheck2,
-  },
-  {
-    title: 'Pengeluaran Riil',
-    value: 31,
-    hint: '+5 bulan ini',
-    icon: ReceiptText,
-  },
-  {
-    title: 'Pegawai Aktif',
-    value: 13,
-    hint: 'Organik BPS',
-    icon: UserRound,
-  },
+  { title: 'Surat Masuk', value: 42, hint: '+6 bulan ini', icon: Inbox },
+  { title: 'Surat Keluar', value: 96, hint: '+14 bulan ini', icon: Mail },
+  { title: 'Pegawai Organik', value: 13, hint: 'Organik BPS', icon: UsersRound },
+  { title: 'Mitra', value: 27, hint: 'Mitra statistik', icon: Handshake },
 ]
 
-type TodoItem = {
-  label: string
-  count: number
-  href: string
+// daftar surat keluar diambil dari menu, angkanya dummy
+const suratKeluar = navigationGroups
+  .find((group) => group.title === 'Administrasi')
+  ?.children.find((child) => child.title === 'Surat Keluar')
+
+const SURAT_KELUAR =
+  suratKeluar && 'children' in suratKeluar
+    ? suratKeluar.children.filter((child): child is NavigationItem => 'href' in child)
+    : []
+
+const REKAP: Record<string, number> = {
+  Dinas: 8,
+  Keterangan: 12,
+  Pengantar: 9,
+  Keputusan: 4,
+  Laporan: 6,
+  Tugas: 24,
+  Undangan: 15,
+  Nota: 11,
+  'Serah Terima': 7,
 }
 
-const TODOS: TodoItem[] = [
-  {
-    label: 'Surat tugas belum diarsipkan',
-    count: 2,
-    href: '/administrasi/surat-tugas',
-  },
+const TODOS = [
+  { label: 'Surat masuk belum didisposisi', count: 3, href: '/administrasi/surat-disposisi' },
+  { label: 'Surat tugas belum diarsipkan', count: 2, href: '/administrasi/surat-tugas' },
+  { label: 'Surat undangan belum diarsipkan', count: 4, href: '/administrasi/surat-undangan' },
 ]
 
 type ActivityItem = {
@@ -80,50 +75,18 @@ type ActivityItem = {
 }
 
 const ACTIVITIES: ActivityItem[] = [
-  {
-    jenis: 'Pengeluaran Riil',
-    nama: 'Andi Pratama',
-    tanggal: '8 Desember 2026',
-    diarsipkan: false,
-    icon: ReceiptText,
-  },
-  {
-    jenis: 'Surat Pernyataan',
-    nama: 'Siti Rahmawati',
-    tanggal: '7 Desember 2026',
-    diarsipkan: true,
-    icon: FileCheck2,
-  },
-  {
-    jenis: 'Surat Tugas',
-    nama: 'Budi Santoso',
-    tanggal: '5 Desember 2026',
-    diarsipkan: true,
-    icon: FileText,
-  },
-  {
-    jenis: 'Pengeluaran Riil',
-    nama: 'Dewi Lestari',
-    tanggal: '4 Desember 2026',
-    diarsipkan: true,
-    icon: ReceiptText,
-  },
-  {
-    jenis: 'Surat Pernyataan',
-    nama: 'Rizky Hidayat',
-    tanggal: '2 Desember 2026',
-    diarsipkan: false,
-    icon: FileCheck2,
-  },
+  { jenis: 'Surat Masuk', nama: 'Andi Pratama', tanggal: '29 Desember 2026', diarsipkan: false, icon: Inbox },
+  { jenis: 'Surat Keterangan', nama: 'Siti Rahmawati', tanggal: '28 Desember 2026', diarsipkan: true, icon: FileBadge2 },
+  { jenis: 'Surat Tugas', nama: 'Budi Santoso', tanggal: '23 Desember 2026', diarsipkan: true, icon: ClipboardList },
+  { jenis: 'Surat Pengantar', nama: 'Dewi Lestari', tanggal: '22 Desember 2026', diarsipkan: true, icon: Send },
+  { jenis: 'Surat Keputusan', nama: 'Rizky Hidayat', tanggal: '18 Desember 2026', diarsipkan: false, icon: Gavel },
+  { jenis: 'Serah Terima BMN', nama: 'Nina Kurnia', tanggal: '15 Desember 2026', diarsipkan: true, icon: PackageCheck },
 ]
 
-type ShortcutItem = {
-  label: string
-  href: string
-}
-
-const SHORTCUTS: ShortcutItem[] = [
+const SHORTCUTS = [
   { label: 'Buat Surat Tugas', href: '/administrasi/surat-tugas' },
+  { label: 'Buat Surat Undangan', href: '/administrasi/surat-undangan' },
+  { label: 'Buat Nota Dinas', href: '/administrasi/nota-dinas' },
 ]
 
 export default async function DashboardPage() {
@@ -159,6 +122,25 @@ export default async function DashboardPage() {
             </div>
           </div>
         ))}
+      </div>
+
+      <div className='rounded-xl border bg-card shadow-sm'>
+        <div className='border-b px-4 py-3'>
+          <h3 className='text-sm font-semibold'>Rekap Surat Keluar</h3>
+        </div>
+        <div className='grid gap-2 p-4 sm:grid-cols-2 lg:grid-cols-3'>
+          {SURAT_KELUAR.map((item) => (
+            <Link
+              key={item.href}
+              href={item.href}
+              className='flex items-center gap-3 rounded-lg border p-3 transition-colors hover:bg-muted/50'
+            >
+              {item.icon && <item.icon className='size-4 shrink-0 text-primary' />}
+              <span className='min-w-0 flex-1 truncate text-sm'>{item.title}</span>
+              <span className='text-sm font-semibold tabular-nums'>{REKAP[item.title] ?? 0}</span>
+            </Link>
+          ))}
+        </div>
       </div>
 
       <div className='grid gap-6 lg:grid-cols-3'>
