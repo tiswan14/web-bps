@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   CalendarDays,
   Download,
@@ -11,11 +11,11 @@ import {
   Search,
   Upload,
   Users,
-} from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import {
   Table,
   TableBody,
@@ -23,168 +23,169 @@ import {
   TableHead,
   TableHeader,
   TableRow,
-} from '@/components/ui/table'
-import { SuratKeteranganModal } from './components/surat-keterangan-modal'
+} from "@/components/ui/table";
+import { SuratKeteranganModal } from "./components/surat-keterangan-modal";
 import {
   DeleteSuratKeteranganModal,
   SuratKeteranganDetailModal,
   SuratKeteranganRowActions,
   TopRightToast,
-} from './components/surat-keterangan-ui'
-import type { SuratKeterangan } from './types'
+} from "./components/surat-keterangan-ui";
+import type { SuratKeterangan } from "./types";
 
-type FilterJenis = 'ALL' | 'SESEORANG' | 'PERISTIWA'
+type FilterJenis = "ALL" | "SESEORANG" | "PERISTIWA";
 
 interface SuratKeteranganRow extends SuratKeterangan {
-  arsipPathname?: string | null
-  arsipUrl?: string | null
-  arsipFileName?: string | null
+  arsipPathname?: string | null;
+  arsipUrl?: string | null;
+  arsipFileName?: string | null;
 }
 
 export function SuratKeteranganPage() {
-  const [data, setData] = useState<SuratKeteranganRow[]>([])
-  const [loading, setLoading] = useState(true)
-  const [search, setSearch] = useState('')
-  const [filterJenis, setFilterJenis] = useState<FilterJenis>('ALL')
-  const [modalOpen, setModalOpen] = useState(false)
-  const [editingItem, setEditingItem] = useState<SuratKeterangan | null>(null)
-  const [downloadingId, setDownloadingId] = useState<string | null>(null)
-  const [uploadingId, setUploadingId] = useState<string | null>(null)
-  const [detailItem, setDetailItem] = useState<SuratKeteranganRow | null>(null)
-  const [deleteItem, setDeleteItem] = useState<SuratKeteranganRow | null>(null)
-  const [deleting, setDeleting] = useState(false)
-  const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [data, setData] = useState<SuratKeteranganRow[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState("");
+  const [filterJenis, setFilterJenis] = useState<FilterJenis>("ALL");
+  const [modalOpen, setModalOpen] = useState(false);
+  const [editingItem, setEditingItem] = useState<SuratKeterangan | null>(null);
+  const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const [uploadingId, setUploadingId] = useState<string | null>(null);
+  const [detailItem, setDetailItem] = useState<SuratKeteranganRow | null>(null);
+  const [deleteItem, setDeleteItem] = useState<SuratKeteranganRow | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const fileInputRef = useRef<HTMLInputElement | null>(null)
-  const pendingUploadItemRef = useRef<SuratKeteranganRow | null>(null)
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const pendingUploadItemRef = useRef<SuratKeteranganRow | null>(null);
 
   const fetchData = async () => {
-    setLoading(true)
+    setLoading(true);
     try {
-      const res = await fetch('/api/surat-keterangan')
-      if (!res.ok) throw new Error('Gagal memuat data')
-      const json: SuratKeteranganRow[] = await res.json()
-      setData(json)
+      const res = await fetch("/api/surat-keterangan");
+      if (!res.ok) throw new Error("Gagal memuat data");
+      const json: SuratKeteranganRow[] = await res.json();
+      setData(json);
     } catch (err) {
-      console.error(err)
-      alert('Gagal memuat data surat keterangan dari server.')
+      console.error(err);
+      alert("Gagal memuat data surat keterangan dari server.");
     } finally {
-      setLoading(false)
+      setLoading(false);
     }
-  }
+  };
 
   useEffect(() => {
-    fetchData()
-  }, [])
+    fetchData();
+  }, []);
 
   const stats = useMemo(() => {
-    const total = data.length
-    const perorangan = data.filter((item) => item.jenis === 'SESEORANG').length
-    const peristiwa = data.filter((item) => item.jenis !== 'SESEORANG').length
-    return { total, perorangan, peristiwa }
-  }, [data])
+    const total = data.length;
+    const perorangan = data.filter((item) => item.jenis === "SESEORANG").length;
+    const peristiwa = data.filter((item) => item.jenis !== "SESEORANG").length;
+    return { total, perorangan, peristiwa };
+  }, [data]);
 
   const filteredData = useMemo(() => {
-    const q = search.trim().toLowerCase()
+    const q = search.trim().toLowerCase();
     return data.filter((item) => {
       const matchJenis =
-        filterJenis === 'ALL'
+        filterJenis === "ALL"
           ? true
-          : filterJenis === 'SESEORANG'
-            ? item.jenis === 'SESEORANG'
-            : item.jenis !== 'SESEORANG'
+          : filterJenis === "SESEORANG"
+            ? item.jenis === "SESEORANG"
+            : item.jenis !== "SESEORANG";
 
-      if (!matchJenis) return false
-      if (!q) return true
+      if (!matchJenis) return false;
+      if (!q) return true;
 
       return (
         item.nomorSurat.toLowerCase().includes(q) ||
         item.isiKeterangan.toLowerCase().includes(q) ||
         item.pejabatNama.toLowerCase().includes(q) ||
         item.daftarOrang.some((o) => o.nama.toLowerCase().includes(q))
-      )
-    })
-  }, [data, search, filterJenis])
+      );
+    });
+  }, [data, search, filterJenis]);
 
   const handleSave = async (item: SuratKeterangan) => {
-    const isEdit = Boolean(editingItem)
+    const isEdit = Boolean(editingItem);
     try {
       const url = isEdit
         ? `/api/surat-keterangan/${editingItem!.id}`
-        : '/api/surat-keterangan'
+        : "/api/surat-keterangan";
       const res = await fetch(url, {
-        method: isEdit ? 'PUT' : 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        method: isEdit ? "PUT" : "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
-      })
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => null)
-        alert(err?.message || 'Gagal menyimpan surat keterangan.')
-        return
+        const err = await res.json().catch(() => null);
+        alert(err?.message || "Gagal menyimpan surat keterangan.");
+        return;
       }
 
-      const saved: SuratKeteranganRow = await res.json()
+      const saved: SuratKeteranganRow = await res.json();
       setData((prev) => {
-        if (isEdit) return prev.map((row) => (row.id === saved.id ? saved : row))
-        return [saved, ...prev]
-      })
-      setEditingItem(null)
+        if (isEdit)
+          return prev.map((row) => (row.id === saved.id ? saved : row));
+        return [saved, ...prev];
+      });
+      setEditingItem(null);
       setToastMessage(
-        isEdit ? 'Surat keterangan diperbarui.' : 'Surat keterangan disimpan.'
-      )
+        isEdit ? "Surat keterangan diperbarui." : "Surat keterangan disimpan.",
+      );
     } catch {
-      alert('Terjadi kesalahan saat menghubungi server.')
+      alert("Terjadi kesalahan saat menghubungi server.");
     }
-  }
+  };
 
   const handleTriggerUploadArsip = (item: SuratKeteranganRow) => {
-    pendingUploadItemRef.current = item
+    pendingUploadItemRef.current = item;
     if (fileInputRef.current) {
-      fileInputRef.current.value = ''
-      fileInputRef.current.click()
+      fileInputRef.current.value = "";
+      fileInputRef.current.click();
     }
-  }
+  };
 
   const handleFileChangeArsip = async (
-    e: React.ChangeEvent<HTMLInputElement>
+    e: React.ChangeEvent<HTMLInputElement>,
   ) => {
-    const file = e.target.files?.[0]
-    const targetItem = pendingUploadItemRef.current
-    pendingUploadItemRef.current = null
-    if (!file || !targetItem) return
+    const file = e.target.files?.[0];
+    const targetItem = pendingUploadItemRef.current;
+    pendingUploadItemRef.current = null;
+    if (!file || !targetItem) return;
 
     const isPdf =
-      file.type === 'application/pdf' ||
-      file.name.toLowerCase().endsWith('.pdf')
+      file.type === "application/pdf" ||
+      file.name.toLowerCase().endsWith(".pdf");
     if (!isPdf) {
-      alert('Pilih file PDF untuk diunggah ke arsip.')
-      return
+      alert("Pilih file PDF untuk diunggah ke arsip.");
+      return;
     }
 
-    setUploadingId(targetItem.id)
+    setUploadingId(targetItem.id);
     try {
-      const formData = new FormData()
-      formData.append('file', file)
+      const formData = new FormData();
+      formData.append("file", file);
 
       const res = await fetch(`/api/surat-keterangan/${targetItem.id}/arsip`, {
-        method: 'POST',
+        method: "POST",
         body: formData,
-      })
+      });
 
       if (!res.ok) {
-        const err = await res.json().catch(() => null)
-        alert(err?.message || 'Gagal mengunggah arsip PDF.')
-        return
+        const err = await res.json().catch(() => null);
+        alert(err?.message || "Gagal mengunggah arsip PDF.");
+        return;
       }
 
-      const updated = await res.json().catch(() => null)
+      const updated = await res.json().catch(() => null);
       setData((prev) =>
         prev.map((row) => {
-          if (row.id !== targetItem.id) return row
+          if (row.id !== targetItem.id) return row;
           return {
             ...row,
-            ...(updated && typeof updated === 'object' ? updated : {}),
+            ...(updated && typeof updated === "object" ? updated : {}),
             arsipPathname:
               updated?.arsipPathname ??
               updated?.pathname ??
@@ -195,65 +196,65 @@ export function SuratKeteranganPage() {
               updated?.url ??
               `/api/surat-keterangan/${targetItem.id}/arsip`,
             arsipFileName: updated?.arsipFileName ?? file.name,
-          }
-        })
-      )
-      setToastMessage('Arsip PDF surat keterangan berhasil diunggah.')
+          };
+        }),
+      );
+      setToastMessage("Arsip PDF surat keterangan berhasil diunggah.");
     } catch {
-      alert('Terjadi kesalahan saat mengunggah arsip PDF.')
+      alert("Terjadi kesalahan saat mengunggah arsip PDF.");
     } finally {
-      setUploadingId(null)
+      setUploadingId(null);
     }
-  }
+  };
 
   const handleDownload = async (item: SuratKeterangan) => {
-    setDownloadingId(item.id)
+    setDownloadingId(item.id);
     try {
-      const res = await fetch('/api/surat-keterangan/export', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+      const res = await fetch("/api/surat-keterangan/export", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(item),
-      })
+      });
 
       if (!res.ok) {
         alert(
-          'Gagal mengunduh dokumen. Pastikan file template .docx sudah ada di src/modules/surat-keterangan/templates/.'
-        )
-        return
+          "Gagal mengunduh dokumen. Pastikan file template .docx sudah ada di src/modules/surat-keterangan/templates/.",
+        );
+        return;
       }
 
-      const blob = await res.blob()
-      const url = URL.createObjectURL(blob)
-      const a = document.createElement('a')
-      a.href = url
-      a.download = `Surat-Keterangan-${item.nomorSurat.replace(/[/\\?%*:|"<>]/g, '-')}.docx`
-      a.click()
-      URL.revokeObjectURL(url)
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `Surat-Keterangan-${item.nomorSurat.replace(/[/\\?%*:|"<>]/g, "-")}.docx`;
+      a.click();
+      URL.revokeObjectURL(url);
     } catch {
-      alert('Terjadi kesalahan saat menghubungi server.')
+      alert("Terjadi kesalahan saat menghubungi server.");
     } finally {
-      setDownloadingId(null)
+      setDownloadingId(null);
     }
-  }
+  };
 
   const handleConfirmDelete = async () => {
-    if (!deleteItem) return
-    setDeleting(true)
+    if (!deleteItem) return;
+    setDeleting(true);
     try {
       const res = await fetch(`/api/surat-keterangan/${deleteItem.id}`, {
-        method: 'DELETE',
-      })
-      if (!res.ok) throw new Error('Gagal menghapus surat keterangan')
-      setData((prev) => prev.filter((item) => item.id !== deleteItem.id))
-      setDeleteItem(null)
-      setToastMessage('Surat keterangan dihapus.')
+        method: "DELETE",
+      });
+      if (!res.ok) throw new Error("Gagal menghapus surat keterangan");
+      setData((prev) => prev.filter((item) => item.id !== deleteItem.id));
+      setDeleteItem(null);
+      setToastMessage("Surat keterangan dihapus.");
     } catch (err) {
-      console.error(err)
-      alert('Gagal menghapus surat keterangan.')
+      console.error(err);
+      alert("Gagal menghapus surat keterangan.");
     } finally {
-      setDeleting(false)
+      setDeleting(false);
     }
-  }
+  };
 
   return (
     <div className="mx-auto w-full max-w-7xl space-y-5 px-5 py-5 sm:px-7 sm:py-6">
@@ -282,8 +283,8 @@ export function SuratKeteranganPage() {
         </div>
         <Button
           onClick={() => {
-            setEditingItem(null)
-            setModalOpen(true)
+            setEditingItem(null);
+            setModalOpen(true);
           }}
           className="rounded-xl bg-blue-600 px-4 text-white hover:bg-blue-700"
         >
@@ -332,22 +333,22 @@ export function SuratKeteranganPage() {
             <div className="inline-flex w-fit items-center rounded-xl bg-slate-100/90 p-1">
               <button
                 type="button"
-                onClick={() => setFilterJenis('ALL')}
+                onClick={() => setFilterJenis("ALL")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                  filterJenis === 'ALL'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                  filterJenis === "ALL"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 Semua
               </button>
               <button
                 type="button"
-                onClick={() => setFilterJenis('SESEORANG')}
+                onClick={() => setFilterJenis("SESEORANG")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                  filterJenis === 'SESEORANG'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                  filterJenis === "SESEORANG"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <Users className="h-4 w-4" />
@@ -355,11 +356,11 @@ export function SuratKeteranganPage() {
               </button>
               <button
                 type="button"
-                onClick={() => setFilterJenis('PERISTIWA')}
+                onClick={() => setFilterJenis("PERISTIWA")}
                 className={`inline-flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-sm font-medium transition ${
-                  filterJenis === 'PERISTIWA'
-                    ? 'bg-white text-slate-900 shadow-xs'
-                    : 'text-slate-600 hover:text-slate-900'
+                  filterJenis === "PERISTIWA"
+                    ? "bg-white text-slate-900 shadow-xs"
+                    : "text-slate-600 hover:text-slate-900"
                 }`}
               >
                 <CalendarDays className="h-4 w-4" />
@@ -435,13 +436,15 @@ export function SuratKeteranganPage() {
                   </TableRow>
                 ) : (
                   filteredData.map((item, index) => {
-                    const hasArsip = Boolean(item.arsipPathname || item.arsipUrl)
+                    const hasArsip = Boolean(
+                      item.arsipPathname || item.arsipUrl,
+                    );
                     const arsipHref =
                       item.arsipUrl ||
                       (item.arsipPathname
                         ? `/api/surat-keterangan/${item.id}/arsip`
-                        : null)
-                    const isUploading = uploadingId === item.id
+                        : null);
+                    const isUploading = uploadingId === item.id;
 
                     return (
                       <TableRow key={item.id}>
@@ -454,16 +457,18 @@ export function SuratKeteranganPage() {
                         <TableCell>
                           <Badge
                             variant={
-                              item.jenis === 'SESEORANG' ? 'default' : 'secondary'
+                              item.jenis === "SESEORANG"
+                                ? "default"
+                                : "secondary"
                             }
                           >
-                            {item.jenis === 'SESEORANG'
-                              ? 'Perorangan'
-                              : 'Peristiwa'}
+                            {item.jenis === "SESEORANG"
+                              ? "Perorangan"
+                              : "Peristiwa"}
                           </Badge>
                         </TableCell>
                         <TableCell className="text-slate-700">
-                          {item.jenis === 'SESEORANG' ? (
+                          {item.jenis === "SESEORANG" ? (
                             <div>
                               {item.daftarOrang[0]?.nama || item.pejabatNama}
                               {item.daftarOrang.length > 1 && (
@@ -475,7 +480,7 @@ export function SuratKeteranganPage() {
                           ) : (
                             <span className="text-slate-600">
                               {item.hariPeristiwa
-                                ? `${item.hariPeristiwa}, ${item.tanggalPeristiwa || ''}`
+                                ? `${item.hariPeristiwa}, ${item.tanggalPeristiwa || ""}`
                                 : item.pejabatNama}
                             </span>
                           )}
@@ -544,14 +549,14 @@ export function SuratKeteranganPage() {
                           <SuratKeteranganRowActions
                             onDetail={() => setDetailItem(item)}
                             onEdit={() => {
-                              setEditingItem(item)
-                              setModalOpen(true)
+                              setEditingItem(item);
+                              setModalOpen(true);
                             }}
                             onDelete={() => setDeleteItem(item)}
                           />
                         </TableCell>
                       </TableRow>
-                    )
+                    );
                   })
                 )}
               </TableBody>
@@ -564,6 +569,7 @@ export function SuratKeteranganPage() {
         open={modalOpen}
         onOpenChange={setModalOpen}
         initialData={editingItem}
+        nextNomorUrut={data.length + 1}
         onSubmit={handleSave}
       />
 
@@ -579,11 +585,11 @@ export function SuratKeteranganPage() {
 
       <DeleteSuratKeteranganModal
         open={Boolean(deleteItem)}
-        nomorSurat={deleteItem?.nomorSurat ?? ''}
+        nomorSurat={deleteItem?.nomorSurat ?? ""}
         loading={deleting}
         onCancel={() => setDeleteItem(null)}
         onConfirm={handleConfirmDelete}
       />
     </div>
-  )
+  );
 }

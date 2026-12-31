@@ -1,6 +1,6 @@
-'use client'
+"use client";
 
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -14,394 +14,400 @@ import {
   User,
   UserCheck,
   Users,
-} from 'lucide-react'
-import { Badge } from '@/components/ui/badge'
-import { Button } from '@/components/ui/button'
-import { Checkbox } from '@/components/ui/checkbox'
+} from "lucide-react";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
   DialogHeader,
   DialogTitle,
-} from '@/components/ui/dialog'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import {
   Select,
   SelectContent,
   SelectItem,
   SelectTrigger,
   SelectValue,
-} from '@/components/ui/select'
-import { Textarea } from '@/components/ui/textarea'
-import klasifikasiData from '@/modules/sitatan/data/klasifikasi-arsip-bps.json'
+} from "@/components/ui/select";
+import { Textarea } from "@/components/ui/textarea";
+import klasifikasiData from "@/modules/sitatan/data/klasifikasi-arsip-bps.json";
 import type {
   JenisSuratKeterangan,
   OrangDiterangkan,
   SuratKeterangan,
-} from '../types'
+} from "../types";
 
 interface SubkodeItem {
-  kode: string
-  kode_lengkap: string
-  uraian: string
-  level: number
+  kode: string;
+  kode_lengkap: string;
+  uraian: string;
+  level: number;
 }
 
 interface KodeUtamaItem {
-  kode: string
-  nama: string
-  deskripsi: string
-  kategori: string
-  subkode: SubkodeItem[]
+  kode: string;
+  nama: string;
+  deskripsi: string;
+  kategori: string;
+  subkode: SubkodeItem[];
 }
 
 interface PegawaiOption {
-  id: string
-  nama: string
-  nipBaru: string
-  jabatan: string
-  pangkat: string
-  golongan: string
+  id: string;
+  nama: string;
+  nipBaru: string;
+  jabatan: string;
+  pangkat: string;
+  golongan: string;
 }
 
 interface MitraOption {
-  id: string
-  nik: string
-  nama: string
-  pekerjaan: string | null
-  kecamatan: string
+  id: string;
+  nik: string;
+  nama: string;
+  pekerjaan: string | null;
+  kecamatan: string;
 }
 
 interface SuratKeteranganModalProps {
-  open: boolean
-  onOpenChange: (open: boolean) => void
-  initialData?: SuratKeterangan | null
-  onSubmit: (data: SuratKeterangan) => void
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  initialData?: SuratKeterangan | null;
+  nextNomorUrut?: number;
+  onSubmit: (data: SuratKeterangan) => void;
 }
+
+const KODE_SATKER = "32180";
 
 const STEPS = [
   {
     id: 1,
-    title: 'Informasi Surat',
-    subtitle: 'Nomor, jenis, tempat, dan tanggal surat.',
+    title: "Informasi Surat",
+    subtitle: "Nomor, jenis, tempat, dan tanggal surat.",
     icon: FileText,
   },
   {
     id: 2,
-    title: 'Yang Diterangkan',
-    subtitle: 'Pihak atau peristiwa serta isi keterangan.',
+    title: "Yang Diterangkan",
+    subtitle: "Pihak atau peristiwa serta isi keterangan.",
     icon: Users,
   },
   {
     id: 3,
-    title: 'Penandatangan',
-    subtitle: 'Pejabat yang menandatangani surat.',
+    title: "Penandatangan",
+    subtitle: "Pejabat yang menandatangani surat.",
     icon: User,
   },
-] as const
-
+] as const;
 
 function extractArray<T>(json: unknown): T[] {
-  if (Array.isArray(json)) return json as T[]
-  if (json && typeof json === 'object' && 'data' in json) {
-    const inner = (json as { data: unknown }).data
-    if (Array.isArray(inner)) return inner as T[]
+  if (Array.isArray(json)) return json as T[];
+  if (json && typeof json === "object" && "data" in json) {
+    const inner = (json as { data: unknown }).data;
+    if (Array.isArray(inner)) return inner as T[];
   }
-  return []
+  return [];
 }
 
-function getBulanTahun(tanggalISO: string) {
-  const parts = tanggalISO.split('-')
-  if (parts.length === 3) {
-    return { tahun: parts[0], bulan: parts[1] }
-  }
-  const now = new Date()
+function getBulanTahunSistem() {
+  const now = new Date();
   return {
     tahun: String(now.getFullYear()),
-    bulan: String(now.getMonth() + 1).padStart(2, '0'),
-  }
+    bulan: String(now.getMonth() + 1).padStart(2, "0"),
+  };
 }
 
 export function SuratKeteranganModal({
   open,
   onOpenChange,
   initialData,
+  nextNomorUrut = 1,
   onSubmit,
 }: SuratKeteranganModalProps) {
-  const isEdit = Boolean(initialData)
-  const [step, setStep] = useState(1)
+  const isEdit = Boolean(initialData);
+  const [step, setStep] = useState(1);
 
-  const [nomorSurat, setNomorSurat] = useState('')
-  const [nomorUrut, setNomorUrut] = useState('')
-  const [kodeSatker, setKodeSatker] = useState('32180')
-  const [kodeUtama, setKodeUtama] = useState('')
-  const [subkode, setSubkode] = useState('')
-  const [jenis, setJenis] = useState<JenisSuratKeterangan>('SESEORANG')
-  const [pejabatNama, setPejabatNama] = useState('')
-  const [pejabatNip, setPejabatNip] = useState('')
-  const [pejabatJabatan, setPejabatJabatan] = useState('')
-  const [daftarOrang, setDaftarOrang] = useState<OrangDiterangkan[]>([])
-  const [hariPeristiwa, setHariPeristiwa] = useState('')
-  const [tanggalPeristiwa, setTanggalPeristiwa] = useState('')
-  const [isiKeterangan, setIsiKeterangan] = useState('')
-  const [tempatSurat, setTempatSurat] = useState('Parigi')
+  const [nomorSurat, setNomorSurat] = useState("");
+  const [nomorUrut, setNomorUrut] = useState("");
+  const [kodeUtama, setKodeUtama] = useState("");
+  const [subkode, setSubkode] = useState("");
+  const [jenis, setJenis] = useState<JenisSuratKeterangan>("SESEORANG");
+  const [pejabatNama, setPejabatNama] = useState("");
+  const [pejabatNip, setPejabatNip] = useState("");
+  const [pejabatJabatan, setPejabatJabatan] = useState("");
+  const [daftarOrang, setDaftarOrang] = useState<OrangDiterangkan[]>([]);
+  const [hariPeristiwa, setHariPeristiwa] = useState("");
+  const [tanggalPeristiwa, setTanggalPeristiwa] = useState("");
+  const [isiKeterangan, setIsiKeterangan] = useState("");
+  const [tempatSurat, setTempatSurat] = useState("Parigi");
   const [tanggalSurat, setTanggalSurat] = useState(
-    new Date().toISOString().split('T')[0]
-  )
+    new Date().toISOString().split("T")[0],
+  );
 
-  const [pegawaiList, setPegawaiList] = useState<PegawaiOption[]>([])
-  const [mitraList, setMitraList] = useState<MitraOption[]>([])
-  const [loadingMaster, setLoadingMaster] = useState(false)
+  const [pegawaiList, setPegawaiList] = useState<PegawaiOption[]>([]);
+  const [mitraList, setMitraList] = useState<MitraOption[]>([]);
+  const [loadingMaster, setLoadingMaster] = useState(false);
 
-  const [searchPejabat, setSearchPejabat] = useState('')
-  const [showPejabatPicker, setShowPejabatPicker] = useState(false)
-  const [tabOrang, setTabOrang] = useState<'PEGAWAI' | 'MITRA'>('PEGAWAI')
-  const [searchOrang, setSearchOrang] = useState('')
-  const [stepError, setStepError] = useState<string | null>(null)
+  const [searchPejabat, setSearchPejabat] = useState("");
+  const [showPejabatPicker, setShowPejabatPicker] = useState(false);
+  const [tabOrang, setTabOrang] = useState<"PEGAWAI" | "MITRA">("PEGAWAI");
+  const [searchOrang, setSearchOrang] = useState("");
+  const [stepError, setStepError] = useState<string | null>(null);
 
-  const daftarKlasifikasi = klasifikasiData.klasifikasi as KodeUtamaItem[]
+  const daftarKlasifikasi = klasifikasiData.klasifikasi as KodeUtamaItem[];
 
   const selectedKodeObj = useMemo(
     () => daftarKlasifikasi.find((item) => item.kode === kodeUtama),
-    [daftarKlasifikasi, kodeUtama]
-  )
+    [daftarKlasifikasi, kodeUtama],
+  );
 
   const selectedSubkodeObj = useMemo(
     () => selectedKodeObj?.subkode.find((sub) => sub.kode === subkode),
-    [selectedKodeObj, subkode]
-  )
+    [selectedKodeObj, subkode],
+  );
 
   useEffect(() => {
-    if (!open) return
+    if (!open) return;
 
-    let active = true
+    let active = true;
     const fetchMasterData = async () => {
-      setLoadingMaster(true)
+      setLoadingMaster(true);
       try {
         const [resPegawai, resMitra] = await Promise.all([
-          fetch('/api/pegawai'),
-          fetch('/api/mitra'),
-        ])
-        if (!active) return
+          fetch("/api/pegawai"),
+          fetch("/api/mitra"),
+        ]);
+        if (!active) return;
         if (resPegawai.ok) {
-          const json = await resPegawai.json()
-          setPegawaiList(extractArray<PegawaiOption>(json))
+          const json = await resPegawai.json();
+          setPegawaiList(extractArray<PegawaiOption>(json));
         }
         if (resMitra.ok) {
-          const json = await resMitra.json()
-          setMitraList(extractArray<MitraOption>(json))
+          const json = await resMitra.json();
+          setMitraList(extractArray<MitraOption>(json));
         }
       } catch (err) {
-        console.error('Gagal mengambil data pegawai/mitra:', err)
+        console.error("Gagal mengambil data pegawai/mitra:", err);
       } finally {
-        if (active) setLoadingMaster(false)
+        if (active) setLoadingMaster(false);
       }
-    }
+    };
 
-    fetchMasterData()
+    fetchMasterData();
 
-    setStep(1)
-    setStepError(null)
-    setSearchPejabat('')
-    setShowPejabatPicker(false)
-    setSearchOrang('')
-    setTabOrang('PEGAWAI')
+    setStep(1);
+    setStepError(null);
+    setSearchPejabat("");
+    setShowPejabatPicker(false);
+    setSearchOrang("");
+    setTabOrang("PEGAWAI");
 
     if (initialData) {
-      setNomorSurat(initialData.nomorSurat)
-      setJenis(initialData.jenis)
-      setPejabatNama(initialData.pejabatNama)
-      setPejabatNip(initialData.pejabatNip || '')
-      setPejabatJabatan(initialData.pejabatJabatan)
-      setDaftarOrang(initialData.daftarOrang || [])
-      setHariPeristiwa(initialData.hariPeristiwa || '')
-      setTanggalPeristiwa(initialData.tanggalPeristiwa || '')
-      setIsiKeterangan(initialData.isiKeterangan)
-      setTempatSurat(initialData.tempatSurat)
-      setTanggalSurat(initialData.tanggalSurat)
+      setNomorSurat(initialData.nomorSurat);
+      setJenis(initialData.jenis);
+      setPejabatNama(initialData.pejabatNama);
+      setPejabatNip(initialData.pejabatNip || "");
+      setPejabatJabatan(initialData.pejabatJabatan);
+      setDaftarOrang(initialData.daftarOrang || []);
+      setHariPeristiwa(initialData.hariPeristiwa || "");
+      setTanggalPeristiwa(initialData.tanggalPeristiwa || "");
+      setIsiKeterangan(initialData.isiKeterangan);
+      setTempatSurat(initialData.tempatSurat);
+      setTanggalSurat(initialData.tanggalSurat);
 
       // Parse ulang format B-012/32180/KP.311/12/2026 jika cocok
       const match = initialData.nomorSurat.match(
-        /^(?:[A-Z]-)?([^/]+)\/([^/]+)\/([A-Z0-9]+)\.([^/]+)\/(\d{2})\/(\d{4})$/i
-      )
+        /^(?:[A-Z]-)?([^/]+)\/([^/]+)\/([A-Z0-9]+)\.([^/]+)\/(\d{2})\/(\d{4})$/i,
+      );
       if (match) {
-        setNomorUrut(match[1])
-        setKodeSatker(match[2])
-        setKodeUtama(match[3].toUpperCase())
-        setSubkode(match[4])
+        setNomorUrut(match[1]);
+        setKodeUtama(match[3].toUpperCase());
+        setSubkode(match[4]);
       } else {
-        setNomorUrut('')
-        setKodeSatker('32180')
-        setKodeUtama('')
-        setSubkode('')
+        setNomorUrut("");
+        setKodeUtama("");
+        setSubkode("");
       }
     } else {
-      setNomorSurat('')
-      setNomorUrut('')
-      setKodeSatker('32180')
-      setKodeUtama('')
-      setSubkode('')
-      setJenis('SESEORANG')
-      setPejabatNama('')
-      setPejabatNip('')
-      setPejabatJabatan('Kepala Badan Pusat Statistik Kabupaten Pangandaran')
-      setDaftarOrang([])
-      setHariPeristiwa('')
-      setTanggalPeristiwa('')
-      setIsiKeterangan('')
-      setTempatSurat('Parigi')
-      setTanggalSurat(new Date().toISOString().split('T')[0])
+      setNomorSurat("");
+      setNomorUrut(String(nextNomorUrut).padStart(3, "0"));
+      setKodeUtama("");
+      setSubkode("");
+      setJenis("SESEORANG");
+      setPejabatNama("");
+      setPejabatNip("");
+      setPejabatJabatan("Kepala Badan Pusat Statistik Kabupaten Pangandaran");
+      setDaftarOrang([]);
+      setHariPeristiwa("");
+      setTanggalPeristiwa("");
+      setIsiKeterangan("");
+      setTempatSurat("Parigi");
+      setTanggalSurat(new Date().toISOString().split("T")[0]);
     }
 
     return () => {
-      active = false
-    }
-  }, [open, initialData])
+      active = false;
+    };
+  }, [open, initialData, nextNomorUrut]);
 
-  // Susun otomatis nomorSurat saat komponen nomor diubah
+  // Susun otomatis nomorSurat berdasarkan kode arsip, subkode, dan waktu sistem
   useEffect(() => {
-    if (!nomorUrut.trim() && !kodeUtama && !subkode) return
-    const { bulan, tahun } = getBulanTahun(tanggalSurat)
-    const urut = nomorUrut.trim() || '000'
-    const satker = kodeSatker.trim() || '32180'
+    if (!kodeUtama || !subkode) {
+      if (!isEdit) setNomorSurat("");
+      return;
+    }
+    const { bulan, tahun } = getBulanTahunSistem();
+    const urut = nomorUrut || String(nextNomorUrut).padStart(3, "0");
     const klasifikasi = selectedSubkodeObj
       ? selectedSubkodeObj.kode_lengkap || `${kodeUtama}.${subkode}`
-      : kodeUtama || 'XX.000'
+      : `${kodeUtama}.${subkode}`;
 
-    setNomorSurat(`${urut}/${satker}/${klasifikasi}/${bulan}/${tahun}`)
-  }, [nomorUrut, kodeSatker, kodeUtama, subkode, selectedSubkodeObj, tanggalSurat])
+    setNomorSurat(`${urut}/${KODE_SATKER}/${klasifikasi}/${bulan}/${tahun}`);
+  }, [
+    kodeUtama,
+    subkode,
+    selectedSubkodeObj,
+    nomorUrut,
+    nextNomorUrut,
+    isEdit,
+  ]);
 
   const filteredPejabat = useMemo(() => {
-    const q = searchPejabat.trim().toLowerCase()
-    if (!q) return pegawaiList
+    const q = searchPejabat.trim().toLowerCase();
+    if (!q) return pegawaiList;
     return pegawaiList.filter(
       (p) =>
         p.nama.toLowerCase().includes(q) ||
         p.nipBaru.toLowerCase().includes(q) ||
-        p.jabatan.toLowerCase().includes(q)
-    )
-  }, [pegawaiList, searchPejabat])
+        p.jabatan.toLowerCase().includes(q),
+    );
+  }, [pegawaiList, searchPejabat]);
 
   const filteredPegawai = useMemo(() => {
-    const q = searchOrang.trim().toLowerCase()
-    if (!q) return pegawaiList
+    const q = searchOrang.trim().toLowerCase();
+    if (!q) return pegawaiList;
     return pegawaiList.filter(
       (p) =>
         p.nama.toLowerCase().includes(q) ||
         p.nipBaru.toLowerCase().includes(q) ||
-        p.jabatan.toLowerCase().includes(q)
-    )
-  }, [pegawaiList, searchOrang])
+        p.jabatan.toLowerCase().includes(q),
+    );
+  }, [pegawaiList, searchOrang]);
 
   const filteredMitra = useMemo(() => {
-    const q = searchOrang.trim().toLowerCase()
-    if (!q) return mitraList
+    const q = searchOrang.trim().toLowerCase();
+    if (!q) return mitraList;
     return mitraList.filter(
       (m) =>
         m.nama.toLowerCase().includes(q) ||
         m.kecamatan.toLowerCase().includes(q) ||
-        (m.pekerjaan || '').toLowerCase().includes(q)
-    )
-  }, [mitraList, searchOrang])
+        (m.pekerjaan || "").toLowerCase().includes(q),
+    );
+  }, [mitraList, searchOrang]);
 
   const handlePilihPejabat = (p: PegawaiOption) => {
-    setPejabatNama(p.nama)
-    setPejabatNip(p.nipBaru || '')
-    setPejabatJabatan(p.jabatan || '')
-    setShowPejabatPicker(false)
-    setSearchPejabat('')
-  }
+    setPejabatNama(p.nama);
+    setPejabatNip(p.nipBaru || "");
+    setPejabatJabatan(p.jabatan || "");
+    setShowPejabatPicker(false);
+    setSearchPejabat("");
+  };
 
   const isOrangSelected = (id: string) =>
-    daftarOrang.some((item) => item.id === id)
+    daftarOrang.some((item) => item.id === id);
 
   const togglePegawai = (p: PegawaiOption) => {
     setDaftarOrang((prev) => {
-      const exists = prev.some((item) => item.id === p.id)
-      if (exists) return prev.filter((item) => item.id !== p.id)
+      const exists = prev.some((item) => item.id === p.id);
+      if (exists) return prev.filter((item) => item.id !== p.id);
       return [
         ...prev,
         {
           id: p.id,
           nama: p.nama,
-          nip: p.nipBaru || '-',
+          nip: p.nipBaru || "-",
           pangkatGolongan:
             p.pangkat && p.golongan
               ? `${p.pangkat} / ${p.golongan}`
-              : p.pangkat || p.golongan || '-',
-          jabatan: p.jabatan || '-',
+              : p.pangkat || p.golongan || "-",
+          jabatan: p.jabatan || "-",
         },
-      ]
-    })
-  }
+      ];
+    });
+  };
 
   const toggleMitra = (m: MitraOption) => {
     setDaftarOrang((prev) => {
-      const exists = prev.some((item) => item.id === m.id)
-      if (exists) return prev.filter((item) => item.id !== m.id)
+      const exists = prev.some((item) => item.id === m.id);
+      if (exists) return prev.filter((item) => item.id !== m.id);
       return [
         ...prev,
         {
           id: m.id,
           nama: m.nama,
-          nip: '-',
-          pangkatGolongan: '-',
+          nip: "-",
+          pangkatGolongan: "-",
           jabatan: m.pekerjaan || `Mitra Statistik BPS (${m.kecamatan})`,
         },
-      ]
-    })
-  }
+      ];
+    });
+  };
 
   const handleHapusOrang = (id: string) => {
-    setDaftarOrang((prev) => prev.filter((item) => item.id !== id))
-  }
+    setDaftarOrang((prev) => prev.filter((item) => item.id !== id));
+  };
 
   const validateStep = (targetStep: number) => {
-    setStepError(null)
+    setStepError(null);
     if (targetStep === 1) {
       if (!nomorSurat.trim() || !tempatSurat.trim() || !tanggalSurat.trim()) {
-        setStepError('Lengkapi Nomor Surat, Tempat Ditetapkan, dan Tanggal Surat.')
-        return false
+        setStepError(
+          "Lengkapi Kode Klasifikasi, Sub Kode, Tempat Ditetapkan, dan Tanggal Surat.",
+        );
+        return false;
       }
     }
     if (targetStep === 2) {
-      if (jenis === 'SESEORANG' && daftarOrang.length === 0) {
-        setStepError('Pilih minimal 1 orang dari Pegawai Organik atau Mitra.')
-        return false
+      if (jenis === "SESEORANG" && daftarOrang.length === 0) {
+        setStepError("Pilih minimal 1 orang dari Pegawai Organik atau Mitra.");
+        return false;
       }
       if (
-        jenis === 'PERISTIWA' &&
+        jenis === "PERISTIWA" &&
         (!hariPeristiwa.trim() || !tanggalPeristiwa.trim())
       ) {
-        setStepError('Lengkapi Hari dan Tanggal Kejadian.')
-        return false
+        setStepError("Lengkapi Hari dan Tanggal Kejadian.");
+        return false;
       }
       if (!isiKeterangan.trim()) {
-        setStepError('Isi / Maksud dan Tujuan Keterangan wajib diisi.')
-        return false
+        setStepError("Isi / Maksud dan Tujuan Keterangan wajib diisi.");
+        return false;
       }
     }
-    return true
-  }
+    return true;
+  };
 
   const handleNext = () => {
-    if (!validateStep(step)) return
-    setStep((prev) => Math.min(prev + 1, STEPS.length))
-  }
+    if (!validateStep(step)) return;
+    setStep((prev) => Math.min(prev + 1, STEPS.length));
+  };
 
   const handlePrev = () => {
-    setStepError(null)
-    setStep((prev) => Math.max(prev - 1, 1))
-  }
+    setStepError(null);
+    setStep((prev) => Math.max(prev - 1, 1));
+  };
 
   const handleSave = (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!validateStep(1) || !validateStep(2)) return
+    e.preventDefault();
+    if (!validateStep(1) || !validateStep(2)) return;
     if (!pejabatNama.trim() || !pejabatNip.trim() || !pejabatJabatan.trim()) {
-      setStepError('Lengkapi Nama, NIP, dan Jabatan penandatangan.')
-      return
+      setStepError("Lengkapi Nama, NIP, dan Jabatan penandatangan.");
+      return;
     }
     onSubmit({
       id: initialData?.id ?? crypto.randomUUID(),
@@ -410,19 +416,19 @@ export function SuratKeteranganModal({
       pejabatNama,
       pejabatNip,
       pejabatJabatan,
-      daftarOrang: jenis === 'SESEORANG' ? daftarOrang : [],
-      hariPeristiwa: jenis === 'PERISTIWA' ? hariPeristiwa : undefined,
-      tanggalPeristiwa: jenis === 'PERISTIWA' ? tanggalPeristiwa : undefined,
+      daftarOrang: jenis === "SESEORANG" ? daftarOrang : [],
+      hariPeristiwa: jenis === "PERISTIWA" ? hariPeristiwa : undefined,
+      tanggalPeristiwa: jenis === "PERISTIWA" ? tanggalPeristiwa : undefined,
       isiKeterangan,
       tempatSurat,
       tanggalSurat,
-    })
-    onOpenChange(false)
-  }
+    });
+    onOpenChange(false);
+  };
 
-  const currentStep = STEPS[step - 1]
-  const CurrentIcon = currentStep.icon
-  const progressPercent = Math.round((step / STEPS.length) * 100)
+  const currentStep = STEPS[step - 1];
+  const CurrentIcon = currentStep.icon;
+  const progressPercent = Math.round((step / STEPS.length) * 100);
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -438,12 +444,12 @@ export function SuratKeteranganModal({
             </div>
             <div className="min-w-0 space-y-1">
               <DialogTitle>
-                {isEdit ? 'Edit Surat Keterangan' : 'Buat Surat Keterangan'}
+                {isEdit ? "Edit Surat Keterangan" : "Buat Surat Keterangan"}
               </DialogTitle>
               <DialogDescription>
                 {isEdit
-                  ? 'Perbarui informasi surat keterangan sesuai Peraturan BPS Nomor 1 Tahun 2023.'
-                  : 'Lengkapi informasi surat dan tentukan pihak atau peristiwa yang diterangkan.'}
+                  ? "Perbarui informasi surat keterangan sesuai Peraturan BPS Nomor 1 Tahun 2023."
+                  : "Lengkapi informasi surat dan tentukan pihak atau peristiwa yang diterangkan."}
               </DialogDescription>
             </div>
           </div>
@@ -475,7 +481,7 @@ export function SuratKeteranganModal({
               <div
                 key={s.id}
                 className={`h-1 rounded-full transition-colors ${
-                  s.id <= step ? 'bg-primary' : 'bg-muted'
+                  s.id <= step ? "bg-primary" : "bg-muted"
                 }`}
               />
             ))}
@@ -483,31 +489,31 @@ export function SuratKeteranganModal({
 
           <div className="grid grid-cols-3 gap-2 border-b pb-2">
             {STEPS.map((s) => {
-              const Icon = s.icon
-              const active = s.id === step
-              const completed = s.id < step
+              const Icon = s.icon;
+              const active = s.id === step;
+              const completed = s.id < step;
               return (
                 <button
                   key={s.id}
                   type="button"
                   onClick={() => {
                     if (s.id < step || validateStep(step)) {
-                      setStepError(null)
-                      setStep(s.id)
+                      setStepError(null);
+                      setStep(s.id);
                     }
                   }}
                   className={`flex flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs font-medium transition-colors ${
                     active
-                      ? 'text-primary'
+                      ? "text-primary"
                       : completed
-                        ? 'text-foreground hover:bg-muted/50'
-                        : 'text-muted-foreground hover:bg-muted/50'
+                        ? "text-foreground hover:bg-muted/50"
+                        : "text-muted-foreground hover:bg-muted/50"
                   }`}
                 >
                   <Icon className="size-4" />
                   <span>{s.title}</span>
                 </button>
-              )
+              );
             })}
           </div>
         </div>
@@ -528,44 +534,24 @@ export function SuratKeteranganModal({
                 <div className="space-y-1">
                   <h3 className="text-sm font-semibold">Informasi Surat</h3>
                   <p className="text-xs text-muted-foreground">
-                    Susun nomor surat berdasarkan pedoman klasifikasi arsip BPS.
+                    Pilih kode klasifikasi dan sub kode. Nomor urut, satuan
+                    kerja, bulan, dan tahun dibuat otomatis.
                   </p>
                 </div>
 
                 {/* Generator Nomor Surat */}
                 <div className="space-y-4 rounded-lg border bg-muted/20 p-4">
-                  <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <div className="space-y-1.5">
-                      <Label htmlFor="nomorUrut">Nomor Urut</Label>
-                      <Input
-                        id="nomorUrut"
-                        placeholder="012"
-                        className="bg-background"
-                        value={nomorUrut}
-                        onChange={(e) => setNomorUrut(e.target.value)}
-                      />
-                    </div>
-
-                    <div className="space-y-1.5">
-                      <Label htmlFor="kodeSatker">Kode Satker</Label>
-                      <Input
-                        id="kodeSatker"
-                        placeholder="32180"
-                        className="bg-background"
-                        value={kodeSatker}
-                        onChange={(e) => setKodeSatker(e.target.value)}
-                      />
-                    </div>
-                  </div>
-
                   <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                     <div className="space-y-1.5">
-                      <Label>Kode Klasifikasi Arsip</Label>
+                      <Label>
+                        Kode Klasifikasi Arsip{" "}
+                        <span className="text-destructive">*</span>
+                      </Label>
                       <Select
                         value={kodeUtama}
                         onValueChange={(val) => {
-                          setKodeUtama(val ?? "")
-                          setSubkode("")
+                          setKodeUtama(val ?? "");
+                          setSubkode("");
                         }}
                       >
                         <SelectTrigger className="w-full bg-background">
@@ -582,7 +568,10 @@ export function SuratKeteranganModal({
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label>Sub Kode Klasifikasi</Label>
+                      <Label>
+                        Sub Kode Klasifikasi{" "}
+                        <span className="text-destructive">*</span>
+                      </Label>
                       <Select
                         value={subkode}
                         onValueChange={(val) => setSubkode(val ?? "")}
@@ -611,16 +600,14 @@ export function SuratKeteranganModal({
 
                   <div className="space-y-1.5">
                     <Label htmlFor="nomorSurat">
-                      Nomor Surat Lengkap (Hasil Otomatis / Edit Manual){" "}
-                      <span className="text-destructive">*</span>
+                      Nomor Surat Lengkap (Otomatis)
                     </Label>
                     <Input
                       id="nomorSurat"
-                      className="bg-background font-mono font-medium"
-                      placeholder="Contoh: 012/32180/KP.311/12/2026"
+                      className="bg-muted font-mono font-medium"
+                      placeholder="Pilih kode klasifikasi dan sub kode terlebih dahulu"
                       value={nomorSurat}
-                      onChange={(e) => setNomorSurat(e.target.value)}
-                      required
+                      readOnly
                     />
                   </div>
                 </div>
@@ -628,13 +615,13 @@ export function SuratKeteranganModal({
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
                   <div className="space-y-2">
                     <Label>
-                      Jenis Surat Keterangan{' '}
+                      Jenis Surat Keterangan{" "}
                       <span className="text-destructive">*</span>
                     </Label>
                     <Select
                       value={jenis}
                       onValueChange={(val) => {
-                        if (val) setJenis(val as JenisSuratKeterangan)
+                        if (val) setJenis(val as JenisSuratKeterangan);
                       }}
                     >
                       <SelectTrigger className="w-full">
@@ -653,7 +640,7 @@ export function SuratKeteranganModal({
 
                   <div className="space-y-2">
                     <Label htmlFor="tempatSurat">
-                      Tempat Ditetapkan{' '}
+                      Tempat Ditetapkan{" "}
                       <span className="text-destructive">*</span>
                     </Label>
                     <Input
@@ -682,7 +669,7 @@ export function SuratKeteranganModal({
 
             {step === 2 && (
               <>
-                {jenis === 'SESEORANG' ? (
+                {jenis === "SESEORANG" ? (
                   <div className="space-y-4">
                     <div className="flex items-center justify-between">
                       <div>
@@ -702,13 +689,13 @@ export function SuratKeteranganModal({
                       <button
                         type="button"
                         onClick={() => {
-                          setTabOrang('PEGAWAI')
-                          setSearchOrang('')
+                          setTabOrang("PEGAWAI");
+                          setSearchOrang("");
                         }}
                         className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-                          tabOrang === 'PEGAWAI'
-                            ? 'border-primary text-primary'
-                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                          tabOrang === "PEGAWAI"
+                            ? "border-primary text-primary"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         Pegawai Organik
@@ -716,13 +703,13 @@ export function SuratKeteranganModal({
                       <button
                         type="button"
                         onClick={() => {
-                          setTabOrang('MITRA')
-                          setSearchOrang('')
+                          setTabOrang("MITRA");
+                          setSearchOrang("");
                         }}
                         className={`px-4 py-2 text-sm font-medium border-b-2 transition-colors ${
-                          tabOrang === 'MITRA'
-                            ? 'border-primary text-primary'
-                            : 'border-transparent text-muted-foreground hover:text-foreground'
+                          tabOrang === "MITRA"
+                            ? "border-primary text-primary"
+                            : "border-transparent text-muted-foreground hover:text-foreground"
                         }`}
                       >
                         Mitra
@@ -733,9 +720,9 @@ export function SuratKeteranganModal({
                       <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
                       <Input
                         placeholder={
-                          tabOrang === 'PEGAWAI'
-                            ? 'Cari nama atau NIP pegawai...'
-                            : 'Cari nama atau kecamatan mitra...'
+                          tabOrang === "PEGAWAI"
+                            ? "Cari nama atau NIP pegawai..."
+                            : "Cari nama atau kecamatan mitra..."
                         }
                         className="pl-9"
                         value={searchOrang}
@@ -749,19 +736,19 @@ export function SuratKeteranganModal({
                           <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                           Memuat data...
                         </div>
-                      ) : tabOrang === 'PEGAWAI' ? (
+                      ) : tabOrang === "PEGAWAI" ? (
                         filteredPegawai.length === 0 ? (
                           <div className="py-8 text-center text-xs text-muted-foreground">
                             Tidak ada data pegawai yang cocok.
                           </div>
                         ) : (
                           filteredPegawai.map((p) => {
-                            const checked = isOrangSelected(p.id)
+                            const checked = isOrangSelected(p.id);
                             return (
                               <label
                                 key={p.id}
                                 className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 ${
-                                  checked ? 'bg-muted/60' : ''
+                                  checked ? "bg-muted/60" : ""
                                 }`}
                               >
                                 <Checkbox
@@ -777,7 +764,7 @@ export function SuratKeteranganModal({
                                   </div>
                                 </div>
                               </label>
-                            )
+                            );
                           })
                         )
                       ) : filteredMitra.length === 0 ? (
@@ -786,12 +773,12 @@ export function SuratKeteranganModal({
                         </div>
                       ) : (
                         filteredMitra.map((m) => {
-                          const checked = isOrangSelected(m.id)
+                          const checked = isOrangSelected(m.id);
                           return (
                             <label
                               key={m.id}
                               className={`flex cursor-pointer items-center gap-3 px-4 py-2.5 transition-colors hover:bg-muted/50 ${
-                                checked ? 'bg-muted/60' : ''
+                                checked ? "bg-muted/60" : ""
                               }`}
                             >
                               <Checkbox
@@ -804,11 +791,11 @@ export function SuratKeteranganModal({
                                 </div>
                                 <div className="text-xs text-muted-foreground">
                                   {m.kecamatan}
-                                  {m.pekerjaan ? ` • ${m.pekerjaan}` : ''}
+                                  {m.pekerjaan ? ` • ${m.pekerjaan}` : ""}
                                 </div>
                               </div>
                             </label>
-                          )
+                          );
                         })
                       )}
                     </div>
@@ -864,7 +851,7 @@ export function SuratKeteranganModal({
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="tanggalPeristiwa">
-                          Tanggal Kejadian{' '}
+                          Tanggal Kejadian{" "}
                           <span className="text-destructive">*</span>
                         </Label>
                         <Input
@@ -881,7 +868,7 @@ export function SuratKeteranganModal({
 
                 <div className="space-y-2 pt-2">
                   <Label htmlFor="isiKeterangan">
-                    Isi / Maksud dan Tujuan Keterangan{' '}
+                    Isi / Maksud dan Tujuan Keterangan{" "}
                     <span className="text-destructive">*</span>
                   </Label>
                   <Textarea
@@ -914,10 +901,10 @@ export function SuratKeteranganModal({
                   >
                     <UserCheck className="mr-1.5 h-4 w-4" />
                     {showPejabatPicker
-                      ? 'Tutup Daftar'
+                      ? "Tutup Daftar"
                       : pejabatNama
-                        ? 'Ganti Pejabat'
-                        : 'Pilih dari Data Pegawai'}
+                        ? "Ganti Pejabat"
+                        : "Pilih dari Data Pegawai"}
                   </Button>
                 </div>
 
@@ -945,7 +932,7 @@ export function SuratKeteranganModal({
                       ) : (
                         filteredPejabat.map((p) => {
                           const active =
-                            pejabatNip === p.nipBaru && p.nipBaru !== ''
+                            pejabatNip === p.nipBaru && p.nipBaru !== "";
                           return (
                             <button
                               key={p.id}
@@ -965,7 +952,7 @@ export function SuratKeteranganModal({
                                 <Check className="h-4 w-4 shrink-0 text-primary" />
                               )}
                             </button>
-                          )
+                          );
                         })
                       )}
                     </div>
@@ -1040,7 +1027,7 @@ export function SuratKeteranganModal({
                 </Button>
               ) : (
                 <Button type="submit">
-                  {isEdit ? 'Simpan Perubahan' : 'Simpan Surat'}
+                  {isEdit ? "Simpan Perubahan" : "Simpan Surat"}
                 </Button>
               )}
             </div>
@@ -1048,5 +1035,5 @@ export function SuratKeteranganModal({
         </form>
       </DialogContent>
     </Dialog>
-  )
+  );
 }
